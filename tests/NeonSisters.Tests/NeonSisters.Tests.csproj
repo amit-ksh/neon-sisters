@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Pure logic only (no Godot types). Add new pure files here explicitly. -->
+  <ItemGroup>
+    <Compile Include="..\..\scripts\gestures\GestureKind.cs" Link="gestures\GestureKind.cs" />
+    <Compile Include="..\..\scripts\gestures\HandSide.cs" Link="gestures\HandSide.cs" />
+    <Compile Include="..\..\scripts\gestures\HandSample.cs" Link="gestures\HandSample.cs" />
+    <Compile Include="..\..\scripts\gestures\HandFrame.cs" Link="gestures\HandFrame.cs" />
+    <Compile Include="..\..\scripts\gestures\PacketParser.cs" Link="gestures\PacketParser.cs" />
+    <Compile Include="..\..\scripts\gestures\OneEuroFilter.cs" Link="gestures\OneEuroFilter.cs" />
+    <Compile Include="..\..\scripts\gestures\AimSmoother.cs" Link="gestures\AimSmoother.cs" />
+    <Compile Include="..\..\scripts\gestures\GestureMath.cs" Link="gestures\GestureMath.cs" />
+    <Compile Include="..\..\scripts\gestures\GestureActionMapper.cs" Link="gestures\GestureActionMapper.cs" />
+  </ItemGroup>
+</Project>

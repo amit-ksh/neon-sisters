@@ -1,0 +1,10 @@
+.godot/
+/android/
+bin/
+obj/
+.idea/
+*.user
+*.DotSettings.user
+gesture/.venv/
+__pycache__/
+*.pyc

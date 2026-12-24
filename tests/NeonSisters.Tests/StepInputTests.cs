@@ -14,7 +14,7 @@ public class StepInputTests
     {
         var input = new StepInput();
         var stepper = new FixedStepper(Tuning.StepSeconds, 5);
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = Arena.EmptyStreet(SisterId.Tansy);
         int specials = 0, shots = 0;
         for (var frame = 0; frame < fps * 7; frame++)
         {

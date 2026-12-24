@@ -61,3 +61,8 @@ Each rule: the rule, why, and where it was learned.
 - **Effects that show what the player sees run on real time, effects of the world on world time.** Why: during Midnight a hit flash lasted three times as long. (step 4, review)
 - **When a pool place is used again, reset every field of it, also the ones only one state uses.** Why: the rest of a push would have moved the next machine in that place. (step 4)
 - **Every refused input needs an answer on the screen.** Why: the victory sign with a half-full meter looked like a missed gesture. (step 4, review)
+- **A test that compares a table with itself proves nothing. Write the expected table down a second time, from the design.** Why: a wrong lane, a wrong kind and a wrong second in the spawn table broke no test. (step 5, review)
+- **Whoever leaves must be gone before the next part begins, whatever slows time.** Why: at midnight the machines of the old beat ran away in slow motion and stood among the new wave, visible but not to be hit. (step 5, review)
+- **A timer for "nothing has happened for a while" must stand still while nothing is allowed to happen.** Why: the pause on the rail counted as an empty street, so an extra pail came in the first moment of every beat. (step 5, review)
+- **Look at what the rare attacker really gets to do in a few hundred simulated fights.** Why: the boilerback waited behind the pails and hardly ever slammed, so nobody learned the heavy hit. (step 5, review)
+- **No `GetChildren()` in anything that runs per frame: it makes a new list every time.** Keep the nodes in an array. (step 5, review)

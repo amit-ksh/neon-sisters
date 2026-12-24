@@ -36,6 +36,7 @@ public sealed class Projectile
 
     /// <summary>0 to 1: the way it has flown.</summary>
     public double Progress => Math.Clamp(_seconds / _flightSeconds, 0, 1);
+    public double SecondsLeft => _flightSeconds - _seconds;
 
     /// <summary>The enemy that threw it.</summary>
     internal int OwnerSlot { get; private set; }

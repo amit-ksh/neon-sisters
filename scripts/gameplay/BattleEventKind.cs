@@ -20,18 +20,28 @@ public enum BattleEventKind
     GreatTollLanded,
     /// <summary>Position = where the body was hit, Value = damage done.</summary>
     EnemyHit,
+    /// <summary>Comes together with <see cref="EnemyHit"/> when there was armour. Value = armour left.</summary>
+    ArmourHit,
+    ArmourBroken,
     EnemyKilled,
+    /// <summary>A carboy goes up. Value = radius.</summary>
+    CarboyBurst,
     EnemySpawned,
+    /// <summary>The beat is over and it runs away.</summary>
+    EnemyRetreated,
     /// <summary>Value = seconds it stands still.</summary>
     EnemyStunned,
     EnemyThrownBack,
     /// <summary>An enemy announces an attack. Value = seconds until it lands.</summary>
     TelegraphStarted,
+    /// <summary>A strike or a burst reaches the sister. Value = pips.</summary>
     EnemyAttacked,
     /// <summary>A lump of slag flies at the sister. Value = seconds until it lands.</summary>
     SlagLobbed,
+    /// <summary>A lump of slag reaches the sister. Value = pips.</summary>
+    SlagLanded,
     SlagShotDown,
-    /// <summary>Blown away by the Big Toll.</summary>
+    /// <summary>Blown away by the Big Toll, or left behind by a rail move.</summary>
     SlagCleared,
     /// <summary>A perfect guard sent it back.</summary>
     SlagReturned,
@@ -53,6 +63,12 @@ public enum BattleEventKind
     PowerRefused,
     /// <summary>The Clapper is filled as a present for the last seconds.</summary>
     FinaleStarted,
+    /// <summary>Value = 1 to 3.</summary>
+    BeatStarted,
+    /// <summary>The camera travels on. Value = the beat that is over.</summary>
+    RailStarted,
+    /// <summary>A rail move gave health back. Value = pips now.</summary>
+    PipReturned,
     /// <summary>Value = points, already multiplied.</summary>
     ScoreAwarded,
     /// <summary>Value = the new multiplier.</summary>

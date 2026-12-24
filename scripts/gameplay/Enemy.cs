@@ -17,6 +17,9 @@ public sealed class Enemy
     public EnemyState State { get; private set; } = EnemyState.Inactive;
     public bool IsActive => State != EnemyState.Inactive;
 
+    /// <summary>Takes part in the fight: attacks and can be hit.</summary>
+    public bool IsFighting => State is not (EnemyState.Inactive or EnemyState.Retreat);
+
     /// <summary>Centre of the body.</summary>
     public Vector3 Position { get; internal set; }
 
@@ -37,6 +40,15 @@ public sealed class Enemy
     public double TelegraphProgress => State == EnemyState.Telegraph ? Math.Min(1, StateSeconds / Stats.TelegraphSeconds) : 0;
     public double SecondsSinceHit { get; internal set; }
     internal float WeavePhase { get; set; }
+
+    /// <summary>Where it is on its way to <see cref="Lane"/>: 2.5 is in the middle between lanes 2 and 3.</summary>
+    internal float LanePlace { get; set; }
+
+    /// <summary>Height of its centre while it stands or hovers.</summary>
+    internal float Height { get; set; }
+
+    /// <summary>Where it stops to attack, in metres in front of the camera.</summary>
+    internal float StopDistance { get; set; }
 
     /// <summary>How long it still stands still.</summary>
     internal double StunLeft { get; set; }

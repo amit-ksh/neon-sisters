@@ -48,9 +48,9 @@ Pure `Battle` with both sisters' basic attacks, clatterpails, score, combo, vita
 
 ### Step 5: The Night Shift and the 95 s script
 Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`, rail moves.
-- [ ] Tests: never more telegraphs or closer hits than GDD section 7 allows; every attack has its full telegraph; slag can be shot down; carboy chain; armour rules; nothing attacks before 6 s; the spawn table is followed; the combo timer stands still on the rail.
-- [ ] Mercy and pride change the gaps as written.
-- [ ] A bot run with `--state-log` shows beats 1, rail, 2, rail, 3 at the right times.
+- [x] Tests: never more telegraphs or closer hits than GDD section 7 allows; every attack has its full telegraph; slag can be shot down; carboy chain; armour rules; nothing attacks before 6 s; the spawn table is followed; the combo timer stands still on the rail.
+- [x] Mercy and pride change the gaps as written.
+- [x] A bot run with `--state-log` shows beats 1, rail, 2, rail, 3 at the right times.
 - Junie prompt: "Do step 5 of docs/BUILD_PLAN.md: enemy roster, attack director and wave script."
 
 ### Step 6: The Foreman and balance

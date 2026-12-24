@@ -34,6 +34,21 @@ public class VitalsTests
     }
 
     [Fact]
+    public void TheTimeWithoutAHitStartsAgainWithEveryHit()
+    {
+        var vitals = new Vitals();
+        vitals.Step(3);
+        vitals.Step(4);
+        Assert.Equal(7, vitals.SecondsUnhurt);
+        vitals.Hurt(1, false);
+        Assert.Equal(0, vitals.SecondsUnhurt);
+        // A hit that cannot hurt does not count.
+        vitals.Step(0.5);
+        vitals.Hurt(1, false);
+        Assert.Equal(0.5, vitals.SecondsUnhurt);
+    }
+
+    [Fact]
     public void HealingStopsAtFiveAndNeverRaisesTheFallen()
     {
         var vitals = new Vitals();

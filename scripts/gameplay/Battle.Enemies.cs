@@ -6,18 +6,19 @@ namespace NeonSisters.Gameplay;
 /// <summary>What the enemies do, and what reaches the sister.</summary>
 public sealed partial class Battle
 {
-    private const float WeavePerSecond = 3f;
-    private const float PushMetresPerSecond = 18f;
     private const float SlagArchMetres = 1.6f;
     private const double ReturnFlightSeconds = 0.45;
+    private const int SlagPips = 1;
 
     /// <summary>Where slag lands: just in front of the sister.</summary>
     private static readonly Vector3 SlagTarget = new(-1.0f, 1.2f, -3.2f);
     private static readonly Blow ReturnedSlag = new(Damage: 4f);
 
+    private readonly AttackDirector _director = new();
+
     /// <param name="deltaSeconds">Time for the enemies, which runs slowly at midnight.</param>
     /// <param name="realSeconds">Time for the player, who sees how long a hit flashes.</param>
-    private void StepEnemies(float deltaSeconds, double realSeconds)
+    private void StepEnemies(double deltaSeconds, double realSeconds)
     {
         foreach (var enemy in _enemies)
         {
@@ -27,35 +28,42 @@ public sealed partial class Battle
             }
 
             enemy.PreviousPosition = enemy.Position;
+            if (enemy.State == EnemyState.Retreat)
+            {
+                // The next beat does not wait for midnight to end, so neither may they.
+                enemy.StateSeconds += realSeconds;
+                EnemyBrain.Retreat(enemy, (float)realSeconds);
+                continue;
+            }
+
             enemy.StateSeconds += deltaSeconds;
             enemy.SecondsSinceHit += realSeconds;
             switch (enemy.State)
             {
                 case EnemyState.Approach:
-                    Approach(enemy, deltaSeconds);
-                    break;
-                case EnemyState.Ready when Telegraphs() < Tuning.MaximumTelegraphs:
-                    enemy.Enter(EnemyState.Telegraph);
-                    Raise(BattleEventKind.TelegraphStarted, enemy.Position, (float)enemy.Stats.TelegraphSeconds, enemy);
+                    EnemyBrain.Approach(enemy, _enemies, (float)deltaSeconds);
                     break;
                 case EnemyState.Telegraph when enemy.StateSeconds >= enemy.Stats.TelegraphSeconds:
-                    enemy.Enter(EnemyState.Recover);
-                    Raise(BattleEventKind.EnemyAttacked, enemy.Position, enemy.Stats.AttackPips, enemy);
-                    Receive(enemy.Stats.AttackPips, enemy.Position);
+                    DoAttack(enemy);
                     break;
                 case EnemyState.Recover when enemy.StateSeconds >= enemy.Stats.RecoverSeconds:
                     enemy.Enter(EnemyState.Ready);
                     break;
+                case EnemyState.Stunned when enemy.StateSeconds >= enemy.StunLeft:
+                    enemy.Enter(EnemyState.Approach);
+                    break;
+                case EnemyState.Stunned when enemy.PushLeft > 0:
+                    // The Big Toll threw it back just before.
+                    EnemyBrain.SlideBack(enemy, (float)deltaSeconds);
+                    break;
                 case EnemyState.Stunned:
-                    SlideBack(enemy, deltaSeconds);
-                    if (enemy.StateSeconds >= enemy.StunLeft)
-                    {
-                        enemy.Enter(EnemyState.Approach);
-                    }
-
+                    EnemyBrain.Land(enemy, (float)deltaSeconds);
+                    break;
+                case EnemyState.Ready or EnemyState.Telegraph or EnemyState.Recover when !enemy.Stats.IsRunner:
+                    EnemyBrain.Hover(enemy, (float)deltaSeconds);
                     break;
                 case EnemyState.ThrownBack:
-                    if (SlideBack(enemy, deltaSeconds))
+                    if (EnemyBrain.SlideBack(enemy, (float)deltaSeconds))
                     {
                         enemy.Enter(EnemyState.Approach);
                     }
@@ -65,37 +73,84 @@ public sealed partial class Battle
         }
     }
 
-    private int Telegraphs()
+    private void DoAttack(Enemy enemy)
     {
-        var count = 0;
+        enemy.Enter(EnemyState.Recover);
+        if (enemy.Stats.Attack == EnemyAttack.Lob)
+        {
+            Lob(enemy);
+            return;
+        }
+
+        Raise(BattleEventKind.EnemyAttacked, enemy.Position, enemy.Stats.AttackPips, enemy);
+        if (enemy.Stats.Attack == EnemyAttack.Burst)
+        {
+            // It got through: it hurts the sister, not its neighbours, and gives no points.
+            Raise(BattleEventKind.CarboyBurst, enemy.Position, enemy.Stats.BlastReach, enemy);
+            enemy.Enter(EnemyState.Inactive);
+            EnemiesAlive--;
+        }
+
+        Receive(enemy.Stats.AttackPips, enemy.Position);
+    }
+
+    /// <summary>
+    /// Lets the next enemy announce its attack, as soon as the director allows one: a heavy one first, so that it is not
+    /// lost among the pails, otherwise whoever has waited longest.
+    /// </summary>
+    private void StartNextAttack(double enemySeconds)
+    {
+        _director.Step(enemySeconds);
+        var telegraphs = 0;
+        Enemy? next = null;
         foreach (var enemy in _enemies)
         {
-            count += enemy.State == EnemyState.Telegraph ? 1 : 0;
+            telegraphs += enemy.State == EnemyState.Telegraph ? 1 : 0;
+            if (enemy.State == EnemyState.Ready
+                && (next == null || ComesBefore(enemy, next))
+                && !LandsTooClose(enemy.Stats.SecondsToImpact))
+            {
+                next = enemy;
+            }
         }
 
-        return count;
-    }
-
-    private static void Approach(Enemy enemy, float deltaSeconds)
-    {
-        var distance = Math.Max(Tuning.FrontLine, enemy.Distance - enemy.Stats.Speed * deltaSeconds);
-        enemy.Strides += (enemy.Distance - distance) / enemy.Stats.StrideMetres;
-        enemy.WeavePhase += WeavePerSecond * deltaSeconds;
-        if (distance <= Tuning.FrontLine)
+        var gap = AttackDirector.Adjust(_script.GapAt(Elapsed), Vitals.Pips, Vitals.SecondsUnhurt);
+        if (next == null || !_director.MayStart(gap, telegraphs))
         {
-            enemy.Strides = MathF.Ceiling(enemy.Strides);
-            enemy.Enter(EnemyState.Ready);
+            return;
         }
 
-        enemy.Position = InLane(enemy, distance);
+        _director.CountStart();
+        next.Enter(EnemyState.Telegraph);
+        Raise(BattleEventKind.TelegraphStarted, next.Position, (float)next.Stats.TelegraphSeconds, next);
     }
 
-    private static Vector3 InLane(Enemy enemy, float distance)
+    private static bool ComesBefore(Enemy one, Enemy other) => one.Stats.AttackPips != other.Stats.AttackPips
+        ? one.Stats.AttackPips > other.Stats.AttackPips
+        : one.StateSeconds > other.StateSeconds;
+
+    /// <summary>True when something else would reach the sister at nearly the same time.</summary>
+    private bool LandsTooClose(double secondsToImpact)
     {
-        var stats = enemy.Stats;
-        var weave = MathF.Sin(enemy.WeavePhase) * stats.WeaveMetres * Lanes.Way(distance);
-        var hop = MathF.Abs(MathF.Sin(enemy.Strides * MathF.PI)) * stats.HopMetres;
-        return new Vector3(Lanes.X(enemy.Lane, distance) + weave, stats.CentreHeight + hop, -distance);
+        foreach (var enemy in _enemies)
+        {
+            if (enemy.State == EnemyState.Telegraph && IsClose(enemy.Stats.SecondsToImpact - enemy.StateSeconds))
+            {
+                return true;
+            }
+        }
+
+        foreach (var slag in _projectiles)
+        {
+            if (slag.IsIncoming && IsClose(slag.SecondsLeft))
+            {
+                return true;
+            }
+        }
+
+        return false;
+
+        bool IsClose(double other) => Math.Abs(other - secondsToImpact) < AttackDirector.LandingSpacing;
     }
 
     /// <summary>The enemy forgets its attack and stands still. Afterwards it comes on again.</summary>
@@ -111,14 +166,6 @@ public sealed partial class Battle
         enemy.PushLeft = metres;
         enemy.Enter(EnemyState.ThrownBack);
         Raise(BattleEventKind.EnemyThrownBack, enemy.Position, metres, enemy);
-    }
-
-    private static bool SlideBack(Enemy enemy, float deltaSeconds)
-    {
-        var way = Math.Min(enemy.PushLeft, PushMetresPerSecond * deltaSeconds);
-        enemy.PushLeft -= way;
-        enemy.Position = InLane(enemy, enemy.Distance + way);
-        return enemy.PushLeft <= 0;
     }
 
     /// <summary>Throws a lump of slag at the sister. Without a free slot nothing flies.</summary>
@@ -145,20 +192,35 @@ public sealed partial class Battle
             }
 
             var owner = _enemies[slag.OwnerSlot];
-            var isOwnerThere = owner.IsActive && owner.Generation == slag.OwnerGeneration;
-            if (slag.IsIncoming && Receive(1, slag.Position) == GuardResult.Perfect)
+            var isOwnerThere = owner.IsFighting && owner.Generation == slag.OwnerGeneration;
+            if (slag.IsIncoming)
             {
-                slag.SendBack(isOwnerThere ? owner.Position : slag.From, SlagArchMetres / 2f, ReturnFlightSeconds);
-                Raise(BattleEventKind.SlagReturned, slag.Position, (float)ReturnFlightSeconds);
-                continue;
+                Raise(BattleEventKind.SlagLanded, slag.Position, SlagPips);
+                if (Receive(SlagPips, slag.Position) == GuardResult.Perfect)
+                {
+                    slag.SendBack(isOwnerThere ? owner.Position : slag.From, SlagArchMetres / 2f, ReturnFlightSeconds);
+                    Raise(BattleEventKind.SlagReturned, slag.Position, (float)ReturnFlightSeconds);
+                    continue;
+                }
             }
-
-            if (slag.State == ProjectileState.Returning && isOwnerThere)
+            else if (isOwnerThere)
             {
                 Hit(owner, ReturnedSlag, slag.Position);
             }
 
             slag.Remove();
+        }
+    }
+
+    private void ClearSlag()
+    {
+        foreach (var slag in _projectiles)
+        {
+            if (slag.IsIncoming)
+            {
+                slag.Remove();
+                Raise(BattleEventKind.SlagCleared, slag.Position, 0);
+            }
         }
     }
 

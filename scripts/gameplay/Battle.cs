@@ -14,12 +14,19 @@ public sealed partial class Battle
     private readonly Enemy[] _enemies = new Enemy[Tuning.MaximumEnemies];
     private readonly Projectile[] _projectiles = new Projectile[Tuning.MaximumProjectiles];
     private readonly BattleEventBuffer _events = new();
-    private readonly WaveSpawner _spawner = new();
+    private readonly WaveScript _script;
+    private readonly WaveSpawner _spawner;
     private readonly Random _random;
+    private LevelPart? _part;
     private bool _hadFinale;
 
-    public Battle(SisterId sister, int seed)
+    /// <param name="sister">Who plays.</param>
+    /// <param name="seed">The same seed and the same input give the same fight.</param>
+    /// <param name="script">Who comes when. The level of the game when left out.</param>
+    public Battle(SisterId sister, int seed, WaveScript? script = null)
     {
+        _script = script ?? WaveScript.NightRoad;
+        _spawner = new WaveSpawner(_script);
         Sister = SisterStats.For(sister);
         Weapon = new Weapon(Sister.AttackSeconds, Sister.ImpactDelaySeconds);
         _random = new Random(seed);
@@ -44,6 +51,12 @@ public sealed partial class Battle
     public ReadOnlySpan<Projectile> Projectiles => _projectiles;
     public ReadOnlySpan<BattleEvent> Events => _events.Items;
     public int EnemiesAlive { get; private set; }
+
+    /// <summary>1 to 3.</summary>
+    public int Beat => _part?.Beat ?? 1;
+
+    /// <summary>The camera travels to the next beat.</summary>
+    public bool IsOnRail => _part is { IsRail: true };
     public double Elapsed { get; private set; }
     public double TimeLeft => Math.Max(0, Tuning.PlaySeconds - Elapsed);
     public SessionOutcome Outcome { get; private set; } = SessionOutcome.Running;
@@ -59,16 +72,13 @@ public sealed partial class Battle
         Elapsed += deltaSeconds;
         var multiplier = Score.Multiplier;
         StepPlayer(deltaSeconds, input.GuardHeld);
-        if (_spawner.Step(deltaSeconds, Elapsed, EnemiesAlive))
-        {
-            Spawn(EnemyKind.Clatterpail, _random.Next(Lanes.Count) + 1, WaveSpawner.SpawnDistance);
-        }
-
+        StepLevel(deltaSeconds);
         StepPowers(deltaSeconds, input.SpecialPressed);
         Attack(deltaSeconds, input);
         var enemySeconds = IsMidnight ? deltaSeconds * Tuning.MidnightSpeed : deltaSeconds;
-        StepEnemies((float)enemySeconds, deltaSeconds);
         StepProjectiles(enemySeconds);
+        StepEnemies(enemySeconds, deltaSeconds);
+        StartNextAttack(enemySeconds);
         if (Score.Multiplier != multiplier)
         {
             Raise(BattleEventKind.MultiplierChanged, Vector3.Zero, Score.Multiplier);
@@ -87,25 +97,13 @@ public sealed partial class Battle
     /// <summary>Sends an enemy down a lane (1 to 5). Returns null when all slots are in use.</summary>
     internal Enemy? Spawn(EnemyKind kind, int lane, float distance)
     {
-        var slot = Array.FindIndex(_enemies, static enemy => !enemy.IsActive);
-        if (slot < 0)
+        var enemy = Array.Find(_enemies, static enemy => !enemy.IsActive);
+        if (enemy == null)
         {
             return null;
         }
 
-        var enemy = _enemies[slot];
-        enemy.Generation++;
-        enemy.Stats = EnemyStats.For(kind);
-        enemy.Lane = lane;
-        enemy.Health = enemy.Stats.Health;
-        enemy.Armour = enemy.Stats.Armour;
-        enemy.WeavePhase = (float)_random.NextDouble() * MathF.Tau;
-        enemy.Strides = 0;
-        enemy.PushLeft = 0;
-        enemy.SecondsSinceHit = double.PositiveInfinity;
-        enemy.Position = InLane(enemy, distance);
-        enemy.PreviousPosition = enemy.Position;
-        enemy.Enter(EnemyState.Approach);
+        EnemyBrain.Enter(enemy, kind, lane, distance, _random);
         EnemiesAlive++;
         Raise(BattleEventKind.EnemySpawned, enemy.Position, 0, enemy);
         return enemy;
@@ -119,7 +117,7 @@ public sealed partial class Battle
             Raise(BattleEventKind.GuardReturned, Vector3.Zero, Guard.Charges);
         }
 
-        if (Score.Step(deltaSeconds))
+        if (!_script.IsComboResting(Elapsed) && Score.Step(deltaSeconds))
         {
             Raise(BattleEventKind.ComboLost, Vector3.Zero, 0);
         }
@@ -127,6 +125,51 @@ public sealed partial class Battle
         if (!_hadFinale && Elapsed >= Tuning.FinaleSeconds)
         {
             StartFinale();
+        }
+    }
+
+    /// <summary>Beats, rail moves and new enemies.</summary>
+    private void StepLevel(double deltaSeconds)
+    {
+        var part = _script.PartAt(Elapsed);
+        if (part != _part)
+        {
+            _part = part;
+            if (part.IsRail)
+            {
+                StartRail(part.Beat);
+            }
+            else
+            {
+                Raise(BattleEventKind.BeatStarted, Vector3.Zero, part.Beat);
+            }
+        }
+
+        _spawner.Step(deltaSeconds, Elapsed, EnemiesAlive);
+        while (_spawner.Take(Elapsed, EnemiesAlive, _random.Next(Lanes.Count) + 1) is { } order)
+        {
+            Spawn(order.Kind, order.Lane, order.Distance);
+        }
+    }
+
+    /// <summary>A breath between two beats: everybody runs away, the air is clear and a pip comes back.</summary>
+    private void StartRail(int beat)
+    {
+        Raise(BattleEventKind.RailStarted, Vector3.Zero, beat);
+        foreach (var enemy in _enemies)
+        {
+            if (enemy.IsFighting)
+            {
+                enemy.Enter(EnemyState.Retreat);
+                Raise(BattleEventKind.EnemyRetreated, enemy.Position, 0, enemy);
+            }
+        }
+
+        EnemiesAlive = 0;
+        ClearSlag();
+        if (Vitals.Heal(Tuning.RailPips))
+        {
+            Raise(BattleEventKind.PipReturned, Vector3.Zero, Vitals.Pips);
         }
     }
 

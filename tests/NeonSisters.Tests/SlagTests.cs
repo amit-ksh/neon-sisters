@@ -8,7 +8,7 @@ namespace NeonSisters.Tests;
 
 public class SlagTests
 {
-    private readonly Battle _battle = new(SisterId.Tansy, 1);
+    private readonly Battle _battle = EmptyStreet(SisterId.Tansy);
 
     [Fact]
     public void FliesForOnePointFourSecondsAndHurtsOnce()
@@ -30,7 +30,7 @@ public class SlagTests
     [InlineData(SisterId.Oda, 2.0f, false)]
     public void CanBeShotDownForFiftyPoints(SisterId sister, float miss, bool isHit)
     {
-        var battle = new Battle(sister, 1);
+        var battle = EmptyStreet(sister);
         var owner = Put(battle, 0, 30);
         var slag = battle.Lob(owner)!;
         owner.Enter(EnemyState.Inactive);
@@ -150,7 +150,7 @@ public class SlagTests
     [Fact]
     public void MidnightSlowsItToo()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         battle.Clapper.Add(100);
         var slag = battle.Lob(Put(battle, 3, 16))!;
         battle.Step(Dt, VictorySign);

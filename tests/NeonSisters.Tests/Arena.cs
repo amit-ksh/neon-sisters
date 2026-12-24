@@ -13,6 +13,9 @@ internal static class Arena
     /// <summary>Where the camera is.</summary>
     public static readonly Vector3 Eye = new(0, 2.2f, 0);
 
+    /// <summary>A fight in which nobody comes by itself, and who is put there attacks as soon as the spacing rules allow it.</summary>
+    public static Battle EmptyStreet(SisterId sister, int seed = 1) => new(sister, seed, WaveScript.EmptyStreet);
+
     public static BattleInput Idle => AimAt(Eye + Vector3.UnitY, attack: false);
     public static BattleInput FireIntoTheAir => AimAt(Eye + Vector3.UnitY);
     public static BattleInput PalmUp => AimAt(Eye + Vector3.UnitY, attack: false, guard: true);

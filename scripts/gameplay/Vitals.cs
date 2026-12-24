@@ -11,7 +11,14 @@ public sealed class Vitals
     public bool IsDown => Pips <= 0;
     public bool IsInvulnerable => _invulnerableFor > 0;
 
-    public void Step(double deltaSeconds) => _invulnerableFor = Math.Max(0, _invulnerableFor - deltaSeconds);
+    /// <summary>Time since the last hit that got through, or since the start.</summary>
+    public double SecondsUnhurt { get; private set; }
+
+    public void Step(double deltaSeconds)
+    {
+        _invulnerableFor = Math.Max(0, _invulnerableFor - deltaSeconds);
+        SecondsUnhurt += deltaSeconds;
+    }
 
     /// <summary>
     /// Takes a hit. Returns the pips lost, 0 when the safety net kept the last one, or null when nothing can hurt now.
@@ -26,14 +33,15 @@ public sealed class Vitals
         var lost = Math.Min(pips, keepsLastPip ? Pips - 1 : Pips);
         Pips -= lost;
         _invulnerableFor = Tuning.InvulnerableSeconds;
+        SecondsUnhurt = 0;
         return lost;
     }
 
-    public void Heal(int pips)
+    /// <summary>Returns true when there was something to heal.</summary>
+    public bool Heal(int pips)
     {
-        if (!IsDown)
-        {
-            Pips = Math.Min(Tuning.MaximumPips, Pips + pips);
-        }
+        var before = Pips;
+        Pips = IsDown ? 0 : Math.Min(Tuning.MaximumPips, Pips + pips);
+        return Pips > before;
     }
 }

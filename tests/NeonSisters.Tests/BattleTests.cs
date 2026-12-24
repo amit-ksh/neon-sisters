@@ -21,7 +21,7 @@ public class BattleTests
     [Fact]
     public void TansyFiresEightTimesASecondAndEveryTenthShotIsAJar()
     {
-        var counts = Run(new Battle(SisterId.Tansy, 1), 4 - Dt, () => FireIntoTheAir);
+        var counts = Run(EmptyStreet(SisterId.Tansy), 4 - Dt, () => FireIntoTheAir);
         Assert.Equal(32, counts[BattleEventKind.ShotFired] + counts[BattleEventKind.JarFired]);
         Assert.Equal(3, counts[BattleEventKind.JarFired]);
     }
@@ -29,14 +29,14 @@ public class BattleTests
     [Fact]
     public void OdaSwingsEveryEightTenthsAndTheRingLandsATenthLater()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         battle.Step(Dt, FireIntoTheAir);
-        Assert.Equal(BattleEventKind.SwingStarted, battle.Events[0].Kind);
+        Assert.Equal(1, Count(battle, BattleEventKind.SwingStarted));
         Assert.Equal(0, Run(battle, 0.08, () => FireIntoTheAir)[BattleEventKind.SwingLanded]);
         Assert.Equal(1, Run(battle, 0.05, () => FireIntoTheAir)[BattleEventKind.SwingLanded]);
         // Swings start at 0.0, 0.8, 1.6, 2.4 and 3.2 s.
-        Assert.Equal(4, Run(new Battle(SisterId.Oda, 1), 3.19, () => FireIntoTheAir)[BattleEventKind.SwingStarted]);
-        Assert.Equal(5, Run(new Battle(SisterId.Oda, 1), 3.25, () => FireIntoTheAir)[BattleEventKind.SwingStarted]);
+        Assert.Equal(4, Run(EmptyStreet(SisterId.Oda), 3.19, () => FireIntoTheAir)[BattleEventKind.SwingStarted]);
+        Assert.Equal(5, Run(EmptyStreet(SisterId.Oda), 3.25, () => FireIntoTheAir)[BattleEventKind.SwingStarted]);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class BattleTests
 
     [Fact]
     public void GuardStopsTheAttack() =>
-        Assert.Equal(0, Run(new Battle(SisterId.Tansy, 1), 1, () => AimAt(new Vector3(0, 0, -9), true, true))[BattleEventKind.ShotFired]);
+        Assert.Equal(0, Run(EmptyStreet(SisterId.Tansy), 1, () => AimAt(new Vector3(0, 0, -9), true, true))[BattleEventKind.ShotFired]);
 
     /// <summary>A short fist while the weapon is not ready yet, then the palm: open is safe.</summary>
     [Theory]
@@ -72,7 +72,7 @@ public class BattleTests
     [InlineData(20.1f, 2.5f)]
     public void OdaHitsHarderUpClose(float distance, float expected)
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         var enemy = Put(battle, 0.6f, distance, health: 50);
         Run(battle, 0.2, () => AimAt(enemy.Position));
         Assert.Equal(50 - expected, enemy.Health, 3);
@@ -83,7 +83,7 @@ public class BattleTests
     [InlineData(SisterId.Oda, 5f, 3f)] // Close range: 5 x 2, half of it gets through.
     public void ArmourTakesMostOfADamage(SisterId sister, float damage, float armourLeft)
     {
-        var battle = new Battle(sister, 1);
+        var battle = EmptyStreet(sister);
         var enemy = Put(battle, 0.6f, 9, health: 50, armour: 6);
         Run(battle, 0.12, () => AimAt(enemy.Position));
         Assert.Equal(50 - damage, enemy.Health, 3);
@@ -93,7 +93,7 @@ public class BattleTests
     [Fact]
     public void OneSwingHitsEveryEnemyUnderTheRing()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         // The ring reaches 1.7 m plus the radius of 0.35 m.
         var atTheEdge = Put(battle, -2.0f, 10);
         var behind = Put(battle, 1.5f, 13);
@@ -107,7 +107,7 @@ public class BattleTests
     [Fact]
     public void ARivetHitsOnlyTheNearestEnemyInLine()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         var far = Put(battle, 0.6f, 16);
         var near = Put(battle, 0.6f, 9);
         near.Position = AimRay.Toward(Eye, far.Position).At(9);
@@ -121,7 +121,7 @@ public class BattleTests
     [InlineData(0.82f, false)]
     public void AimAssistForgivesASmallMiss(float miss, bool hits)
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         var enemy = Put(battle, 0f, 12);
         battle.Step(Dt, AimAt(enemy.Position + new Vector3(miss, 0, 0)));
         Assert.Equal(hits, enemy.Health < 2f);
@@ -130,7 +130,7 @@ public class BattleTests
     [Fact]
     public void ClatterpailRunsInAnnouncesForASecondAndHitsOnce()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         var enemy = battle.Spawn(EnemyKind.Clatterpail, 2, 11)!;
         var started = 0.0;
         while (enemy.State != EnemyState.Telegraph)
@@ -153,13 +153,15 @@ public class BattleTests
         }
     }
 
-    [Fact]
-    public void AtMostTwoEnemiesAnnounceAtTheSameTime()
+    [Theory]
+    [InlineData(EnemyKind.Clatterpail)]
+    [InlineData(EnemyKind.Boilerback)] // Announces for 1.4 s, so a third one could begin 1.2 s after the first.
+    public void AtMostTwoEnemiesAnnounceAtTheSameTime(EnemyKind kind)
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         for (var lane = 1; lane <= Lanes.Count; lane++)
         {
-            battle.Spawn(EnemyKind.Clatterpail, lane, 7);
+            battle.Spawn(kind, lane, 7);
         }
 
         var most = 0;
@@ -181,13 +183,18 @@ public class BattleTests
     [Fact]
     public void TheSafetyNetHoldsForSixtySecondsAndNotLonger()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
+        for (var lane = 1; lane <= Lanes.Count; lane++)
+        {
+            battle.Spawn(EnemyKind.Clatterpail, lane, 7);
+        }
+
         Run(battle, 59.9, () => Idle);
         Assert.Equal(1, battle.Vitals.Pips);
         Assert.Equal(SessionOutcome.Running, battle.Outcome);
-        Assert.Equal(1, Run(battle, 20, () => Idle)[BattleEventKind.SessionEnded]);
+        Assert.Equal(1, Run(battle, 5, () => Idle)[BattleEventKind.SessionEnded]);
         Assert.Equal(SessionOutcome.KnockedOut, battle.Outcome);
-        Assert.InRange(battle.Elapsed, 60, 70);
+        Assert.InRange(battle.Elapsed, 60, 65);
     }
 
     [Theory]
@@ -195,13 +202,10 @@ public class BattleTests
     [InlineData(60.1, SessionOutcome.KnockedOut)]
     public void TheLastPipCanBeLostOnlyFromSecondSixtyOn(double second, SessionOutcome expected)
     {
-        var battle = new Battle(SisterId.Tansy, 1);
-        Crowd(battle);
-        battle.Vitals.Hurt(Tuning.MaximumPips - 1, false);
+        var battle = EmptyStreet(SisterId.Tansy);
         Run(battle, second - 1.0 - Dt / 2, () => Idle);
-        var enemy = battle.Enemies[0];
-        enemy.Position = new Vector3(0, 0.45f, -Tuning.FrontLine);
-        enemy.Enter(EnemyState.Telegraph);
+        battle.Vitals.Hurt(Tuning.MaximumPips - 1, false);
+        Put(battle, 0, Tuning.FrontLine).Enter(EnemyState.Telegraph);
         var counts = Run(battle, 1.0 + 1.5 * Dt, () => Idle);
         Assert.Equal(1, counts[BattleEventKind.PlayerHurt]);
         Assert.Equal(expected, battle.Outcome);
@@ -313,8 +317,7 @@ public class BattleTests
     [Fact]
     public void TimeUpPaysForEveryPipOnce()
     {
-        var battle = new Battle(SisterId.Oda, 3);
-        Crowd(battle);
+        var battle = EmptyStreet(SisterId.Oda);
         Run(battle, 94.9, () => Idle);
         Assert.Equal(SessionOutcome.Running, battle.Outcome);
         var counts = Run(battle, 0.2, () => Idle);
@@ -333,7 +336,7 @@ public class BattleTests
     [InlineData(SisterId.Oda, 11.1f, 100)]
     public void AKillScoresAndOnlyOdaGetsTheCloseBonus(SisterId sister, float distance, int expected)
     {
-        var battle = new Battle(sister, 1);
+        var battle = EmptyStreet(sister);
         var enemy = Put(battle, 0.6f, distance);
         var counts = Run(battle, 0.2, () => AimAt(enemy.Position));
         Assert.False(enemy.IsActive);
@@ -346,7 +349,7 @@ public class BattleTests
     [Fact]
     public void AFullStreetRefusesMoreInsteadOfCrashing()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         for (var index = 0; index < Tuning.MaximumEnemies; index++)
         {
             Assert.NotNull(battle.Spawn(EnemyKind.Clatterpail, 3, 20));
@@ -360,7 +363,7 @@ public class BattleTests
     [InlineData(SisterId.Oda)]
     public void TenMinutesOfPlayAllocateNothing(SisterId sister)
     {
-        // Aims at whoever is nearest, or only sweeps about: the first lasts until time is up, the second does not.
+        // Aims at whoever is nearest, or fires now and then into the street: the first lasts until time is up, the second does not.
         static void Play(Battle battle, bool isGood)
         {
             for (var step = 0; battle.Outcome == SessionOutcome.Running; step++)
@@ -376,7 +379,7 @@ public class BattleTests
                     }
                 }
 
-                var input = AimAt(target, step % 90 < 60, isGood && step % 90 >= 60);
+                var input = AimAt(target, step % (isGood ? 90 : 900) < 60, isGood && step % 90 >= 60);
                 battle.Step(Dt, input with { SpecialPressed = step % 300 == 0 });
             }
         }

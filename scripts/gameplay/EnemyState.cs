@@ -13,5 +13,7 @@ public enum EnemyState
     /// <summary>Stands still after a great toll. What it was about to do is forgotten.</summary>
     Stunned,
     /// <summary>Slides back after the Big Toll.</summary>
-    ThrownBack
+    ThrownBack,
+    /// <summary>The beat is over: runs away, cannot be hit and gives no points.</summary>
+    Retreat
 }

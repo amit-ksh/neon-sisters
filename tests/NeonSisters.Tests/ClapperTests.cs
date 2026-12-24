@@ -36,7 +36,7 @@ public class ClapperTests
     [Fact]
     public void KillsAndShotsFromTheAirFillIt()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         var enemy = Put(battle, 0.6f, 9);
         Run(battle, 0.2, () => AimAt(enemy.Position));
         Assert.Equal(4f, battle.Clapper.Charge);
@@ -49,7 +49,7 @@ public class ClapperTests
     [Fact]
     public void WithoutEnoughTheVictorySignOnlyWobbles()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         battle.Clapper.Add(49);
         battle.Step(Dt, VictorySign);
         Assert.Equal(1, Count(battle, BattleEventKind.PowerRefused));
@@ -62,12 +62,7 @@ public class ClapperTests
     [InlineData(80.1, 100f)]
     public void AtEightySecondsEverybodyGetsAnUltimate(double seconds, float expected)
     {
-        var battle = new Battle(SisterId.Oda, 1);
-        foreach (var _ in battle.Enemies)
-        {
-            Put(battle, 0, 500);
-        }
-
+        var battle = EmptyStreet(SisterId.Oda);
         var counts = Run(battle, seconds, () => Idle);
         Assert.Equal(expected, battle.Clapper.Charge);
         Assert.Equal(expected > 0 ? 1 : 0, counts[BattleEventKind.FinaleStarted]);
@@ -77,12 +72,7 @@ public class ClapperTests
     [Fact]
     public void TheFinaleFillsItOnlyOnce()
     {
-        var battle = new Battle(SisterId.Oda, 1);
-        foreach (var _ in battle.Enemies)
-        {
-            Put(battle, 0, 500);
-        }
-
+        var battle = EmptyStreet(SisterId.Oda);
         Run(battle, 80.1, () => Idle);
         battle.Step(Dt, VictorySign);
         Run(battle, 6, () => Idle);

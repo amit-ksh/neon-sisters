@@ -110,7 +110,7 @@ public class GuardTests
     [Fact]
     public void ABlockedKickDoesNoDamageAndAPerfectOnePays()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         var enemy = battle.Spawn(EnemyKind.Clatterpail, 3, Tuning.FrontLine)!;
         var counts = Run(battle, 1.2, () => PalmUp);
         Assert.Equal(1, counts[BattleEventKind.GuardBlocked]);
@@ -141,7 +141,7 @@ public class GuardTests
     [Fact]
     public void WithoutChargesAttacksHurtAgain()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         Run(battle, 0.6, () => PalmUp);
         battle.Guard.Take(3);
         battle.Spawn(EnemyKind.Clatterpail, 3, Tuning.FrontLine);
@@ -158,7 +158,14 @@ public class GuardTests
         var battle = new Battle(SisterId.Oda, 1);
         var enemy = battle.Spawn(EnemyKind.Clatterpail, 3, Tuning.FrontLine)!;
         enemy.Stats = enemy.Stats with { AttackPips = 2 };
-        Run(battle, 1.2, () => isGuarded ? PalmUp : Idle);
+        var attacks = 0;
+        while (attacks == 0 && battle.Elapsed < 15)
+        {
+            battle.Step(Dt, isGuarded ? PalmUp : Idle);
+            attacks = Count(battle, BattleEventKind.EnemyAttacked);
+        }
+
+        Assert.Equal(1, attacks);
         Assert.Equal(charges, battle.Guard.Charges);
         Assert.Equal(pips, battle.Vitals.Pips);
     }

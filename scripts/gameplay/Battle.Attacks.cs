@@ -100,7 +100,7 @@ public sealed partial class Battle
         Raise(IsGreatToll ? BattleEventKind.GreatTollLanded : BattleEventKind.SwingLanded, centre, reach);
         foreach (var enemy in _enemies)
         {
-            if (enemy.IsActive && (IsMidnight || IsUnder(aim, enemy.Position, enemy.Stats.Radius + reach)))
+            if (enemy.IsFighting && (IsMidnight || IsUnder(aim, enemy.Position, enemy.Stats.Radius + reach)))
             {
                 Hit(enemy, SwingBlow(enemy), HitPoint(enemy, aim));
             }
@@ -121,13 +121,13 @@ public sealed partial class Battle
         return new Blow(Sister.Damage * range, Sister.ArmouredShare, Sister.ArmourStrip, IsGreatToll ? Tuning.GreatTollStunSeconds : 0);
     }
 
-    /// <summary>Hits everything around a point.</summary>
+    /// <summary>A jam jar hits everything around a point.</summary>
     private void Burst(Vector3 centre, float reach, in Blow blow)
     {
         Raise(BattleEventKind.JarBurst, centre, reach);
         foreach (var enemy in _enemies)
         {
-            if (enemy.IsActive && Vector3.Distance(centre, enemy.Position) <= reach + enemy.Stats.Radius)
+            if (enemy.IsFighting && Vector3.Distance(centre, enemy.Position) <= reach + enemy.Stats.Radius)
             {
                 Hit(enemy, blow, enemy.Position);
             }
@@ -144,12 +144,18 @@ public sealed partial class Battle
 
     private void Hit(Enemy enemy, in Blow blow, Vector3 point)
     {
-        var damage = enemy.Armour > 0 ? blow.Damage * blow.ArmouredShare : blow.Damage;
+        var hadArmour = enemy.Armour > 0;
+        var damage = hadArmour ? blow.Damage * blow.ArmouredShare : blow.Damage;
         enemy.Armour = Math.Max(0, enemy.Armour - blow.ArmourStrip);
         enemy.Health -= damage;
         enemy.SecondsSinceHit = 0;
         Score.KeepAlive();
         Raise(BattleEventKind.EnemyHit, point, damage, enemy);
+        if (hadArmour)
+        {
+            Raise(enemy.Armour > 0 ? BattleEventKind.ArmourHit : BattleEventKind.ArmourBroken, point, enemy.Armour, enemy);
+        }
+
         if (enemy.Health <= 0)
         {
             Kill(enemy);
@@ -170,6 +176,24 @@ public sealed partial class Battle
         ChargeClapper(enemy.Stats.ClapperCharge);
         enemy.Enter(EnemyState.Inactive);
         EnemiesAlive--;
+        if (enemy.Stats.BlastReach > 0)
+        {
+            Blast(enemy);
+        }
+    }
+
+    /// <summary>A shot carboy takes its neighbours along, and other carboys pass it on. The fallen one is already out of the fight.</summary>
+    private void Blast(Enemy source)
+    {
+        var stats = source.Stats;
+        Raise(BattleEventKind.CarboyBurst, source.Position, stats.BlastReach, source);
+        foreach (var enemy in _enemies)
+        {
+            if (enemy.IsFighting && Vector3.Distance(source.Position, enemy.Position) <= stats.BlastReach + enemy.Stats.Radius)
+            {
+                Hit(enemy, new Blow(stats.BlastDamage), enemy.Position);
+            }
+        }
     }
 
     private void ShootDown(Projectile slag)
@@ -186,7 +210,7 @@ public sealed partial class Battle
         Enemy? nearest = null;
         foreach (var enemy in _enemies)
         {
-            if (enemy.IsActive
+            if (enemy.IsFighting
                 && IsUnder(aim, enemy.Position, enemy.Stats.Radius + reach)
                 && (nearest == null || aim.Along(enemy.Position) < aim.Along(nearest.Position)))
             {

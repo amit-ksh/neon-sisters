@@ -10,7 +10,7 @@ public class PowerTests
 {
     private static Battle With(SisterId sister, float charge)
     {
-        var battle = new Battle(sister, 1);
+        var battle = EmptyStreet(sister);
         battle.Clapper.Add(charge);
         return battle;
     }
@@ -18,7 +18,7 @@ public class PowerTests
     [Fact]
     public void EveryTenthShotIsAJarThatHitsEverythingAroundIt()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
+        var battle = EmptyStreet(SisterId.Tansy);
         Run(battle, 1.1, () => FireIntoTheAir);
         // The jar bursts on the front of the target, 0.35 m before its centre. It reaches 2.2 m plus the radius of 0.35 m.
         var target = Put(battle, 0, 12, health: 50, armour: 6);
@@ -36,7 +36,7 @@ public class PowerTests
     [Fact]
     public void EveryFourthSwingInARowIsAGreatToll()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         // The great ring reaches 2.6 m plus the radius of 0.35 m.
         var target = Put(battle, 0, 12, health: 500);
         var inReach = Put(battle, 2.9f, 12, health: 500);
@@ -63,7 +63,7 @@ public class PowerTests
     [InlineData(1.25, 0)]
     public void ALongerBreakThanOnePointTwoSecondsEndsTheRow(double betweenSwings, int greatTolls)
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         var step = 0;
         var perSwing = (int)Math.Round(betweenSwings / Dt);
         var counts = Run(battle, 4 * betweenSwings, () => step++ % perSwing == 0 ? FireIntoTheAir : Idle);
@@ -74,7 +74,7 @@ public class PowerTests
     [Fact]
     public void AStunCancelsTheAttackAndLastsASecond()
     {
-        var battle = new Battle(SisterId.Oda, 1);
+        var battle = EmptyStreet(SisterId.Oda);
         Run(battle, 2.0, () => FireIntoTheAir);
         var enemy = battle.Spawn(EnemyKind.Clatterpail, 3, Tuning.FrontLine)!;
         enemy.Health = 500;
@@ -220,6 +220,25 @@ public class PowerTests
         before = runner.Distance;
         Run(battle, 1.0, () => Idle);
         Assert.Equal(before - 5, runner.Distance, 1);
+    }
+
+    /// <summary>The gaps between attacks are told in the time of the enemies. Otherwise they would crowd in a slow world.</summary>
+    [Theory]
+    [InlineData(false, 3)]
+    [InlineData(true, 2)]
+    public void MidnightStretchesTheGapsBetweenAttacksToo(bool isMidnight, int attacks)
+    {
+        var battle = new Battle(SisterId.Oda, 1, WaveScript.EmptyStreet with { Paces = [new AttackPace(0, 1.5)] });
+        battle.Clapper.Add(isMidnight ? 100 : 0);
+        for (var lane = 1; lane <= 4; lane++)
+        {
+            battle.Spawn(EnemyKind.Clatterpail, lane, Tuning.FrontLine)!.Health = 500;
+        }
+
+        battle.Step(Dt, isMidnight ? VictorySign : Idle);
+        Assert.Equal(1, Count(battle, BattleEventKind.TelegraphStarted));
+        // 1.5 s of theirs are 4.3 s of ours.
+        Assert.Equal(attacks - 1, Run(battle, isMidnight ? 4.5 : 3.2, () => Idle)[BattleEventKind.TelegraphStarted]);
     }
 
     [Fact]

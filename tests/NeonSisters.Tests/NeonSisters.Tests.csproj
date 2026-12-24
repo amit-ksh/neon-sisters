@@ -61,6 +61,13 @@
     <Compile Include="..\..\scripts\gameplay\ScoreKeeper.cs" Link="gameplay\ScoreKeeper.cs" />
     <Compile Include="..\..\scripts\gameplay\Weapon.cs" Link="gameplay\Weapon.cs" />
     <Compile Include="..\..\scripts\gameplay\WaveSpawner.cs" Link="gameplay\WaveSpawner.cs" />
+    <Compile Include="..\..\scripts\gameplay\AttackDirector.cs" Link="gameplay\AttackDirector.cs" />
+    <Compile Include="..\..\scripts\gameplay\AttackPace.cs" Link="gameplay\AttackPace.cs" />
+    <Compile Include="..\..\scripts\gameplay\EnemyAttack.cs" Link="gameplay\EnemyAttack.cs" />
+    <Compile Include="..\..\scripts\gameplay\EnemyBrain.cs" Link="gameplay\EnemyBrain.cs" />
+    <Compile Include="..\..\scripts\gameplay\LevelPart.cs" Link="gameplay\LevelPart.cs" />
+    <Compile Include="..\..\scripts\gameplay\SpawnOrder.cs" Link="gameplay\SpawnOrder.cs" />
+    <Compile Include="..\..\scripts\gameplay\WaveScript.cs" Link="gameplay\WaveScript.cs" />
     <Compile Include="..\..\scripts\gameplay\FixedStepper.cs" Link="gameplay\FixedStepper.cs" />
     <Compile Include="..\..\scripts\gameplay\StepInput.cs" Link="gameplay\StepInput.cs" />
     <Compile Include="..\..\scripts\gameplay\Guard.cs" Link="gameplay\Guard.cs" />

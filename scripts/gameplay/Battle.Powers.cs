@@ -95,7 +95,7 @@ public sealed partial class Battle
         var pick = _random.Next(EnemiesAlive);
         foreach (var enemy in _enemies)
         {
-            if (!enemy.IsActive || pick-- > 0)
+            if (!enemy.IsFighting || pick-- > 0)
             {
                 continue;
             }
@@ -137,7 +137,7 @@ public sealed partial class Battle
         Enemy? nearest = null;
         foreach (var enemy in _enemies)
         {
-            if (enemy.IsActive && !_hasJar[enemy.Slot] && (nearest == null || enemy.Distance < nearest.Distance))
+            if (enemy.IsFighting && !_hasJar[enemy.Slot] && (nearest == null || enemy.Distance < nearest.Distance))
             {
                 nearest = enemy;
             }
@@ -172,7 +172,7 @@ public sealed partial class Battle
     private void BurstOnTarget(JarInFlight jar)
     {
         var target = jar.TargetSlot >= 0 ? _enemies[jar.TargetSlot] : null;
-        if (target is not { IsActive: true } || target.Generation != jar.TargetGeneration)
+        if (target is not { IsFighting: true } || target.Generation != jar.TargetGeneration)
         {
             Array.Clear(_hasJar);
             target = NearestWithoutJar();
@@ -190,26 +190,19 @@ public sealed partial class Battle
     {
         foreach (var enemy in _enemies)
         {
-            if (!enemy.IsActive)
+            if (!enemy.IsFighting)
             {
                 continue;
             }
 
             Hit(enemy, BigToll, enemy.Position);
-            if (enemy.IsActive)
+            if (enemy.IsFighting)
             {
                 ThrowBack(enemy, Tuning.BigTollPushMetres);
             }
         }
 
-        foreach (var slag in _projectiles)
-        {
-            if (slag.IsIncoming)
-            {
-                slag.Remove();
-                Raise(BattleEventKind.SlagCleared, slag.Position, 0);
-            }
-        }
+        ClearSlag();
     }
 
     private static Vector3 EmptyStreet(int number) => new(Lanes.X(number % Lanes.Count + 1, 12f), 0.4f, -12f);

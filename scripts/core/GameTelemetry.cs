@@ -49,6 +49,8 @@ public partial class GameTelemetry : Node
         json.WriteStartObject("battle");
         json.WriteString("sister", battle.Sister.Id.ToString());
         json.WriteNumber("elapsed", Math.Round(battle.Elapsed, 2));
+        json.WriteNumber("beat", battle.Beat);
+        json.WriteBoolean("rail", battle.IsOnRail);
         json.WriteBoolean("paused", _view.IsPaused);
         json.WriteString("outcome", battle.Outcome.ToString());
         json.WriteNumber("score", battle.Score.Score);
@@ -115,6 +117,7 @@ public partial class GameTelemetry : Node
         if (item.EnemySlot >= 0)
         {
             json.WriteString("enemy", item.EnemyKind.ToString());
+            json.WriteNumber("slot", item.EnemySlot);
         }
     });
 }

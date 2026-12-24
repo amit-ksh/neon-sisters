@@ -67,5 +67,7 @@ public static class Tuning
 
     public const int MaximumEnemies = 24;
     public const int MaximumProjectiles = 12;
-    public const int MaximumTelegraphs = 2;
+
+    /// <summary>Health that every rail move gives back.</summary>
+    public const int RailPips = 1;
 }

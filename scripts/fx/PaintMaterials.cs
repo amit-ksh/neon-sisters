@@ -20,7 +20,7 @@ public static class PaintMaterials
     /// <summary>Ground, walls and everything nobody shoots at. Broad strokes, a thin line or none.</summary>
     /// <param name="line">Width of the ink line in pixels, 0 for none.</param>
     /// <param name="strokeSize">Metres covered by the stroke picture.</param>
-    public static ShaderMaterial World(float line = 0, float strokeSize = 5)
+    public static ShaderMaterial World(float line = 0, float strokeSize = 7)
     {
         if (!Painted.TryGetValue(("world", line, strokeSize), out var material))
         {
@@ -28,6 +28,10 @@ public static class PaintMaterials
             material.SetShaderParameter("strokes", Picture("fx/strokes_world.png"));
             material.SetShaderParameter("stroke_size", strokeSize);
             material.SetShaderParameter("grime", 0.45f);
+            // Quieter than a figure, so that figures stand out.
+            material.SetShaderParameter("tone_range", 0.2f);
+            material.SetShaderParameter("hue_range", 0.16f);
+            material.SetShaderParameter("relief", 0.12f);
             material.NextPass = line > 0 ? Line(line) : null;
             Painted.Add(("world", line, strokeSize), material);
         }

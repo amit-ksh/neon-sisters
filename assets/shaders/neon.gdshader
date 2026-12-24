@@ -1,6 +1,7 @@
 // Neon tubes and glowing liquid: a hot core, a coloured edge, and a flicker drawn by hand.
 shader_type spatial;
-render_mode unshaded;
+// Light shines through the fog.
+render_mode unshaded, fog_disabled;
 
 // Both are always set from outside: Godot does not convert a default colour written here.
 uniform vec4 core : source_color;

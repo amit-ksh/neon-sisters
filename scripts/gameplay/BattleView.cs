@@ -26,6 +26,9 @@ public partial class BattleView : Node3D
 
     public Battle? Battle { get; private set; }
 
+    /// <summary>How far the ride along the road is in this picture, between the last step and the next.</summary>
+    public float BeatsPassed { get; private set; }
+
     /// <summary>Holds the fight while the picture goes on.</summary>
     public bool IsPaused { get; set; }
 
@@ -94,9 +97,12 @@ public partial class BattleView : Node3D
             StepBattle(Battle, delta);
         }
 
+        BeatsPassed = RoadRide.BeatsPassed(WaveScript.NightRoad, Math.Max(0, Battle.Elapsed - (1 - _stepper.Blend) * Tuning.StepSeconds));
         for (var slot = 0; slot < _enemies.Length; slot++)
         {
-            _enemies[slot].Show(Battle.Enemies[slot], _stepper.Blend);
+            var view = _enemies[slot];
+            view.Show(Battle.Enemies[slot], _stepper.Blend);
+            view.Position += Vector3.Up * RoadRide.Rise(BeatsPassed, -view.Position.Z);
         }
 
         for (var slot = 0; slot < _projectiles.Length; slot++)

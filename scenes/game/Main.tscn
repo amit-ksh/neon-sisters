@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/fx/PaintStage.cs" id="11_stage"]
 [ext_resource type="Script" path="res://scripts/fx/PrintFinish.cs" id="12_finish"]
 [ext_resource type="Script" path="res://scripts/fx/QualityTier.cs" id="13_tier"]
+[ext_resource type="Script" path="res://scripts/fx/StreetSet.cs" id="14_street"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
@@ -23,14 +24,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/Initials.tscn" id="s7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Leaderboard.tscn" id="s8"]
 
-[sub_resource type="StandardMaterial3D" id="Material_ground"]
-albedo_color = Color(0.231, 0.29, 0.322, 1)
-roughness = 0.95
-
-[sub_resource type="PlaneMesh" id="Mesh_ground"]
-material = SubResource("Material_ground")
-size = Vector2(60, 80)
-
 [node name="Main" type="Node"]
 script = ExtResource("1_root")
 
@@ -40,9 +33,9 @@ script = ExtResource("1_root")
 unique_name_in_owner = true
 script = ExtResource("11_stage")
 
-[node name="Ground" type="MeshInstance3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
-mesh = SubResource("Mesh_ground")
+[node name="StreetSet" type="Node3D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("14_street")
 
 [node name="BattleView" type="Node3D" parent="World"]
 unique_name_in_owner = true

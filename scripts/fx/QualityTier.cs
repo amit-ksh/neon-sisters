@@ -46,6 +46,7 @@ public partial class QualityTier : Node
     {
         GetViewport().Scaling3DScale = IsHigh ? 1 : LowScale;
         GetNode<PaintStage>("%PaintStage").IsRich = IsHigh;
+        GetNode<StreetSet>("%StreetSet").HasSpareLamps = IsHigh;
         GetNode<PrintFinish>("%PrintFinish").Melts = IsHigh;
     }
 }

@@ -16,6 +16,7 @@ public partial class EnemyView : Node3D
     /// <summary>It closes to just outside the body, where it can still be seen.</summary>
     private const float RingEnd = 1.25f;
 
+    private const float OwnLight = 0.45f;
     private static readonly Color Flash = new("f3e6c8");
     private static readonly Color Alarm = new("ff4f3e");
     private static readonly Color Tin = new("8d8478");
@@ -113,7 +114,9 @@ public partial class EnemyView : Node3D
     private static MeshInstance3D Part(Mesh mesh, Material material, float up = 0, float front = 0) =>
         new() { Mesh = mesh, MaterialOverride = material, Position = new Vector3(0, up, front) };
 
-    private static StandardMaterial3D Matte(Color color) => new() { AlbedoColor = color, Roughness = 0.9f };
+    /// <summary>A little light of its own, so that nobody gets lost in the shade of a street.</summary>
+    private static StandardMaterial3D Matte(Color color) =>
+        new() { AlbedoColor = color, Roughness = 0.9f, EmissionEnabled = true, Emission = color, EmissionEnergyMultiplier = OwnLight };
 
     private static StandardMaterial3D Unlit(Color color) =>
         new() { AlbedoColor = color, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };

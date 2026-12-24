@@ -44,6 +44,11 @@
     <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
     <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
     <Compile Include="..\..\scripts\fx\MeshSketch.cs" Link="fx\MeshSketch.cs" />
+    <Compile Include="..\..\scripts\fx\StreetPiece.cs" Link="fx\StreetPiece.cs" />
+    <Compile Include="..\..\scripts\fx\StreetLamp.cs" Link="fx\StreetLamp.cs" />
+    <Compile Include="..\..\scripts\fx\StreetSite.cs" Link="fx\StreetSite.cs" />
+    <Compile Include="..\..\scripts\fx\StreetBuilder.cs" Link="fx\StreetBuilder.cs" />
+    <Compile Include="..\..\scripts\gameplay\RoadRide.cs" Link="fx\RoadRide.cs" />
     <Compile Include="..\..\scripts\fx\QualityGovernor.cs" Link="fx\QualityGovernor.cs" />
     <Compile Include="..\..\scripts\gameplay\SisterId.cs" Link="gameplay\SisterId.cs" />
     <Compile Include="..\..\scripts\gameplay\EnemyKind.cs" Link="gameplay\EnemyKind.cs" />

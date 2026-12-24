@@ -85,9 +85,9 @@ Texture painter, `painted`, `ink_outline`, `neon`, `paint_sky`, `print_finish`, 
 
 ### Step 10: Night Road
 Three beats, lights, fog, sky, backdrop, camera rail.
-- [ ] Captures of the three beats match ART_STYLE.md section 5. At thumbnail size (320 px) a fresh reviewer names each beat from its description.
-- [ ] A clatterpail 20 m away differs from the street behind it by at least 20 CIEDE2000 in every beat (measured on captures).
-- [ ] Alarm red is used only for danger. Draw calls at most 600.
+- [x] Captures of the three beats match ART_STYLE.md section 5. At thumbnail size (320 px) a fresh reviewer names each beat from its description.
+- [x] A clatterpail 20 m away differs from the street behind it by at least 20 CIEDE2000 in every beat (measured on captures).
+- [x] Alarm red is used only for danger. Draw calls at most 600.
 - Junie prompt: "Do step 10 of docs/BUILD_PLAN.md: the three street sets and the camera rail."
 
 ### Step 11: Sisters and machines

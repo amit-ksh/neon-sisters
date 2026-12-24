@@ -11,6 +11,10 @@ public partial class PaintStage : Node3D
     private const double SkyTurnSeconds = 2400;
     private const float FogDepth = 62;
 
+    private static readonly StringName SkyTop = "top";
+    private static readonly StringName SkyCloud = "cloud";
+    private static readonly StringName SkyHorizon = "horizon";
+    private static readonly StringName SkyWarm = "warm";
     private static readonly StringName ClockParameter = "paint_clock";
     private static readonly StringName DriftParameter = "paint_drift";
     private static readonly StringName ShadeParameter = "paint_shade";
@@ -39,8 +43,9 @@ public partial class PaintStage : Node3D
         _sky.SetShaderParameter("sky_picture", PaintMaterials.Picture("environment/sky_dusk.png"));
         _environment.BackgroundMode = Environment.BGMode.Sky;
         _environment.Sky = new Sky { SkyMaterial = _sky, RadianceSize = Sky.RadianceSizeEnum.Size32, ProcessMode = Sky.ProcessModeEnum.Quality };
-        // The painted shader brings its own shade.
-        _environment.AmbientLightSource = Environment.AmbientSource.Disabled;
+        // The painted shader brings its own shade. This is for things that are not painted yet.
+        _environment.AmbientLightSource = Environment.AmbientSource.Color;
+        _environment.AmbientLightColor = new Color("a9b4bd");
         _environment.ReflectedLightSource = Environment.ReflectionSource.Disabled;
         _environment.FogEnabled = true;
         _environment.FogMode = Environment.FogModeEnum.Depth;
@@ -79,12 +84,12 @@ public partial class PaintStage : Node3D
         _environment.FogLightColor = scheme.Fog;
         _environment.FogDepthBegin = scheme.FogStart;
         _environment.FogDepthEnd = scheme.FogStart + FogDepth;
-        _environment.FogDensity = 1;
+        _environment.FogDensity = 0.86f;
         RenderingServer.GlobalShaderParameterSet(ShadeParameter, scheme.Shade);
         RenderingServer.GlobalShaderParameterSet(RimParameter, scheme.Rim);
-        _sky.SetShaderParameter("top", scheme.SkyTop);
-        _sky.SetShaderParameter("cloud", scheme.SkyCloud);
-        _sky.SetShaderParameter("horizon", scheme.Horizon);
-        _sky.SetShaderParameter("warm", scheme.Warm);
+        _sky.SetShaderParameter(SkyTop, scheme.SkyTop);
+        _sky.SetShaderParameter(SkyCloud, scheme.SkyCloud);
+        _sky.SetShaderParameter(SkyHorizon, scheme.Horizon);
+        _sky.SetShaderParameter(SkyWarm, scheme.Warm);
     }
 }

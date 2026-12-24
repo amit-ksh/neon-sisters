@@ -41,6 +41,12 @@ public partial class GameTelemetry : Node
     private void WriteState(Utf8JsonWriter json)
     {
         json.WriteString("screen", _root!.State.ToString());
+        if (_root.State == FlowState.Tutorial)
+        {
+            json.WriteString("picture", _root.Tutorial.Picture.ToString());
+            json.WriteBoolean("solved", _root.Tutorial.IsSolved);
+        }
+
         if (_view?.Battle is not { } battle)
         {
             return;

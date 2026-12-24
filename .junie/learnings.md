@@ -70,3 +70,8 @@ Each rule: the rule, why, and where it was learned.
 - **Measure the balance again after every change of a rule, also after a bug fix, and keep a margin to each target.** Why: three small fixes in the spawn code moved the strong player from 91 to 88.7 % wins. (step 6)
 - **Times that are counted in steps need one step of margin when they are compared.** Why: hits spaced exactly 0.35 s apart came one step early or late, depending on rounding. (step 6, review)
 - **To make weak and strong players differ, change what poor aim costs, not how much health the boss has.** Why: more health made the fight longer for everybody; a smaller ring only cost those who missed. (step 6)
+- **A rule in this file also holds for old code that is used for the first time.** Why: the calibration class from step 1 broke two rules that were learned in step 3, and nobody saw it until the tutorial used it. (step 7, review)
+- **A choice between two devices needs a memory: decide by what was seen on this screen, not in this frame.** Why: one lost picture of the hand turned a hand player into a mouse player, and the hand was never measured. (step 7, verify)
+- **Whatever stands for "nothing is wrong" must not count as "the player did it".** Why: a missing hand guards in the fight, so in the tutorial it solved the picture that asks for an open palm. (step 7, review)
+- **`DrawColoredPolygon([..])` and other calls with a new array make garbage in every `_Draw`.** Keep the array in a field. (step 7, review)
+- **A test that counts allocated bytes measures a second time before it fails.** Why: the .NET runtime itself allocates now and then, once. What our code allocates comes back when the same fight is played again. (step 7)

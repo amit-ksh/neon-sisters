@@ -61,9 +61,9 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 
 ## Phase 3: the booth loop
 ### Step 7: Attract, calibration, wordless tutorial
-- [ ] Attract plays a bot session behind the logo and changes sister every 25 s. Without a tracker the mouse hint shows.
-- [ ] Tutorial finishes in at most 15 s by hand, by mouse, and when the player does nothing; it contains no sentences.
-- [ ] Calibration tests: steady hand accepted after 0.8 s, zone limits, last seen hand after 5 s.
+- [x] Attract plays a bot session behind the logo and changes sister every 25 s. Without a tracker the mouse hint shows.
+- [x] Tutorial finishes in at most 15 s by hand, by mouse, and when the player does nothing; it contains no sentences.
+- [x] Calibration tests: steady hand accepted after 0.8 s, zone limits, last seen hand after 5 s.
 - Junie prompt: "Do step 7 of docs/BUILD_PLAN.md: attract, calibration and tutorial."
 
 ### Step 8: Initials, score list, session rules

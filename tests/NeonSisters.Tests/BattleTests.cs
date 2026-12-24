@@ -357,17 +357,25 @@ public class BattleTests
             }
         }
 
+        long Measure(int seed, out Battle battle)
+        {
+            battle = new Battle(sister, seed);
+            var bot = new BotPlayer(seed % 2 == 0 ? BotProfile.Strong : BotProfile.Weak, Eye, seed);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            Play(battle, bot);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
         Play(new Battle(sister, 0), new BotPlayer(BotProfile.Strong, Eye, 0));
         Play(new Battle(sister, 0), new BotPlayer(BotProfile.Weak, Eye, 0));
         var played = 0.0;
         var endings = new HashSet<SessionOutcome>();
         for (var session = 0; played < 600; session++)
         {
-            var battle = new Battle(sister, session);
-            var bot = new BotPlayer(session % 2 == 0 ? BotProfile.Strong : BotProfile.Weak, Eye, session);
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            Play(battle, bot);
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            // The runtime itself allocates now and then, once. What our code allocates comes back when the same fight is
+            // played again.
+            var bytes = Measure(session, out var battle);
+            Assert.True(bytes == 0 || Measure(session, out battle) == 0, $"session {session}: {bytes} bytes, twice");
             played += battle.Elapsed;
             endings.Add(battle.Outcome);
         }

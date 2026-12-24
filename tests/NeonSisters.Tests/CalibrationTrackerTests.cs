@@ -54,6 +54,31 @@ public class CalibrationTrackerTests
     }
 
     [Fact]
+    public void TheZoneIsWhereTheHandHasSettled()
+    {
+        var done = Run(0.83, t => Steady with { Y = 0.55f + 0.03f * (float)t });
+        Assert.True(done.HasResult);
+        Assert.InRange(done.Zone.CenterY - ActiveZone.FromHand(0.6f, 0.55f, 0.08f).CenterY, 0.022, 0.026);
+    }
+
+    [Fact]
+    public void AHandThatIsOnlyRememberedDoesNotHoldStill()
+    {
+        // The camera saw it for 0.6 s, the reading stays for a quarter of a second longer.
+        var tracker = new CalibrationTracker();
+        for (var frame = 0; frame < 85; frame++)
+        {
+            tracker.Update(Steady, 1 / FramesPerSecond, frame < 60);
+        }
+
+        Assert.False(tracker.IsDone);
+        Assert.InRange(tracker.Progress, 0.7, 0.76);
+        // A new picture proves that it was there all the time.
+        tracker.Update(Steady, 1 / FramesPerSecond);
+        Assert.True(tracker.HasResult);
+    }
+
+    [Fact]
     public void HandThatWentAwayStillCounts()
     {
         var done = Run(5.02, t => t < 0.5 ? Steady : default);

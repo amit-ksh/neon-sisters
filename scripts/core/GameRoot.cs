@@ -12,17 +12,20 @@ public partial class GameRoot : Node
     /// <summary>--goto=boss starts here: the end of the last rail move, so the Foreman comes in two seconds.</summary>
     private const double BossSecond = 58;
 
-    // The tutorial comes with build step 7, initials and leaderboard with step 8.
-    private readonly GameFlow _flow = new(FlowState.Tutorial, FlowState.Initials, FlowState.Leaderboard);
+    // Initials and leaderboard come with build step 8.
+    private readonly GameFlow _flow = new(FlowState.Initials, FlowState.Leaderboard);
     private readonly PalmRaiseDetector _palm = new();
     private readonly ScreenConfirm _confirm = new();
+    private readonly AttractShow _show = new();
+    private readonly TutorialGuide _guide = new();
     private readonly SisterPicker _picker = new();
     private readonly BotProfile? _bot = BotProfile.Named(Launch.Options.Bot ?? "");
     private readonly int[] _plays = new int[Enum.GetValues<SisterId>().Length];
     private InputRouter? _router;
     private StaffKeys? _staff;
     private BattleView? _battle;
-    private Control? _attract;
+    private AttractScreen? _attract;
+    private TutorialScreen? _tutorial;
     private SelectScreen? _select;
     private IntroScreen? _intro;
     private Hud? _hud;
@@ -37,7 +40,12 @@ public partial class GameRoot : Node
 
     public FlowState State => _flow.State;
 
+    /// <summary>For the state log.</summary>
+    public TutorialGuide Tutorial => _guide;
+
     private static bool IsBossFight => string.Equals(Launch.Options.Goto, "boss", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsFightOver => _battle!.Battle is { Outcome: not SessionOutcome.Running };
 
     /// <summary>With --bot nobody has to stand in front of the camera during the fight.</summary>
     private bool IsBotPlaying => _bot != null && _flow.State == FlowState.Play;
@@ -46,7 +54,9 @@ public partial class GameRoot : Node
     {
         _router = GetNode<InputRouter>("/root/Router");
         _battle = GetNode<BattleView>("%BattleView");
-        _attract = GetNode<Control>("%Attract");
+        _attract = GetNode<AttractScreen>("%Attract");
+        _tutorial = GetNode<TutorialScreen>("%Tutorial");
+        _tutorial.Open(_guide);
         _select = GetNode<SelectScreen>("%Select");
         _intro = GetNode<IntroScreen>("%Intro");
         _hud = GetNode<Hud>("%Hud");
@@ -92,13 +102,26 @@ public partial class GameRoot : Node
         }
 
         _lastSource = _router!.Source;
+
+        if (_flow is { State: FlowState.Tutorial, IsPaused: false })
+        {
+            StepTutorial(delta);
+        }
+
         if (_flow.Step(delta, ReadInput(delta)))
         {
             OpenScreen();
         }
 
+        if (_flow.State == FlowState.Attract && _show.Step(delta, IsFightOver))
+        {
+            BeginClip();
+        }
+
+        _attract!.ShowHints(_router!.HasTracker, _palm.Progress);
+        _tutorial!.Visible = _flow is { State: FlowState.Tutorial, IsPaused: false };
         // Staff can leave a fight that is not over.
-        _battle!.IsPaused = _flow.IsPaused || _flow.State != FlowState.Play;
+        _battle!.IsPaused = _flow.IsPaused || _flow.State is not (FlowState.Attract or FlowState.Play);
         _select!.ShowChoice(_picker.Chosen);
         _ring!.Progress = _confirm.Progress;
         _lostHand!.ShowPatience(_flow.IsPaused, _flow.PatienceLeft);
@@ -110,7 +133,7 @@ public partial class GameRoot : Node
         {
             StartsVisit = _flow.State == FlowState.Attract && StartsVisit(delta),
             Confirmed = _flow.State != FlowState.Attract && Confirms(delta),
-            ScreenDone = _flow.State == FlowState.Play && _battle!.Battle is { Outcome: not SessionOutcome.Running },
+            ScreenDone = _flow.State == FlowState.Tutorial ? _guide.IsDone : _flow.State == FlowState.Play && IsFightOver,
             AbsentSeconds = IsBotPlaying ? 0 : _router!.SecondsSincePresence,
             TrackerDown = _router!.TrackerDown && !IsBotPlaying,
             StaffReset = _wantsReset,
@@ -135,8 +158,26 @@ public partial class GameRoot : Node
         return true;
     }
 
+    private void StepTutorial(double delta)
+    {
+        var aim = _router!.AimNormalized;
+        var isMouse = _router.Source == InputSource.Mouse;
+        if (_guide.Step(delta, new TutorialInput(_router.Reading, isMouse, aim.X, aim.Y, _router.ShootHeld, _router.ShieldHeld, _router.IsReadingNew)))
+        {
+            _router.ApplyCalibration(_guide.Zone, _guide.HandSize);
+        }
+    }
+
+    private void BeginClip() => _battle!.Begin(_show.Sister, System.Environment.TickCount, BotProfile.Strong, _show.StartsAt);
+
     private bool Confirms(double delta)
     {
+        if (_flow.State == FlowState.Tutorial)
+        {
+            // Fists and clicks are what is practised here. Only Enter skips.
+            return _confirm.Step(delta, 0, null, _router!.ConfirmPressed && !_router.ShootPressed);
+        }
+
         var target = _flow.State != FlowState.Select ? 0 : _picker.Chosen is { } sister ? (int)sister : HoldToConfirm.NoTarget;
         bool? hand = _router!.Source == InputSource.Gesture && _router.Reading.IsTracked ? _router.ShootHeld : null;
         return _confirm.Step(delta, target, hand, _router.ConfirmPressed, _flow.AcceptsConfirm);
@@ -152,9 +193,14 @@ public partial class GameRoot : Node
         switch (_flow.State)
         {
             case FlowState.Attract:
-                _battle!.Clear();
+                _show.Restart();
+                BeginClip();
                 _router.ResetCalibration();
                 _palm.Reset();
+                break;
+            case FlowState.Tutorial:
+                _battle!.Clear();
+                _guide.Reset();
                 break;
             case FlowState.Select:
                 _picker.Reset();
@@ -177,7 +223,7 @@ public partial class GameRoot : Node
         _intro!.Visible = _flow.State == FlowState.Intro;
         _hud!.Visible = _flow.State == FlowState.Play;
         _results!.Visible = _flow.State == FlowState.Results;
-        _crosshair!.Visible = _flow.State is FlowState.Tutorial or FlowState.Select or FlowState.Play or FlowState.Initials;
+        _crosshair!.Visible = _flow.State is FlowState.Tutorial or FlowState.Select or FlowState.Play or FlowState.Initials && !IsBotPlaying;
         _ring!.FollowsAim = _crosshair.Visible;
     }
 

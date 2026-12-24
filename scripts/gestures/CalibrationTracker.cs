@@ -18,6 +18,7 @@ public sealed class CalibrationTracker
     private HandReading _anchor;
     private HandReading _lastSeen;
     private double _steadyFor;
+    private double _sinceNew;
     private double _elapsed;
 
     public bool IsDone { get; private set; }
@@ -29,7 +30,13 @@ public sealed class CalibrationTracker
     public float HandSize { get; private set; }
     public double Progress => IsDone ? 1 : Math.Clamp(_steadyFor / SteadySeconds, 0, 1);
 
-    public void Update(HandReading reading, double deltaSeconds)
+    /// <param name="reading">The player's hand.</param>
+    /// <param name="deltaSeconds">Time since the last call.</param>
+    /// <param name="isNew">
+    /// False when the reading is only remembered from an older picture. Such time counts once a new picture shows that the
+    /// hand was still there.
+    /// </param>
+    public void Update(HandReading reading, double deltaSeconds, bool isNew = true)
     {
         if (IsDone)
         {
@@ -37,12 +44,14 @@ public sealed class CalibrationTracker
         }
 
         _elapsed += deltaSeconds;
+        _sinceNew += deltaSeconds;
         if (!reading.IsTracked || reading.IsLowered)
         {
             _hasAnchor = false;
             _steadyFor = 0;
+            _sinceNew = 0;
         }
-        else
+        else if (isNew)
         {
             _lastSeen = reading;
             if (!_hasAnchor || HasMoved(reading))
@@ -53,15 +62,27 @@ public sealed class CalibrationTracker
             }
             else
             {
-                _steadyFor += deltaSeconds;
+                _steadyFor += _sinceNew;
             }
+
+            _sinceNew = 0;
         }
 
         if (_steadyFor >= SteadySeconds)
         {
-            Finish(_anchor);
+            // Where the hand has settled, not where it was when it came up.
+            Finish(reading);
         }
         else if (_elapsed >= GiveUpSeconds)
+        {
+            GiveUp();
+        }
+    }
+
+    /// <summary>Takes the last seen hand, because time is up.</summary>
+    public void GiveUp()
+    {
+        if (!IsDone)
         {
             Finish(_lastSeen);
         }
@@ -75,6 +96,7 @@ public sealed class CalibrationTracker
         _hasAnchor = false;
         _lastSeen = default;
         _steadyFor = 0;
+        _sinceNew = 0;
         _elapsed = 0;
     }
 

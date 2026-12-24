@@ -56,6 +56,9 @@ public partial class InputRouter : Node
     /// <summary>The hand is in charge, but no packet has arrived for a second: trouble with the tracker, not a missing player.</summary>
     public bool TrackerDown => _arbiter.TrackerDown;
 
+    /// <summary>The hand tracker is sending packets, whether it sees a hand or not.</summary>
+    public bool HasTracker => (_gestures?.SecondsSincePacket ?? double.PositiveInfinity) < InputArbiter.TrackerDownSeconds;
+
     /// <summary>Position, size and shape of the player's hand. For calibration and for starting a visit only.</summary>
     public HandReading Reading => _hand.Reading;
 

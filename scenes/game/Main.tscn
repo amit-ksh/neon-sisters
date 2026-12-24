@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="s3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Results.tscn" id="s4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LostHand.tscn" id="s5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Tutorial.tscn" id="s6"]
 
 [sub_resource type="Environment" id="Environment_street"]
 background_mode = 1
@@ -83,6 +84,10 @@ layer = 5
 
 [node name="Attract" parent="UiLayer" instance=ExtResource("s0")]
 unique_name_in_owner = true
+
+[node name="Tutorial" parent="UiLayer" instance=ExtResource("s6")]
+unique_name_in_owner = true
+visible = false
 
 [node name="Select" parent="UiLayer" instance=ExtResource("s1")]
 unique_name_in_owner = true

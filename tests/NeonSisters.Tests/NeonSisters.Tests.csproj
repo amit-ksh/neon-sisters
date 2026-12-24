@@ -96,6 +96,10 @@
     <Compile Include="..\..\scripts\core\HoldToConfirm.cs" Link="core\HoldToConfirm.cs" />
     <Compile Include="..\..\scripts\core\SisterPicker.cs" Link="core\SisterPicker.cs" />
     <Compile Include="..\..\scripts\core\ScreenConfirm.cs" Link="core\ScreenConfirm.cs" />
+    <Compile Include="..\..\scripts\core\AttractShow.cs" Link="core\AttractShow.cs" />
+    <Compile Include="..\..\scripts\core\TutorialGuide.cs" Link="core\TutorialGuide.cs" />
+    <Compile Include="..\..\scripts\core\TutorialInput.cs" Link="core\TutorialInput.cs" />
+    <Compile Include="..\..\scripts\core\TutorialPicture.cs" Link="core\TutorialPicture.cs" />
     <Compile Include="..\..\scripts\core\SessionResult.cs" Link="core\SessionResult.cs" />
     <Compile Include="..\..\scripts\core\InputSource.cs" Link="core\InputSource.cs" />
     <Compile Include="..\..\scripts\core\InputArbiter.cs" Link="core\InputArbiter.cs" />

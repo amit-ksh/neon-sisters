@@ -129,7 +129,6 @@ public partial class StateLogger : Node
             json.WriteBoolean("shootHeld", _router.ShootHeld);
             json.WriteBoolean("shieldHeld", _router.ShieldHeld);
             json.WriteBoolean("specialPressed", _special);
-            json.WriteBoolean("confirmHeld", _router.ConfirmHeld);
             json.WriteBoolean("present", _router.PlayerPresent);
             json.WriteNumber("absent", Math.Round(Math.Min(_router.SecondsSincePresence, 999), 2));
             json.WriteBoolean("trackerDown", _router.TrackerDown);

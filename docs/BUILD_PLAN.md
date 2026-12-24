@@ -31,13 +31,13 @@ Pure `Battle` with both sisters' basic attacks, clatterpails, score, combo, vita
 
 ### Step 3: Game flow and sister select
 `GameFlow`, `HoldToConfirm`, `PalmRaiseDetector`, first calibration, select screen, intro, results with score, lost-hand and tracker-down handling, staff keys F9, F10, F11.
-- [ ] Tests: every transition, time limit and missing-hand rule in BOOTH.md section 1 (attract may skip straight to select for now).
-- [ ] A fist held since the last shot never confirms anything on later screens (test and replay).
-- [ ] The last player's resting palm does not start a new visit; a newly raised one does (test).
-- [ ] Select: a hand resting in the middle chooses nobody and does not flicker (test).
-- [ ] Replay: choose left, then in a second run right; the correct sister plays.
-- [ ] Hand gone: fight pauses at 1 s, attract at 5 s; on the results screen nothing is lost. F9 resets from every state.
-- [ ] **Playable:** attract → select → fight → score → attract with only a hand, and with only a mouse.
+- [x] Tests: every transition, time limit and missing-hand rule in BOOTH.md section 1 (attract may skip straight to select for now).
+- [x] A fist held since the last shot never confirms anything on later screens (test and replay).
+- [x] The last player's resting palm does not start a new visit; a newly raised one does (test).
+- [x] Select: a hand resting in the middle chooses nobody and does not flicker (test).
+- [x] Replay: choose left, then in a second run right; the correct sister plays.
+- [x] Hand gone: fight pauses at 1 s, attract at 5 s; on the results screen nothing is lost. F9 resets from every state.
+- [x] **Playable:** attract → select → fight → score → attract with only a hand, and with only a mouse.
 - Junie prompt: "Do step 3 of docs/BUILD_PLAN.md: game flow, select and results."
 
 ## Phase 2: the whole fight

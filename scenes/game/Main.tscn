@@ -1,12 +1,19 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
-[ext_resource type="Script" path="res://scripts/core/BattleTelemetry.cs" id="3_telemetry"]
-[ext_resource type="Script" path="res://scripts/ui/Hud.cs" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/core/GameTelemetry.cs" id="3_telemetry"]
+[ext_resource type="Script" path="res://scripts/core/StaffKeys.cs" id="4_staff"]
 [ext_resource type="Script" path="res://scripts/ui/Crosshair.cs" id="5_crosshair"]
 [ext_resource type="Script" path="res://scripts/ui/DebugOverlay.cs" id="6_debug"]
 [ext_resource type="Script" path="res://scripts/gameplay/AttackView.cs" id="7_attack"]
+[ext_resource type="Script" path="res://scripts/ui/HoldRing.cs" id="8_ring"]
+[ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
+[ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="s3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Results.tscn" id="s4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LostHand.tscn" id="s5"]
 
 [sub_resource type="Environment" id="Environment_street"]
 background_mode = 1
@@ -56,13 +63,45 @@ transform = Transform3D(1, 0, 0, 0, 0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0
 fov = 50.0
 far = 200.0
 
-[node name="BattleTelemetry" type="Node" parent="."]
+[node name="GameTelemetry" type="Node" parent="."]
 script = ExtResource("3_telemetry")
+
+[node name="StaffKeys" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_staff")
 
 [node name="UiLayer" type="CanvasLayer" parent="."]
 layer = 5
 
-[node name="Hud" type="Control" parent="UiLayer"]
+[node name="Attract" parent="UiLayer" instance=ExtResource("s0")]
+unique_name_in_owner = true
+
+[node name="Select" parent="UiLayer" instance=ExtResource("s1")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Intro" parent="UiLayer" instance=ExtResource("s2")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Hud" parent="UiLayer" instance=ExtResource("s3")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Results" parent="UiLayer" instance=ExtResource("s4")]
+unique_name_in_owner = true
+visible = false
+
+[node name="LostHand" parent="UiLayer" instance=ExtResource("s5")]
+unique_name_in_owner = true
+visible = false
+
+[node name="TopLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HoldRing" type="Control" parent="TopLayer"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,81 +109,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("4_hud")
-
-[node name="ScoreLabel" type="Label" parent="UiLayer/Hud"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -400.0
-offset_top = 24.0
-offset_right = 400.0
-offset_bottom = 144.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 88
-text = "0"
-horizontal_alignment = 1
-
-[node name="MultiplierLabel" type="Label" parent="UiLayer/Hud"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 132.0
-offset_right = 200.0
-offset_bottom = 212.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.718, 0.941, 0.227, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
-text = "×1"
-horizontal_alignment = 1
-
-[node name="PipsLabel" type="Label" parent="UiLayer/Hud"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = -120.0
-offset_right = 500.0
-offset_bottom = -40.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
-text = "●●●●●"
-
-[node name="TimeLabel" type="Label" parent="UiLayer/Hud"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -260.0
-offset_top = 32.0
-offset_right = -48.0
-offset_bottom = 112.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
-text = "95"
-horizontal_alignment = 2
-
-[node name="TopLayer" type="CanvasLayer" parent="."]
-layer = 10
+script = ExtResource("8_ring")
 
 [node name="DebugOverlay" type="Control" parent="TopLayer"]
 visible = false
@@ -170,6 +135,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 
 [node name="Crosshair" type="Control" parent="TopLayer"]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

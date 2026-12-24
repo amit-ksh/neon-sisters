@@ -5,10 +5,11 @@ using NeonSisters.Gameplay;
 
 namespace NeonSisters.Core;
 
-/// <summary>Adds the fight to the state log (--state-log): score, health, events, and where every enemy is on the screen.</summary>
-public partial class BattleTelemetry : Node
+/// <summary>Adds the game to the state log (--state-log): the screen, the fight, its events, and where every enemy is on the screen.</summary>
+public partial class GameTelemetry : Node
 {
     private StateLogger? _log;
+    private GameRoot? _root;
     private BattleView? _view;
     private Camera3D? _camera;
 
@@ -21,6 +22,7 @@ public partial class BattleTelemetry : Node
         }
 
         _log = log;
+        _root = GetParent<GameRoot>();
         _view = GetNode<BattleView>("%BattleView");
         _camera = GetNode<Camera3D>("%Camera");
         _log.Sampling += WriteState;
@@ -38,6 +40,7 @@ public partial class BattleTelemetry : Node
 
     private void WriteState(Utf8JsonWriter json)
     {
+        json.WriteString("screen", _root!.State.ToString());
         if (_view?.Battle is not { } battle)
         {
             return;

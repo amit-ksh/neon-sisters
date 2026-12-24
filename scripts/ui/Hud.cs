@@ -28,13 +28,11 @@ public partial class Hud : Control
 
     public override void _Process(double delta)
     {
-        if (_view!.Battle is not { } battle)
+        if (!Visible || _view!.Battle is not { } battle)
         {
-            Hide();
             return;
         }
 
-        Show();
         if (HasChanged(ref _shownScore, battle.Score.Score))
         {
             _score!.Text = _shownScore.ToString("N0", CultureInfo.InvariantCulture);

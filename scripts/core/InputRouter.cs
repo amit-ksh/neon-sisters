@@ -44,8 +44,8 @@ public partial class InputRouter : Node
     /// <summary>True for one frame when the special is triggered.</summary>
     public bool SpecialPressed { get; private set; }
 
-    /// <summary>Attack or the confirm key: what fills hold-to-confirm rings in menus.</summary>
-    public bool ConfirmHeld { get; private set; }
+    /// <summary>True for one frame on a click or Enter: chooses at once in menus. The hand fills a ring with <see cref="ShootHeld"/>.</summary>
+    public bool ConfirmPressed { get; private set; }
 
     /// <summary>False once the hand is lost, or after a long time without mouse or key use.</summary>
     public bool PlayerPresent => _arbiter.IsPresent;
@@ -58,6 +58,12 @@ public partial class InputRouter : Node
 
     /// <summary>Position, size and shape of the player's hand. For calibration and for starting a visit only.</summary>
     public HandReading Reading => _hand.Reading;
+
+    /// <summary>The reading has changed since the last frame. For starting a visit only.</summary>
+    public bool IsReadingNew => _hand.IsReadingNew;
+
+    /// <summary>The hand with the aim came up since <see cref="LooksForPalm"/> was set.</summary>
+    public bool CameUpWhileLooking => _hand.CameUpWhileLooking;
 
     /// <summary>Index of the player's hand in the newest packet, or -1. For the debug overlay.</summary>
     public int SelectedHand => _hand.SelectedHand;
@@ -119,7 +125,7 @@ public partial class InputRouter : Node
             PublishHand();
         }
 
-        ConfirmHeld = ShootHeld || Input.IsActionPressed(ConfirmAction);
+        ConfirmPressed = (Source == InputSource.Mouse && ShootPressed) || Input.IsActionJustPressed(ConfirmAction);
         _hand.ClearPresses();
         if (sourceChanged)
         {

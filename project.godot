@@ -60,6 +60,18 @@ back={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194308,"keycode":0,"script":null)]
 }
+staff_reset={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194340,"keycode":0,"script":null)]
+}
+staff_skip={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194341,"keycode":0,"script":null)]
+}
+fullscreen_toggle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194342,"keycode":0,"script":null)]
+}
 debug_toggle={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194332,"keycode":0,"script":null)]

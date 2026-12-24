@@ -6,6 +6,7 @@
 | A. Design docs | ✅ Done | (see git log) | Research, 10 design docs, hand photo measurements. A fresh reviewer found 32 points (2 blockers), all fixed |
 | 1. Solid hand input | ✅ Done | (see git log) | Own finger rule on the 21 points, hand tracks, aim zone, restarts, recordings with replay tool, Rider inspections as a check. 423 tests. Five rounds of fresh code review, each with proofs; all findings fixed except the two rare ones under "Known issues" |
 | 2. Battle core | ✅ Done | (see git log) | Pure `Battle` at 60 steps/s with both basic attacks, clatterpails, score, combo, vitals and clock; simple shapes and HUD. 499 tests. One round of fresh review: 10 points fixed, the pips glyph is left for step 13, enemies that stop at the same spot for step 5 (lanes) |
+| 3. Game flow and select | ✅ Done | (see git log) | Pure `GameFlow`, `ScreenConfirm`, `PalmRaiseDetector`, `SisterPicker`; attract, select, intro, results, lost-hand screen, staff keys F9/F10/F11. 621 tests. Fresh review with proofs: 5 major and 7 minor points, all fixed; fresh verification passed every criterion |
 
 ## Assumptions
 (simplest option that fits the GDD, chosen without asking)
@@ -21,6 +22,7 @@
 - The player counts as present while a hand is seen **or** the mouse was used within 19 s, whoever is in charge. So after staff touched the mouse, it can take up to 19 s longer until the game notices that a hand player has left.
 - `PacketParserTests.ExtraHandsAreSkipped` feeds five hands instead of three, because the game now accepts four. What it asserts is unchanged.
 - Step 2: a press up to 0.25 s before the weapon is ready still counts (GESTURES has no number for it). An open palm forgets it: open is safe. After a hit the sister cannot be hurt again for 0.9 s. A swing without an enemy under it lands 9 m away.
+- Step 3: a click counts only after the button was left alone for 0.5 s on the new screen (BOOTH says this for the hand only). A palm that was raised since the attract screen began may start a visit even while an older palm is still up. During a pause the 5 s run until the player has been back for 0.5 s in one piece. A mouse player who chooses nobody and touches nothing for 20 s has left: the rule for a missing player comes before the rule that picks a sister. Enter or a click without a mouse movement confirms the sister who is marked at that moment. On screens without a crosshair the hold ring fills below the text.
 
 ## Changes to the design docs after Phase A
 Only to fix proven gaps or contradictions.

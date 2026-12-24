@@ -31,6 +31,12 @@ public sealed class HandPipeline
     /// <summary>The hand with the aim, not debounced. For calibration and for starting a visit.</summary>
     public HandReading Reading { get; private set; }
 
+    /// <summary>The reading is from a picture that has come since the last <see cref="Step"/>.</summary>
+    public bool IsReadingNew { get; private set; }
+
+    /// <summary>The hand with the aim came up since <see cref="LooksForPalm"/> was set.</summary>
+    public bool CameUpWhileLooking => _selector.CameUpWhileLooking;
+
     /// <summary>Index of the hand with the aim in the newest packet, or <see cref="PrimaryHandSelector.NoHand"/>.</summary>
     public int SelectedHand { get; private set; } = PrimaryHandSelector.NoHand;
 
@@ -92,6 +98,7 @@ public sealed class HandPipeline
     public void Step(double deltaSeconds)
     {
         _unseenFor = _seenSinceStep ? 0 : _unseenFor + deltaSeconds;
+        IsReadingNew = _seenSinceStep;
         _seenSinceStep = false;
         if (Reading.IsTracked && _unseenFor > HandLostSeconds)
         {

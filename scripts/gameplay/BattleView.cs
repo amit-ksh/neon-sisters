@@ -45,6 +45,16 @@ public partial class BattleView : Node3D
         _input.Clear();
     }
 
+    /// <summary>Ends the fight without a result and empties the street.</summary>
+    public void Clear()
+    {
+        Battle = null;
+        foreach (var enemy in _enemies)
+        {
+            enemy.Hide();
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (Battle == null)

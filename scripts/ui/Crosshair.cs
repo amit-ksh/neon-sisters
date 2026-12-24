@@ -11,6 +11,9 @@ public partial class Crosshair : Control
     private const float GuardGrowth = 1.6f;
     private const float InkEdge = 4f;
 
+    /// <summary>How fast the mark fades when the hand is lost, in shares per second.</summary>
+    private const float FadePerSecond = 1.6f;
+
     private InputRouter? _router;
     private float _pulse;
 
@@ -36,6 +39,8 @@ public partial class Crosshair : Control
         }
 
         _pulse = Mathf.Max(0f, _pulse - (float)delta * PulseDecayPerSecond);
+        var isLost = _router is { Source: InputSource.Gesture, PlayerPresent: false };
+        Modulate = Modulate with { A = isLost ? Mathf.MoveToward(Modulate.A, 0f, (float)delta * FadePerSecond) : 1f };
         QueueRedraw();
     }
 

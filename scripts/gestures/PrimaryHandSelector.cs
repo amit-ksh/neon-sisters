@@ -58,10 +58,23 @@ public sealed class PrimaryHandSelector
     private double _followedUpAt = double.PositiveInfinity;
     private float _playerSize;
     private bool _isCalibrated;
+    private bool _looksForPalm;
+    private double? _looksSince;
     private ActiveZone _playersZone;
 
     /// <summary>In front of the attract screen a raised palm comes before all other hands, however big they are.</summary>
-    public bool LooksForPalm { get; set; }
+    public bool LooksForPalm
+    {
+        get => _looksForPalm;
+        set
+        {
+            _looksSince = value && !_looksForPalm ? null : _looksSince;
+            _looksForPalm = value;
+        }
+    }
+
+    /// <summary>The followed hand came up since <see cref="LooksForPalm"/> was set.</summary>
+    public bool CameUpWhileLooking => _tracks.IsAlive(_followed) && CameUpToStart(_tracks[_followed]);
 
     /// <summary>True when the last <see cref="Select"/> chose another hand than the one before.</summary>
     public bool FollowedChanged { get; private set; }
@@ -103,6 +116,7 @@ public sealed class PrimaryHandSelector
     {
         FollowedChanged = false;
         _playersZone = playersZone;
+        _looksSince ??= now;
         _tracks.ForgetOld(now, _player);
         _followed = _tracks.IsAlive(_followed) ? _followed : NoHand;
         _player = _tracks.IsAlive(_player) ? _player : NoHand;
@@ -255,7 +269,8 @@ public sealed class PrimaryHandSelector
 
     /// <summary>
     /// 0 for an arm that hangs down, 1 for a hand that is up, 2 for the one that is waited for: a raised palm in front of
-    /// the attract screen, later the player's hand that comes back.
+    /// the attract screen, later the player's hand that comes back. A palm that was up before the attract screen is the
+    /// last player's, so 3 for one that came up since.
     /// </summary>
     private int Claim(HandFrame frame, int hand)
     {
@@ -265,8 +280,16 @@ public sealed class PrimaryHandSelector
             return 0;
         }
 
-        return CameBack(track) || (LooksForPalm && HandReading.Of(frame.Hands[hand]).IsRaisedPalm) ? 2 : 1;
+        if (LooksForPalm && HandReading.Of(frame.Hands[hand]).IsRaisedPalm)
+        {
+            return CameUpToStart(track) ? 3 : 2;
+        }
+
+        return CameBack(track) ? 2 : 1;
     }
+
+    private bool CameUpToStart(in HandTracks.Track track) =>
+        LooksForPalm && !double.IsPositiveInfinity(track.UpSince) && track.UpSince > _looksSince;
 
     private bool IsPlayers(int track) => track != NoHand && track == _player;
 

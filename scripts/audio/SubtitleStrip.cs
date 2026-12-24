@@ -23,6 +23,13 @@ public partial class SubtitleStrip : Control
         QueueRedraw();
     }
 
+    /// <summary>The words go on in another place, because the screen has changed.</summary>
+    public void Move(SubtitlePlace place)
+    {
+        _place = place;
+        QueueRedraw();
+    }
+
     public void Clear() => Visible = false;
 
     public override void _Ready() => Visible = false;

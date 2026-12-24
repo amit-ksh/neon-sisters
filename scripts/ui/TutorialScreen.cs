@@ -21,6 +21,7 @@ public partial class TutorialScreen : Control
     private readonly BrushMark _ring = new() { Name = "Ring", IsRing = true };
     private readonly Texture2D _things = PaintMaterials.Picture("ui/tutorial.png");
     private TutorialGuide? _guide;
+    private bool _hasTracker = true;
     private double _time;
 
     private enum Thing
@@ -32,6 +33,9 @@ public partial class TutorialScreen : Control
     }
 
     public void Open(TutorialGuide guide) => _guide = guide;
+
+    /// <summary>Without the hand tracker the pictures show a mouse instead of the hands.</summary>
+    public void ShowInput(bool hasTracker) => _hasTracker = hasTracker;
 
     public override void _Ready()
     {
@@ -62,7 +66,7 @@ public partial class TutorialScreen : Control
         switch (_guide.Picture)
         {
             case TutorialPicture.HoldStill:
-                HandPictures.Draw(this, At(0.5, 0.48), StillSize, HandPicture.Open, PaintUi.Paper.Lerp(PaintUi.Lime, (float)_guide.StillProgress));
+                HandPictures.Draw(this, At(0.5, 0.48), StillSize, _hasTracker ? HandPicture.Open : HandPicture.Mouse, PaintUi.Paper.Lerp(PaintUi.Lime, (float)_guide.StillProgress));
                 break;
             case TutorialPicture.CloseFist:
                 DrawCans(_guide);
@@ -124,10 +128,22 @@ public partial class TutorialScreen : Control
     private void DrawChange(HandPicture before, HandPicture after)
     {
         var beat = 1f + 0.10f * Mathf.Sin((float)(_time / BeatSeconds) * Mathf.Tau);
-        HandPictures.Draw(this, At(0.36, 0.78), 210, before, PaintUi.OldPaper);
+        DrawHand(At(0.36, 0.78), 210, before, PaintUi.OldPaper);
         DrawArrow(At(0.44, 0.78), At(0.52, 0.78), 13, PaintUi.Ink);
         DrawArrow(At(0.44, 0.78), At(0.52, 0.78), 0, PaintUi.Paper);
-        HandPictures.Draw(this, At(0.64, 0.77), 340 * beat, after, PaintUi.Lime);
+        DrawHand(At(0.64, 0.77), 340 * beat, after, PaintUi.Lime);
+    }
+
+    private void DrawHand(Vector2 centre, float size, HandPicture hand, Color paint)
+    {
+        if (_hasTracker)
+        {
+            HandPictures.Draw(this, centre, size, hand, paint);
+        }
+        else
+        {
+            HandPictures.DrawMouse(this, centre, size, hand, PaintUi.OldPaper, paint);
+        }
     }
 
     /// <param name="from">Its beginning.</param>

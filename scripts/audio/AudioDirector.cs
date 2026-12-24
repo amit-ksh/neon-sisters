@@ -129,6 +129,10 @@ public partial class AudioDirector : Node
             case FlowState.Attract:
                 _picker.AwaitVisitor();
                 break;
+            case FlowState.Intro:
+                // Where she stood in the select screen, her name is now.
+                _subtitle!.Move(SubtitlePlace.Fight);
+                break;
             case FlowState.Play:
                 Say(sister, BarkKind.Start);
                 break;

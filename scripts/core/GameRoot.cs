@@ -184,7 +184,8 @@ public partial class GameRoot : Node
         _intro!.Visible = _flow is { State: FlowState.Intro, IsPaused: false };
         // Staff can leave a fight that is not over.
         _battle!.IsPaused = _flow.IsPaused || _flow.State is not (FlowState.Attract or FlowState.Play);
-        _select.ShowChoice(_picker.Chosen);
+        _select.ShowChoice(_picker.Chosen, _router.HasTracker);
+        _tutorial.ShowInput(_router.HasTracker);
         if (_flow.State == FlowState.Select)
         {
             _stage!.Choose(_picker.Chosen);

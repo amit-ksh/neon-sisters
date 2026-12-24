@@ -9,12 +9,15 @@ public partial class SelectScreen : Control
     private const float HintSize = 120f;
 
     private SisterId? _chosen;
+    private bool _hasTracker = true;
 
-    public void ShowChoice(SisterId? chosen)
+    /// <param name="chosen">The one the player points at.</param>
+    /// <param name="hasTracker">The hand tracker sends packets. Without it the mouse is explained.</param>
+    public void ShowChoice(SisterId? chosen, bool hasTracker)
     {
-        if (_chosen != chosen)
+        if (_chosen != chosen || _hasTracker != hasTracker)
         {
-            _chosen = chosen;
+            (_chosen, _hasTracker) = (chosen, hasTracker);
             QueueRedraw();
         }
     }
@@ -25,8 +28,15 @@ public partial class SelectScreen : Control
         DrawName(SisterId.Oda, 0.75f, "ODA", "one bell, one swing");
         var hint = new Vector2(Size.X / 2, 84);
         PaintUi.Strip(this, hint, new Vector2(1010, 112), PaintUi.Paper, 2);
-        PaintUi.Write(this, PaintUi.Words, hint + new Vector2(-44, 0), "Point at a sister, then hold your fist", 60, PaintUi.Ink, HorizontalAlignment.Center);
-        HandPictures.Draw(this, hint + new Vector2(440, 4), HintSize, HandPicture.Fist, PaintUi.Lime);
+        PaintUi.Write(this, PaintUi.Words, hint + new Vector2(-44, 0), _hasTracker ? "Point at a sister, then hold your fist" : "Point at a sister, then click", 60, PaintUi.Ink, HorizontalAlignment.Center);
+        if (_hasTracker)
+        {
+            HandPictures.Draw(this, hint + new Vector2(440, 4), HintSize, HandPicture.Fist, PaintUi.Lime);
+        }
+        else
+        {
+            HandPictures.DrawMouse(this, hint + new Vector2(440, 4), HintSize, HandPicture.Fist, PaintUi.OldPaper, PaintUi.Lime);
+        }
     }
 
     private void DrawName(SisterId sister, float x, string name, string style)

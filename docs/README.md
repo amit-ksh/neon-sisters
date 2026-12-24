@@ -14,5 +14,6 @@
 | [BUILD_PLAN.md](BUILD_PLAN.md) | 15 steps with acceptance criteria |
 | [RESEARCH.md](RESEARCH.md) | sources, what we took from them, our own measurements |
 | [PROGRESS.md](PROGRESS.md) | status, assumptions, known issues |
+| [FINAL_REPORT.md](FINAL_REPORT.md) | what is in the game, how to run it, test results, what people still have to check |
 
 If two docs disagree: GDD wins on rules, GESTURES on input, BOOTH on flow.

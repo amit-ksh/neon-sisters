@@ -125,3 +125,7 @@ Each rule: the rule, why, and where it was learned.
 - **A `.ps1` needs a `.cmd` beside it,** or a double click opens an editor. (step 15)
 - **Give a launcher different exit codes for "stopped by staff" and "crashed",** and test it by killing the game. (step 15)
 - **Try a launcher with two arguments, by double click, and without the tools it needs.** Only the first argument reached the game, without a word. (step 15, review)
+- **Whatever outlives a change of screen must get its place on the new one.** The words of the select screen lay on the name in the intro. (final test)
+- **Try every hint with every way of input.** Without a camera the pictures still asked for a fist. (final test)
+- **A tool for the staff must be readable on every screen it may be opened on:** its own dark back, not only an outline. (final test)
+- **A robot that plays by hand must watch the mark and correct its hand, as people do.** Sent to fixed places, it missed every letter after the calibration, and it looked like a fault of the game. (final test)

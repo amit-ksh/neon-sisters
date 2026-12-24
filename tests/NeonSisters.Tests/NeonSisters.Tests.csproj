@@ -42,6 +42,27 @@
     <Compile Include="..\..\scripts\gestures\PacketRate.cs" Link="gestures\PacketRate.cs" />
     <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
     <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
+    <Compile Include="..\..\scripts\gameplay\SisterId.cs" Link="gameplay\SisterId.cs" />
+    <Compile Include="..\..\scripts\gameplay\EnemyKind.cs" Link="gameplay\EnemyKind.cs" />
+    <Compile Include="..\..\scripts\gameplay\EnemyState.cs" Link="gameplay\EnemyState.cs" />
+    <Compile Include="..\..\scripts\gameplay\SessionOutcome.cs" Link="gameplay\SessionOutcome.cs" />
+    <Compile Include="..\..\scripts\gameplay\AimRay.cs" Link="gameplay\AimRay.cs" />
+    <Compile Include="..\..\scripts\gameplay\BattleInput.cs" Link="gameplay\BattleInput.cs" />
+    <Compile Include="..\..\scripts\gameplay\BattleEventKind.cs" Link="gameplay\BattleEventKind.cs" />
+    <Compile Include="..\..\scripts\gameplay\BattleEvent.cs" Link="gameplay\BattleEvent.cs" />
+    <Compile Include="..\..\scripts\gameplay\BattleEventBuffer.cs" Link="gameplay\BattleEventBuffer.cs" />
+    <Compile Include="..\..\scripts\gameplay\Tuning.cs" Link="gameplay\Tuning.cs" />
+    <Compile Include="..\..\scripts\gameplay\SisterStats.cs" Link="gameplay\SisterStats.cs" />
+    <Compile Include="..\..\scripts\gameplay\EnemyStats.cs" Link="gameplay\EnemyStats.cs" />
+    <Compile Include="..\..\scripts\gameplay\Lanes.cs" Link="gameplay\Lanes.cs" />
+    <Compile Include="..\..\scripts\gameplay\Enemy.cs" Link="gameplay\Enemy.cs" />
+    <Compile Include="..\..\scripts\gameplay\Vitals.cs" Link="gameplay\Vitals.cs" />
+    <Compile Include="..\..\scripts\gameplay\ScoreKeeper.cs" Link="gameplay\ScoreKeeper.cs" />
+    <Compile Include="..\..\scripts\gameplay\Weapon.cs" Link="gameplay\Weapon.cs" />
+    <Compile Include="..\..\scripts\gameplay\WaveSpawner.cs" Link="gameplay\WaveSpawner.cs" />
+    <Compile Include="..\..\scripts\gameplay\FixedStepper.cs" Link="gameplay\FixedStepper.cs" />
+    <Compile Include="..\..\scripts\gameplay\StepInput.cs" Link="gameplay\StepInput.cs" />
+    <Compile Include="..\..\scripts\gameplay\Battle.cs" Link="gameplay\Battle.cs" />
     <Compile Include="..\..\scripts\core\InputSource.cs" Link="core\InputSource.cs" />
     <Compile Include="..\..\scripts\core\InputArbiter.cs" Link="core\InputArbiter.cs" />
     <Compile Include="..\..\scripts\core\MouseActivity.cs" Link="core\MouseActivity.cs" />

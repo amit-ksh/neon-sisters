@@ -1,0 +1,180 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
+[ext_resource type="Script" path="res://scripts/core/BattleTelemetry.cs" id="3_telemetry"]
+[ext_resource type="Script" path="res://scripts/ui/Hud.cs" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/ui/Crosshair.cs" id="5_crosshair"]
+[ext_resource type="Script" path="res://scripts/ui/DebugOverlay.cs" id="6_debug"]
+[ext_resource type="Script" path="res://scripts/gameplay/AttackView.cs" id="7_attack"]
+
+[sub_resource type="Environment" id="Environment_street"]
+background_mode = 1
+background_color = Color(0.0706, 0.1255, 0.1686, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.42, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.231, 0.29, 0.322, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+size = Vector2(60, 80)
+
+[node name="Main" type="Node"]
+script = ExtResource("1_root")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Environment_street")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="World"]
+transform = Transform3D(0.766, -0.454, 0.454, 0, 0.707, 0.707, -0.643, -0.542, 0.542, 0, 10, 0)
+light_color = Color(1, 0.69, 0.439, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+mesh = SubResource("Mesh_ground")
+
+[node name="BattleView" type="Node3D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("2_battle")
+
+[node name="AttackView" type="Node3D" parent="World/BattleView"]
+script = ExtResource("7_attack")
+
+[node name="CameraRig" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+
+[node name="Camera" type="Camera3D" parent="World/CameraRig"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0)
+fov = 50.0
+far = 200.0
+
+[node name="BattleTelemetry" type="Node" parent="."]
+script = ExtResource("3_telemetry")
+
+[node name="UiLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Hud" type="Control" parent="UiLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_hud")
+
+[node name="ScoreLabel" type="Label" parent="UiLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 24.0
+offset_right = 400.0
+offset_bottom = 144.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 88
+text = "0"
+horizontal_alignment = 1
+
+[node name="MultiplierLabel" type="Label" parent="UiLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 132.0
+offset_right = 200.0
+offset_bottom = 212.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.718, 0.941, 0.227, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 56
+text = "×1"
+horizontal_alignment = 1
+
+[node name="PipsLabel" type="Label" parent="UiLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -120.0
+offset_right = 500.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 56
+text = "●●●●●"
+
+[node name="TimeLabel" type="Label" parent="UiLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 32.0
+offset_right = -48.0
+offset_bottom = 112.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 56
+text = "95"
+horizontal_alignment = 2
+
+[node name="TopLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="DebugOverlay" type="Control" parent="TopLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_debug")
+
+[node name="DebugLabel" type="Label" parent="TopLayer/DebugOverlay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 1400.0
+offset_bottom = 200.0
+theme_override_colors/font_color = Color(0.9, 1, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+
+[node name="Crosshair" type="Control" parent="TopLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_crosshair")

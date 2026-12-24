@@ -1,0 +1,39 @@
+using System;
+
+namespace NeonSisters.Gameplay;
+
+/// <summary>The player's health in pips, and the short safety after a hit (docs/GDD.md section 5).</summary>
+public sealed class Vitals
+{
+    private double _invulnerableFor;
+
+    public int Pips { get; private set; } = Tuning.MaximumPips;
+    public bool IsDown => Pips <= 0;
+    public bool IsInvulnerable => _invulnerableFor > 0;
+
+    public void Step(double deltaSeconds) => _invulnerableFor = Math.Max(0, _invulnerableFor - deltaSeconds);
+
+    /// <summary>
+    /// Takes a hit. Returns the pips lost, 0 when the safety net kept the last one, or null when nothing can hurt now.
+    /// </summary>
+    public int? Hurt(int pips, bool keepsLastPip)
+    {
+        if (IsInvulnerable || IsDown)
+        {
+            return null;
+        }
+
+        var lost = Math.Min(pips, keepsLastPip ? Pips - 1 : Pips);
+        Pips -= lost;
+        _invulnerableFor = Tuning.InvulnerableSeconds;
+        return lost;
+    }
+
+    public void Heal(int pips)
+    {
+        if (!IsDown)
+        {
+            Pips = Math.Min(Tuning.MaximumPips, Pips + pips);
+        }
+    }
+}

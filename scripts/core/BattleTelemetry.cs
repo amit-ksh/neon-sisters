@@ -1,0 +1,90 @@
+using System;
+using System.Text.Json;
+using Godot;
+using NeonSisters.Gameplay;
+
+namespace NeonSisters.Core;
+
+/// <summary>Adds the fight to the state log (--state-log): score, health, events, and where every enemy is on the screen.</summary>
+public partial class BattleTelemetry : Node
+{
+    private StateLogger? _log;
+    private BattleView? _view;
+    private Camera3D? _camera;
+
+    public override void _Ready()
+    {
+        var log = GetNode<StateLogger>("/root/Telemetry");
+        if (!log.IsActive)
+        {
+            return;
+        }
+
+        _log = log;
+        _view = GetNode<BattleView>("%BattleView");
+        _camera = GetNode<Camera3D>("%Camera");
+        _log.Sampling += WriteState;
+        _view.EventRaised += WriteEvent;
+    }
+
+    public override void _ExitTree()
+    {
+        if (_log != null && _view != null)
+        {
+            _log.Sampling -= WriteState;
+            _view.EventRaised -= WriteEvent;
+        }
+    }
+
+    private void WriteState(Utf8JsonWriter json)
+    {
+        if (_view?.Battle is not { } battle)
+        {
+            return;
+        }
+
+        json.WriteStartObject("battle");
+        json.WriteString("sister", battle.Sister.Id.ToString());
+        json.WriteNumber("elapsed", Math.Round(battle.Elapsed, 2));
+        json.WriteBoolean("paused", _view.IsPaused);
+        json.WriteString("outcome", battle.Outcome.ToString());
+        json.WriteNumber("score", battle.Score.Score);
+        json.WriteNumber("combo", battle.Score.Combo);
+        json.WriteNumber("multiplier", battle.Score.Multiplier);
+        json.WriteNumber("kills", battle.Score.Kills);
+        json.WriteNumber("pips", battle.Vitals.Pips);
+        json.WriteStartArray("enemies");
+        foreach (var enemy in battle.Enemies)
+        {
+            if (enemy.IsActive)
+            {
+                WriteEnemy(json, enemy);
+            }
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
+
+    private void WriteEnemy(Utf8JsonWriter json, Enemy enemy)
+    {
+        var screen = _camera!.UnprojectPosition(_view!.GlobalTransform * enemy.Position.ToGodot()) / GetViewport().GetVisibleRect().Size;
+        json.WriteStartObject();
+        json.WriteString("kind", enemy.Kind.ToString());
+        json.WriteString("state", enemy.State.ToString());
+        json.WriteNumber("x", Math.Round(screen.X, 4));
+        json.WriteNumber("y", Math.Round(screen.Y, 4));
+        json.WriteNumber("distance", Math.Round(enemy.Distance, 2));
+        json.WriteEndObject();
+    }
+
+    private void WriteEvent(BattleEvent item) => _log!.Write("event", json =>
+    {
+        json.WriteString("kind", item.Kind.ToString());
+        json.WriteNumber("value", Math.Round(item.Value, 3));
+        if (item.EnemySlot >= 0)
+        {
+            json.WriteString("enemy", item.EnemyKind.ToString());
+        }
+    });
+}

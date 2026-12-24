@@ -3,19 +3,21 @@ using NeonSisters.Core;
 
 namespace NeonSisters.UI;
 
-/// <summary>Draws the aim reticle at Router.AimPoint. Cyan when aiming by hand, white with the mouse.</summary>
+/// <summary>Draws the aim mark at Router.AimPoint: cream with an ink edge, so it reads on every background.</summary>
 public partial class Crosshair : Control
 {
     private const float PulseDecayPerSecond = 6f;
+    private const float PulseGrowth = 0.35f;
+    private const float GuardGrowth = 1.6f;
+    private const float InkEdge = 4f;
 
     private InputRouter? _router;
     private float _pulse;
 
-    [Export] public float Radius { get; set; } = 28f;
-    [Export] public float Thickness { get; set; } = 4f;
-    [Export] public Color GestureColor { get; set; } = new(0.18f, 0.9f, 0.94f);
-    [Export] public Color MouseColor { get; set; } = new(1f, 1f, 1f);
-    [Export] public Color ShootColor { get; set; } = new(1f, 0.3f, 0.66f);
+    [Export] public float Radius { get; set; } = 34f;
+    [Export] public float Thickness { get; set; } = 5f;
+    [Export] public Color MarkColor { get; set; } = new("f3e6c8");
+    [Export] public Color InkColor { get; set; } = new("14101a");
 
     public override void _Ready()
     {
@@ -45,16 +47,21 @@ public partial class Crosshair : Control
         }
 
         var centre = _router.AimPoint - GlobalPosition;
-        var baseColor = _router.Source == InputSource.Gesture ? GestureColor : MouseColor;
-        var color = baseColor.Lerp(ShootColor, _pulse);
-        var radius = Radius * (1f + 0.35f * _pulse) * (_router.ShieldHeld ? 1.6f : 1f);
-        DrawArc(centre, radius, 0f, Mathf.Tau, 48, color, Thickness, true);
-        var gap = radius * 0.45f;
-        var length = radius * 0.6f;
-        DrawLine(centre + new Vector2(gap, 0), centre + new Vector2(gap + length, 0), color, Thickness, true);
-        DrawLine(centre - new Vector2(gap, 0), centre - new Vector2(gap + length, 0), color, Thickness, true);
-        DrawLine(centre + new Vector2(0, gap), centre + new Vector2(0, gap + length), color, Thickness, true);
-        DrawLine(centre - new Vector2(0, gap), centre - new Vector2(0, gap + length), color, Thickness, true);
-        DrawCircle(centre, Thickness * 0.75f, color);
+        var radius = Radius * (1f + PulseGrowth * _pulse) * (_router.ShieldHeld ? GuardGrowth : 1f);
+        DrawMark(centre, radius, InkEdge, InkColor);
+        DrawMark(centre, radius, 0f, MarkColor);
+    }
+
+    private void DrawMark(Vector2 centre, float radius, float edge, Color color)
+    {
+        var width = Thickness + 2f * edge;
+        DrawArc(centre, radius, 0f, Mathf.Tau, 48, color, width, true);
+        var inner = radius * 0.55f - edge;
+        var outer = radius * 1.35f + edge;
+        DrawLine(centre + new Vector2(inner, 0), centre + new Vector2(outer, 0), color, width, true);
+        DrawLine(centre - new Vector2(inner, 0), centre - new Vector2(outer, 0), color, width, true);
+        DrawLine(centre + new Vector2(0, inner), centre + new Vector2(0, outer), color, width, true);
+        DrawLine(centre - new Vector2(0, inner), centre - new Vector2(0, outer), color, width, true);
+        DrawCircle(centre, Thickness * 0.8f + edge, color);
     }
 }

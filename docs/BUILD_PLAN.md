@@ -23,10 +23,10 @@ One step per task, in order. Each step must also pass the **standing checks**:
 
 ### Step 2: Battle core
 Pure `Battle` with both sisters' basic attacks, clatterpails, score, combo, vitals, session clock; `BattleView` with simple shapes; crosshair in cream and ink instead of pink and cyan.
-- [ ] Tests: 8 shots/s, 0.80 s swing, Oda's close and far damage, ring hits several enemies, combo tiers and reset, damage and invulnerability, safety net before 60 s, end at 0 pips after it, aim assist.
-- [ ] 20 presses give exactly 20 presses in the simulation at 30, 60 and 144 fps (`StepInput`).
-- [ ] 10 simulated minutes allocate nothing per step after warm-up (test).
-- [ ] With the mouse and with a replayed hand, clatterpails die and the score on screen rises.
+- [x] Tests: 8 shots/s, 0.80 s swing, Oda's close and far damage, ring hits several enemies, combo tiers and reset, damage and invulnerability, safety net before 60 s, end at 0 pips after it, aim assist.
+- [x] 20 presses give exactly 20 presses in the simulation at 30, 60 and 144 fps (`StepInput`).
+- [x] 10 simulated minutes allocate nothing per step after warm-up (test).
+- [x] With the mouse and with a replayed hand, clatterpails die and the score on screen rises.
 - Junie prompt: "Do step 2 of docs/BUILD_PLAN.md: the pure Battle core and a simple view."
 
 ### Step 3: Game flow and sister select

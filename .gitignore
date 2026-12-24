@@ -8,3 +8,4 @@ obj/
 gesture/.venv/
 __pycache__/
 *.pyc
+data/

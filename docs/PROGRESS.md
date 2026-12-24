@@ -18,6 +18,7 @@
 | 12. Drawn FX and game feel | ✅ Done | (see git log) | Painted sheet of effects drawn in two calls (`EffectPool`, `BattleEffects`), hit-stop, slow motion, shake that never moves the aim, red edge, two flat drawings for the biggest beats, score pops, `--calm`; `tools/flash_check.py` measures the flash limit on films and `FlashBudget` keeps it. 1324 tests. Fresh review with proofs: 4 minor points and 2 nits, all fixed; fresh verification passed every criterion; the fixes were reviewed once more |
 | 13. Painted UI | ✅ Done | (see git log) | Painted logo, hands, tutorial pictures, icons, torn paper, brush marks and rings (`tools/art/interface.py`), `PaintUi`, both fonts with their licences, all screens and the HUD, `PowerHint` for the ✌ picture. 1328 tests. Fresh review with pictures of every screen in three sizes: 1 major (the mouse picture covered the top three), 4 minor points and 1 nit, all fixed and looked at again |
 | 14. Sound | ✅ Done | (see git log) | `tools/audio/synth_audio.py` makes 4 music loops, 43 effects and 60 babble voices; `AudioDirector`, `BarkTable`, `BarkPicker`, `SoundGate`, crossfades, ducking, subtitles, M mutes; `ASSET_TODO.md` lists everything people can still make, checked by a test. 1374 tests. Fresh review with measurements: 2 minor points and 3 nits, all fixed. Nobody has listened yet: levels are measured (loudest file −1.55 dBFS, mix −1.0 dBFS true peak) |
+| 15. Booth hardening | ✅ Done | (see git log) | `run_booth.ps1` with a double-click starter (builds, imports, restarts after a crash, stops after Esc, writes `data\booth.log`), `--bench`, `FrameTimes`. 1381 tests. Fresh review: 2 minor points and 2 nits, all fixed; a second fresh review of all fixes of steps 12 to 15 found nothing above a nit. Measured at 1080p in the boss fight on the RTX 2050, high tier: 280 to 289 fps on average, 99 % of the frames within 4.1 ms. Half an hour of simulated sessions: 13 fights, no errors, memory steady at 233 MB, no growing node count |
 
 ## Assumptions
 (simplest option that fits the GDD, chosen without asking)
@@ -45,6 +46,7 @@
 - Step 12: at most two big, bright effects start in a second; more are drawn small or dull. The rings of the bell always keep their size, because it says how far the blow reaches. Score pops never rise into the score. The flat drawings take 0.07 s each.
 - Step 13: the chosen sister stands beside her name in the intro. The ✌ picture is large the first time the Clapper reaches 50 and in the finale, and small beside the full Clapper later. Arrow, tick and heart are drawn, because no shipped font has them. Select and intro are hidden while the lost-hand screen shows.
 - Step 14: placeholder voices are babble, so the subtitles carry the words. A file with the ending `.ogg` goes before `.mp3`, and both before `.wav`. In attract the effects are quieter and nobody speaks. The lengths in AUDIO.md are for the final sounds; those of the placeholders are in ASSET_TODO.md.
+- Step 15: exit code 10 means "stopped by staff"; every other end starts the game again. From the third quick crash on the launcher waits 15 s. All other arguments of the launcher go to the game (`run_booth.cmd --calm`).
 
 ## Changes to the design docs after Phase A
 Only to fix proven gaps or contradictions.
@@ -58,7 +60,7 @@ Only to fix proven gaps or contradictions.
 - **Step 14:** AUDIO section 4: the start line only waits until nobody speaks. With 4 s of quiet and an intro of 2.5 s, a player who chose fast would never hear it.
 
 ## Known issues
-- **High tier not measured:** Windows reported the RTX 2050 as not connected during steps 9 to 15. The goal of 12 ms per frame on it has to be checked once the laptop's graphics mode is back to the RTX (F1 shows the fps).
+- **Without the RTX 2050:** the game then runs on the Intel graphics in the low tier. With the RTX switched off in Windows that gave 66 to 84 fps in the street (steps 9 to 11); with both switched on, the Intel graphics alone reach only 31 to 37 fps. The game takes the RTX by itself, so this matters only on a laptop without such a card.
 - **Hand input, rare:** a player steps about half a metre aside with the arm up, rests right after that, and holds a glass in the other hand. Then the glass keeps the aim until it is lowered, or until the player's hand has been up again where it played before. (GESTURES 3 measures "where the player plays" from the zone, and the zone of the step was undone with the sinking arm.)
 - **Hand input, harmless:** a visitor walks away, and a bystander next to the mark holds a glass still in the picture. The glass fills in, so the visit goes on without anybody playing. It ends by itself when the session is over (at most 95 s), or when staff press F9.
 

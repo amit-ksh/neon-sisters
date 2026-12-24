@@ -121,3 +121,7 @@ Each rule: the rule, why, and where it was learned.
 - **"Once per visit" needs to know when a visit begins.** The shuffled lines went on where the last visitor had left. (step 14, review)
 - **Add up the times of a rule on the shortest way through the game.** Four seconds of quiet never end in an intro of 2.5 s. (step 14, review)
 - **Stop all sounds before the program ends, and give the sound thread 0.1 s.** Otherwise Godot often prints that resources are lost, and a real error hides among them. (step 14, review)
+- **A long-run test must count what it did.** The first half hour ran without an error because no fight had started. (step 15)
+- **A `.ps1` needs a `.cmd` beside it,** or a double click opens an editor. (step 15)
+- **Give a launcher different exit codes for "stopped by staff" and "crashed",** and test it by killing the game. (step 15)
+- **Try a launcher with two arguments, by double click, and without the tools it needs.** Only the first argument reached the game, without a word. (step 15, review)

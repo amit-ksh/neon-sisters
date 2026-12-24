@@ -155,6 +155,7 @@
     <Compile Include="..\..\scripts\core\InputArbiter.cs" Link="core\InputArbiter.cs" />
     <Compile Include="..\..\scripts\core\MouseActivity.cs" Link="core\MouseActivity.cs" />
     <Compile Include="..\..\scripts\core\LaunchOptions.cs" Link="core\LaunchOptions.cs" />
+    <Compile Include="..\..\scripts\core\FrameTimes.cs" Link="core\FrameTimes.cs" />
   </ItemGroup>
 
   <!-- Data shared with the Python tracker: hand shapes, recordings, and the tracker itself for its settings. -->

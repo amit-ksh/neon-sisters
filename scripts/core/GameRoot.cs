@@ -27,7 +27,7 @@ public partial class GameRoot : Node
     private readonly SessionLog _log = new();
     private readonly SessionStore _store = new(Launch.Options.DataDirectory ?? OS.GetUserDataDir());
     private readonly SisterPicker _picker = new();
-    private readonly BotProfile? _bot = BotProfile.Named(Launch.Options.Bot ?? "");
+    private readonly BotProfile? _bot = BotProfile.Named(Launch.Options.Bot ?? (IsBench ? "average" : ""));
     private InputRouter? _router;
     private StaffKeys? _staff;
     private BattleView? _battle;
@@ -60,7 +60,8 @@ public partial class GameRoot : Node
     public InitialsEntry Initials => _entry;
     public SessionLog Log => _log;
 
-    private static bool IsBossFight => string.Equals(Launch.Options.Goto, "boss", StringComparison.OrdinalIgnoreCase);
+    private static bool IsBench => Launch.Options.BenchSeconds > 0;
+    private static bool IsBossFight => IsBench || string.Equals(Launch.Options.Goto, "boss", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Where the ring of a held fist is. Null = round the crosshair.</summary>
     private Vector2? RingPlace => _flow.State switch
@@ -136,6 +137,12 @@ public partial class GameRoot : Node
 
     public override void _Process(double delta)
     {
+        if (IsBench && _flow.State == FlowState.Results)
+        {
+            _flow.JumpTo(FlowState.Play);
+            OpenScreen();
+        }
+
         // Enter hands the aim over to a mouse that may lie anywhere, but it means the sister who is chosen now.
         if (_flow.State == FlowState.Select && _router!.PlayerPresent && _router.Source == _lastSource)
         {

@@ -123,11 +123,11 @@ Synth script, `AudioDirector`, `BarkTable`, `BarkPicker`, music changes, ducking
 
 ### Step 15: Booth hardening
 Performance pass, automatic quality tier, `run_booth.ps1`, long-run test.
-- [ ] `--bench=60` at 1080p in the boss fight: average at least 60 fps and 99th percentile frame at most 20 ms.
-- [ ] 30 simulated minutes of back-to-back sessions: no errors, memory growth under 50 MB, no growing node count.
-- [ ] Killing the tracker during play: mouse works at once, the fight waits, and the hand is back within 15 s.
-- [ ] `run_booth.ps1` restarts the game after a crash and stops after Esc. A copy of the folder in another place runs the same way.
-- [ ] **Playable:** the booth build.
+- [x] `--bench=60` at 1080p in the boss fight: average at least 60 fps and 99th percentile frame at most 20 ms.
+- [x] 30 simulated minutes of back-to-back sessions: no errors, memory growth under 50 MB, no growing node count.
+- [x] Killing the tracker during play: mouse works at once, the fight waits, and the hand is back within 15 s.
+- [x] `run_booth.ps1` restarts the game after a crash and stops after Esc. A copy of the folder in another place runs the same way.
+- [x] **Playable:** the booth build.
 - Junie prompt: "Do step 15 of docs/BUILD_PLAN.md: performance, restart logic and booth launcher."
 
 ## Human checkpoints

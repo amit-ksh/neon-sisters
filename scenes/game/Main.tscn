@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/FeelView.cs" id="18_feel"]
 [ext_resource type="Script" path="res://scripts/ui/ScorePops.cs" id="19_pops"]
 [ext_resource type="Script" path="res://scripts/audio/AudioDirector.cs" id="20_audio"]
+[ext_resource type="Script" path="res://scripts/core/Bench.cs" id="22_bench"]
 [ext_resource type="Script" path="res://scripts/audio/SubtitleStrip.cs" id="21_subtitle"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
@@ -90,7 +91,11 @@ script = ExtResource("4_staff")
 unique_name_in_owner = true
 script = ExtResource("20_audio")
 
+[node name="Bench" type="Node" parent="."]
+script = ExtResource("22_bench")
+
 [node name="QualityTier" type="Node" parent="."]
+unique_name_in_owner = true
 script = ExtResource("13_tier")
 
 [node name="PrintLayer" type="CanvasLayer" parent="."]

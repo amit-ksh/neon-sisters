@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NeonSisters.Audio;
 using NeonSisters.Core;
 using NeonSisters.Gestures;
 
@@ -55,7 +56,7 @@ public partial class DebugOverlay : Control
         _label.Text =
             $"source: {_router?.Source}   fps: {Engine.GetFramesPerSecond()}   shape: {_router?.CurrentGesture}\n" +
             $"tracker: {TrackerState()}   packets/s: {_gestures?.PacketsPerSecond}   hands: {_gestures?.Frame.HandCount}   hand size: {_router?.Reading.Size:0.000}\n" +
-            $"shoot: {_router?.ShootHeld}   shield: {_router?.ShieldHeld}   away for: {Math.Min(_router?.SecondsSincePresence ?? 0, 99):0.0} s\n" +
+            $"shoot: {_router?.ShootHeld}   shield: {_router?.ShieldHeld}   away for: {Math.Min(_router?.SecondsSincePresence ?? 0, 99):0.0} s   sound: {(AudioDirector.IsMuted ? "OFF (M)" : "on (M)")}\n" +
             (_gestures is { IsRateLow: true } ? "LOW LIGHT / LOW FPS: more light from the front" : "");
     }
 

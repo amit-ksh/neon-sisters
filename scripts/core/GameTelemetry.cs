@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using Godot;
+using NeonSisters.Audio;
 using NeonSisters.Fx;
 using NeonSisters.Gameplay;
 
@@ -13,6 +14,7 @@ public partial class GameTelemetry : Node
     private GameRoot? _root;
     private BattleView? _view;
     private ShakyCamera? _camera;
+    private AudioDirector? _audio;
 
     public override void _Ready()
     {
@@ -28,6 +30,8 @@ public partial class GameTelemetry : Node
         _camera = GetNode<ShakyCamera>("%Camera");
         _log.Sampling += WriteState;
         _view.EventRaised += WriteEvent;
+        _audio = GetNode<AudioDirector>("%AudioDirector");
+        _audio.Played += WriteSound;
     }
 
     public override void _ExitTree()
@@ -37,7 +41,14 @@ public partial class GameTelemetry : Node
             _log.Sampling -= WriteState;
             _view.EventRaised -= WriteEvent;
         }
+
+        if (_audio != null)
+        {
+            _audio.Played -= WriteSound;
+        }
     }
+
+    private void WriteSound(string name) => _log!.Write("sound", json => json.WriteString("name", name));
 
     private void WriteState(Utf8JsonWriter json)
     {
@@ -54,6 +65,7 @@ public partial class GameTelemetry : Node
         }
 
         json.WriteNumber("sessions", _root.Log.Sessions.Count);
+        json.WriteBoolean("muted", AudioDirector.IsMuted);
         if (_view?.Battle is not { } battle)
         {
             return;

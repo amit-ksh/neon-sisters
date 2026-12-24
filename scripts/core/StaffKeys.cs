@@ -11,6 +11,7 @@ public partial class StaffKeys : Node
     private static readonly StringName FullscreenAction = "fullscreen_toggle";
     private static readonly StringName ClearAction = "staff_clear";
     private static readonly StringName QuitAction = "staff_quit";
+    private static readonly StringName MuteAction = "mute_toggle";
 
     private readonly KeyHold _clear = new(2.0);
     private readonly KeyHold _quit = new(1.0);
@@ -20,6 +21,9 @@ public partial class StaffKeys : Node
 
     /// <summary>F10: on to the next screen.</summary>
     public event Action? SkipPressed;
+
+    /// <summary>M: sound off or on.</summary>
+    public event Action? MutePressed;
 
     /// <summary>F8, held for 2 s: empty the score board.</summary>
     public event Action? ClearHeld;
@@ -49,6 +53,10 @@ public partial class StaffKeys : Node
         else if (@event.IsActionPressed(SkipAction))
         {
             SkipPressed?.Invoke();
+        }
+        else if (@event.IsActionPressed(MuteAction))
+        {
+            MutePressed?.Invoke();
         }
         else if (@event.IsActionPressed(FullscreenAction))
         {

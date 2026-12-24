@@ -1,0 +1,42 @@
+namespace NeonSisters.Audio;
+
+/// <summary>Every sound effect. The file is the name in snake_case, with a number where there are several takes.</summary>
+public enum Sound
+{
+    KettleShot,
+    JarThrow,
+    JarBurst,
+    BellSwing,
+    BellToll,
+    BellGreat,
+    HitTin,
+    HitArmour,
+    ArmourBreak,
+    KillSmall,
+    KillBig,
+    CarboyBurst,
+    Telegraph,
+    EnemyThrow,
+    PlayerHurt,
+    GuardUp,
+    GuardBlock,
+    GuardPerfect,
+    GuardBreak,
+    ClapperHalf,
+    ClapperFull,
+    SpecialTansy,
+    SpecialOda,
+    UltTansy,
+    UltOda,
+    BossSlam,
+    BossStun,
+    BossDoor,
+    BossDeath,
+    RailMove,
+    UiHover,
+    UiHold,
+    UiConfirm,
+    UiLetter,
+    Tick,
+    Ding
+}

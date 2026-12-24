@@ -10,6 +10,7 @@
 | [BOOTH.md](BOOTH.md) | attract, tutorial, select, scores, staff keys, booth build, setup |
 | [TECH_DESIGN.md](TECH_DESIGN.md) | architecture, classes, camera, scene tree, command line, Rider |
 | [ASSETS.md](ASSETS.md) | every asset, licence, owner, path |
+| [ASSET_TODO.md](ASSET_TODO.md) | voices, music, sounds and models that people can still make: prompts, settings, paths |
 | [BUILD_PLAN.md](BUILD_PLAN.md) | 15 steps with acceptance criteria |
 | [RESEARCH.md](RESEARCH.md) | sources, what we took from them, our own measurements |
 | [PROGRESS.md](PROGRESS.md) | status, assumptions, known issues |

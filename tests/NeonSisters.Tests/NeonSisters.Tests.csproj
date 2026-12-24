@@ -49,6 +49,15 @@
     <Compile Include="..\..\scripts\fx\Effect.cs" Link="fx\Effect.cs" />
     <Compile Include="..\..\scripts\fx\EffectPool.cs" Link="fx\EffectPool.cs" />
     <Compile Include="..\..\scripts\ui\PowerHint.cs" Link="ui\PowerHint.cs" />
+    <Compile Include="..\..\scripts\audio\Sound.cs" Link="audio\Sound.cs" />
+    <Compile Include="..\..\scripts\audio\SoundTable.cs" Link="audio\SoundTable.cs" />
+    <Compile Include="..\..\scripts\audio\SoundGate.cs" Link="audio\SoundGate.cs" />
+    <Compile Include="..\..\scripts\audio\SoundFiles.cs" Link="audio\SoundFiles.cs" />
+    <Compile Include="..\..\scripts\audio\BarkKind.cs" Link="audio\BarkKind.cs" />
+    <Compile Include="..\..\scripts\audio\Bark.cs" Link="audio\Bark.cs" />
+    <Compile Include="..\..\scripts\audio\BarkTable.cs" Link="audio\BarkTable.cs" />
+    <Compile Include="..\..\scripts\audio\BarkPicker.cs" Link="audio\BarkPicker.cs" />
+    <Compile Include="..\..\scripts\audio\Track.cs" Link="audio\Track.cs" />
     <Compile Include="..\..\scripts\fx\FlashBudget.cs" Link="fx\EffectPool.cs" />
     <Compile Include="..\..\scripts\fx\Scrap.cs" Link="fx\Scrap.cs" />
     <Compile Include="..\..\scripts\fx\ScrapPile.cs" Link="fx\ScrapPile.cs" />

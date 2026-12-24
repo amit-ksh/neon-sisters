@@ -49,7 +49,7 @@ Limits of the generator: 0.1–30 s, prompt influence setting [B7]. Use prompt i
 ## 4. Voice
 Created with ElevenLabs **Voice Design**, following its recommended prompt order (language, gender, age, quality, persona, emotion, delivery) and avoiding effect words such as "reverb" [B6]. New voices, never "like" a named actor or character. Placeholders are wordless babble in two different timbres plus subtitles.
 
-**Rules:** at most one voice at a time; at least 4 s between barks (special, ultimate, win and lose interrupt); never the same line twice in a row; shoot quips at 25 % chance after a ×2 or higher tier-up.
+**Rules:** at most one voice at a time; at least 4 s between barks (special, ultimate, win and lose interrupt; the start line only waits until nobody speaks, or a player who chooses fast would never hear it); never the same line twice in a row; shoot quips at 25 % chance after a ×2 or higher tier-up.
 
 **End of a run:** victory plays a win line; time up and knocked out play a lose line (after time up with the `cheer` pose, she is proud all the same). 0.3 s after it, the other sister answers with a line of the same kind, spoken from off-screen. Skipping the screen cuts both.
 

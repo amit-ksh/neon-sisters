@@ -115,10 +115,10 @@ HUD, attract with the painted logo and hand, tutorial pictures, select, results,
 ## Phase 5: finish
 ### Step 14: Sound
 Synth script, `AudioDirector`, `BarkTable`, `BarkPicker`, music changes, ducking, subtitles, `ASSET_TODO.md`.
-- [ ] Every file in AUDIO.md exists as a placeholder and is played by its event; a test checks that the bark table has 30 lines per sister and matches the files.
-- [ ] No sound peaks above −1 dBFS; music loops close without a jump; dropping in an `.ogg` or `.mp3` with the same name replaces the placeholder after an import (tested).
-- [ ] M mutes. The other sister's answer follows on the results screen.
-- [ ] ASSET_TODO.md lists every human asset with prompt, settings and path.
+- [x] Every file in AUDIO.md exists as a placeholder and is played by its event; a test checks that the bark table has 30 lines per sister and matches the files.
+- [x] No sound peaks above −1 dBFS; music loops close without a jump; dropping in an `.ogg` or `.mp3` with the same name replaces the placeholder after an import (tested).
+- [x] M mutes. The other sister's answer follows on the results screen.
+- [x] ASSET_TODO.md lists every human asset with prompt, settings and path.
 - Junie prompt: "Do step 14 of docs/BUILD_PLAN.md: audio and ASSET_TODO."
 
 ### Step 15: Booth hardening

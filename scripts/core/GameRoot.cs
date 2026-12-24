@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NeonSisters.Audio;
 using NeonSisters.Fx;
 using NeonSisters.Gameplay;
 using NeonSisters.Gestures;
@@ -40,6 +41,8 @@ public partial class GameRoot : Node
     private InitialsScreen? _initials;
     private LeaderboardScreen? _leaderboard;
     private LostHandScreen? _lostHand;
+    private AudioDirector? _audio;
+    private int _cheers;
     private HoldRing? _ring;
     private Control? _crosshair;
     private SisterId _sister;
@@ -93,9 +96,11 @@ public partial class GameRoot : Node
         _lostHand = GetNode<LostHandScreen>("%LostHand");
         _ring = GetNode<HoldRing>("%HoldRing");
         _crosshair = GetNode<Control>("%Crosshair");
+        _audio = GetNode<AudioDirector>("%AudioDirector");
         _staff = GetNode<StaffKeys>("%StaffKeys");
         _staff.ResetPressed += OnResetPressed;
         _staff.SkipPressed += OnSkipPressed;
+        _staff.MutePressed += AudioDirector.ToggleMute;
         _staff.ClearHeld += OnClearHeld;
         _staff.QuitHeld += OnQuitHeld;
         _log.Load(_store.Load());
@@ -123,6 +128,7 @@ public partial class GameRoot : Node
         {
             _staff.ResetPressed -= OnResetPressed;
             _staff.SkipPressed -= OnSkipPressed;
+            _staff.MutePressed -= AudioDirector.ToggleMute;
             _staff.ClearHeld -= OnClearHeld;
             _staff.QuitHeld -= OnQuitHeld;
         }
@@ -175,12 +181,15 @@ public partial class GameRoot : Node
         if (_flow.State == FlowState.Select)
         {
             _stage!.Choose(_picker.Chosen);
+            _audio!.Point(_picker.Chosen);
         }
 
         // The letter lights up instead, or the mark would hide it.
         _crosshair!.Visible = HasCrosshair && !(_flow.State == FlowState.Initials && RingPlace != null);
         _ring!.Place = RingPlace;
-        _ring.Progress = _flow.State == FlowState.Initials ? _letterHold.Progress : _confirm.Progress;
+        var progress = _flow.State == FlowState.Initials ? _letterHold.Progress : _confirm.Progress;
+        _ring.Progress = progress;
+        _audio!.Hold(progress);
         _lostHand!.ShowPatience(_flow.IsPaused, _flow.PatienceLeft);
     }
 
@@ -201,6 +210,11 @@ public partial class GameRoot : Node
             StaffReset = _wantsReset,
             StaffSkip = _wantsSkip
         };
+        if (input.StartsVisit || input.Confirmed && _flow.AcceptsConfirm)
+        {
+            _audio!.Play(Sound.UiConfirm);
+        }
+
         _wantsReset = false;
         _wantsSkip = false;
         return input;
@@ -228,6 +242,13 @@ public partial class GameRoot : Node
         {
             _router.ApplyCalibration(_guide.Zone, _guide.HandSize);
         }
+
+        if (_guide.Cheers > _cheers)
+        {
+            _audio!.Play(Sound.Ding);
+        }
+
+        _cheers = _guide.Cheers;
     }
 
     private void StepInitials(double delta)
@@ -239,6 +260,7 @@ public partial class GameRoot : Node
         if (_letterHold.Step(delta, cell, isHand && _router.ShootHeld, isHand && !_router.ShootHeld) || isClicked)
         {
             _entry.Choose(cell);
+            _audio!.Play(Sound.UiLetter);
         }
 
         _entry.Step(delta);
@@ -330,6 +352,7 @@ public partial class GameRoot : Node
                 break;
         }
 
+        _audio!.Open(_flow.State, _sister, _battle!.Battle?.Outcome ?? SessionOutcome.Running);
         _attract!.Visible = _flow.State == FlowState.Attract;
         _hud!.Visible = _flow.State == FlowState.Play;
         _results!.Visible = _flow.State == FlowState.Results;

@@ -17,6 +17,7 @@
 | 11. Sisters and machines | ✅ Done | (see git log) | Both sisters, the four machines and the Foreman are built and posed in code, twelve drawings a second; painted face sheets; `Breakage` and `ScrapPile`; a sculpted `.glb` can take a sister's place. 1260 tests. First review: 2 major, 4 minor, 2 nits; first verification failed on break-apart and the carboy's attack; second review: 1 major, 2 minor, 2 nits. All fixed, except that the fall of the Foreman is seen in full only from step 12 on. The last five fixes are proved by tests and a film; the fresh review of step 12 looks at them again |
 | 12. Drawn FX and game feel | ✅ Done | (see git log) | Painted sheet of effects drawn in two calls (`EffectPool`, `BattleEffects`), hit-stop, slow motion, shake that never moves the aim, red edge, two flat drawings for the biggest beats, score pops, `--calm`; `tools/flash_check.py` measures the flash limit on films and `FlashBudget` keeps it. 1324 tests. Fresh review with proofs: 4 minor points and 2 nits, all fixed; fresh verification passed every criterion; the fixes were reviewed once more |
 | 13. Painted UI | ✅ Done | (see git log) | Painted logo, hands, tutorial pictures, icons, torn paper, brush marks and rings (`tools/art/interface.py`), `PaintUi`, both fonts with their licences, all screens and the HUD, `PowerHint` for the ✌ picture. 1328 tests. Fresh review with pictures of every screen in three sizes: 1 major (the mouse picture covered the top three), 4 minor points and 1 nit, all fixed and looked at again |
+| 14. Sound | ✅ Done | (see git log) | `tools/audio/synth_audio.py` makes 4 music loops, 43 effects and 60 babble voices; `AudioDirector`, `BarkTable`, `BarkPicker`, `SoundGate`, crossfades, ducking, subtitles, M mutes; `ASSET_TODO.md` lists everything people can still make, checked by a test. 1374 tests. Fresh review with measurements: 2 minor points and 3 nits, all fixed. Nobody has listened yet: levels are measured (loudest file −1.55 dBFS, mix −1.0 dBFS true peak) |
 
 ## Assumptions
 (simplest option that fits the GDD, chosen without asking)
@@ -43,6 +44,7 @@
 - Step 11: a carboy's attack is its burst, so it has no attack pose of its own. The furnace fire sits a little lower when the Foreman leans in, so that it is where it can be hit; the simulated win rates did not change (1500 fights each). Lumps of broken machines moved here from step 12, because step 11 asks for break-apart states.
 - Step 12: at most two big, bright effects start in a second; more are drawn small or dull. The rings of the bell always keep their size, because it says how far the blow reaches. Score pops never rise into the score. The flat drawings take 0.07 s each.
 - Step 13: the chosen sister stands beside her name in the intro. The ✌ picture is large the first time the Clapper reaches 50 and in the finale, and small beside the full Clapper later. Arrow, tick and heart are drawn, because no shipped font has them. Select and intro are hidden while the lost-hand screen shows.
+- Step 14: placeholder voices are babble, so the subtitles carry the words. A file with the ending `.ogg` goes before `.mp3`, and both before `.wav`. In attract the effects are quieter and nobody speaks. The lengths in AUDIO.md are for the final sounds; those of the placeholders are in ASSET_TODO.md.
 
 ## Changes to the design docs after Phase A
 Only to fix proven gaps or contradictions.
@@ -53,6 +55,7 @@ Only to fix proven gaps or contradictions.
 - **Step 1, final check:** the 5 s after which a hanging arm is no hand also hold before calibration (code fixed, test added). Two sentences in GESTURES 3 said more than the rules do and are now exact: a new hand counts as what it looks like at once, and a lowered arm that was missed for 0.5 s stays gone until it comes up.
 - **Step 9:** ART_STYLE section 2: the low tier has 3D scale 0.6 instead of 0.67 and one simple shadow map. Measured: with 0.67 the first street ran at 48 fps on the Intel graphics.
 - **Step 12:** ART_STYLE sections 4 and 6 contradicted each other: enemy shots in alarm red would each be a flash (a change to and from alarm red counts), and a volley has three. Slag is now molten orange `#FF9A2E`; the red ring round the thrower gives the warning. Its size right before the sister is limited for the same reason.
+- **Step 14:** AUDIO section 4: the start line only waits until nobody speaks. With 4 s of quiet and an intro of 2.5 s, a player who chose fast would never hear it.
 
 ## Known issues
 - **High tier not measured:** Windows reported the RTX 2050 as not connected during steps 9 to 15. The goal of 12 ms per frame on it has to be checked once the laptop's graphics mode is back to the RTX (F1 shows the fps).

@@ -80,6 +80,10 @@ fullscreen_toggle={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194342,"keycode":0,"script":null)]
 }
+mute_toggle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":77,"keycode":0,"script":null)]
+}
 debug_toggle={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194332,"keycode":0,"script":null)]

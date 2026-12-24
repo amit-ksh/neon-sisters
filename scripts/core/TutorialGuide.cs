@@ -59,6 +59,9 @@ public sealed class TutorialGuide
 
     public bool IsCanBurst(int can) => _isCanBurst[can];
 
+    /// <summary>Things done right so far: every can, the calibration and the stopped tomato.</summary>
+    public int Cheers => (_isCanBurst[0] ? 1 : 0) + (_isCanBurst[1] ? 1 : 0) + (IsSolved && Picture != TutorialPicture.CloseFist ? 1 : 0);
+
     public void Reset()
     {
         _calibration.Reset();

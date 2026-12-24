@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/ui/DebugOverlay.cs" id="6_debug"]
 [ext_resource type="Script" path="res://scripts/gameplay/AttackView.cs" id="7_attack"]
 [ext_resource type="Script" path="res://scripts/ui/HoldRing.cs" id="8_ring"]
+[ext_resource type="Script" path="res://scripts/gameplay/GuardView.cs" id="9_guard"]
+[ext_resource type="Script" path="res://scripts/gameplay/PowerView.cs" id="10_power"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
@@ -53,6 +55,12 @@ script = ExtResource("2_battle")
 
 [node name="AttackView" type="Node3D" parent="World/BattleView"]
 script = ExtResource("7_attack")
+
+[node name="GuardView" type="MeshInstance3D" parent="World/BattleView"]
+script = ExtResource("9_guard")
+
+[node name="PowerView" type="Node3D" parent="World/BattleView"]
+script = ExtResource("10_power")
 
 [node name="CameraRig" type="Node3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)

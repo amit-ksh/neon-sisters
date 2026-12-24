@@ -70,10 +70,10 @@ public partial class AttackView : Node3D
     {
         switch (item.Kind)
         {
-            case BattleEventKind.ShotFired:
+            case BattleEventKind.ShotFired or BattleEventKind.JarFired:
                 ShowStreak(item.Position.ToGodot());
                 break;
-            case BattleEventKind.SwingLanded:
+            case BattleEventKind.SwingLanded or BattleEventKind.GreatTollLanded:
                 _ring.Position = item.Position.ToGodot();
                 _ringRadius = item.Value;
                 _ringAge = 0;

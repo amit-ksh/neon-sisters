@@ -38,6 +38,12 @@ public sealed class Enemy
     public double SecondsSinceHit { get; internal set; }
     internal float WeavePhase { get; set; }
 
+    /// <summary>How long it still stands still.</summary>
+    internal double StunLeft { get; set; }
+
+    /// <summary>How far it still slides back, in metres.</summary>
+    internal float PushLeft { get; set; }
+
     internal void Enter(EnemyState state)
     {
         State = state;

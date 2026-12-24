@@ -40,6 +40,12 @@ public sealed class ScoreKeeper
         Combo++;
         BestCombo = Math.Max(BestCombo, Combo);
         _sinceHit = 0;
+        return Award(basePoints, bonus);
+    }
+
+    /// <summary>Pays with the multiplier but does not touch the combo: perfect guards. Returns the points paid.</summary>
+    public int Award(int basePoints, double bonus = 1)
+    {
         var points = (int)Math.Round(basePoints * bonus * Multiplier);
         Score += points;
         return points;

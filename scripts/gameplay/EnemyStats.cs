@@ -16,6 +16,7 @@ public sealed record EnemyStats
         RecoverSeconds = 1.6,
         AttackPips = 1,
         Points = 100,
+        ClapperCharge = 4f,
         WeaveMetres = 0.8f,
         HopMetres = 0.4f,
         StrideMetres = 2.2f
@@ -37,6 +38,9 @@ public sealed record EnemyStats
     public required double RecoverSeconds { get; init; }
     public required int AttackPips { get; init; }
     public required int Points { get; init; }
+
+    /// <summary>What a kill adds to the Clapper.</summary>
+    public required float ClapperCharge { get; init; }
 
     /// <summary>How far it sways out of its lane when far away. It runs straight at the front line.</summary>
     public float WeaveMetres { get; init; }

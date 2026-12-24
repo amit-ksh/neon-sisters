@@ -42,8 +42,8 @@ Pure `Battle` with both sisters' basic attacks, clatterpails, score, combo, vita
 
 ## Phase 2: the whole fight
 ### Step 4: Guard, Clapper, specials, ultimates
-- [ ] Tests for guard charges, break and return, perfect guard and reflection, Clapper gains, special at 50, ultimate at 100, finale fill, all four powers, jam jars and great toll.
-- [ ] Each power has a visible effect, and the HUD shows pips, guard charges and Clapper.
+- [x] Tests for guard charges, break and return, perfect guard and reflection, Clapper gains, special at 50, ultimate at 100, finale fill, all four powers, jam jars and great toll.
+- [x] Each power has a visible effect, and the HUD shows pips, guard charges and Clapper.
 - Junie prompt: "Do step 4 of docs/BUILD_PLAN.md: guard, Clapper and powers."
 
 ### Step 5: The Night Shift and the 95 s script

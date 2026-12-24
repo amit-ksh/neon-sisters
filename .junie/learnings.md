@@ -56,3 +56,8 @@ Each rule: the rule, why, and where it was learned.
 - **Anything that is remembered for a while after its source is gone must not count as time held.** Why: the last reading stays for 0.25 s, so a palm shown for 0.55 s passed for 0.8 s. (step 3, review)
 - **Calibrate on the newest value, not on the one that started the timer.** Why: a hand settles while it is held up, and the resting aim then lay on one of the sisters. (step 3, review)
 - **`Enum.TryParse` accepts every number.** Check `Enum.IsDefined` too. Why: `--sister=7` crashed the start. (step 3, review)
+- **What the player holds up most of the time must not cover what the player has to see.** Judge it on a frame with enemies at the front line, not in an empty street. Why: the guard was a see-through shell, and it hid the attackers in two lanes, danger rings included. (step 4, review)
+- **Views that move by themselves must ask whether the fight goes on.** Why: jars flew on during a pause, and the guard stood on the results screen. (step 4, review)
+- **Effects that show what the player sees run on real time, effects of the world on world time.** Why: during Midnight a hit flash lasted three times as long. (step 4, review)
+- **When a pool place is used again, reset every field of it, also the ones only one state uses.** Why: the rest of a push would have moved the next machine in that place. (step 4)
+- **Every refused input needs an answer on the screen.** Why: the victory sign with a half-full meter looked like a missed gesture. (step 4, review)

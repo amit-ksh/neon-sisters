@@ -27,7 +27,7 @@ public class StepInputTests
                 battle.Step(Tuning.StepSeconds, taken);
                 foreach (var item in battle.Events)
                 {
-                    shots += item.Kind == BattleEventKind.ShotFired ? 1 : 0;
+                    shots += item.Kind is BattleEventKind.ShotFired or BattleEventKind.JarFired ? 1 : 0;
                 }
             }
         }

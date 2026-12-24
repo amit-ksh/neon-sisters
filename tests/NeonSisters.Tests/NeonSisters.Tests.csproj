@@ -63,7 +63,17 @@
     <Compile Include="..\..\scripts\gameplay\WaveSpawner.cs" Link="gameplay\WaveSpawner.cs" />
     <Compile Include="..\..\scripts\gameplay\FixedStepper.cs" Link="gameplay\FixedStepper.cs" />
     <Compile Include="..\..\scripts\gameplay\StepInput.cs" Link="gameplay\StepInput.cs" />
+    <Compile Include="..\..\scripts\gameplay\Guard.cs" Link="gameplay\Guard.cs" />
+    <Compile Include="..\..\scripts\gameplay\GuardResult.cs" Link="gameplay\GuardResult.cs" />
+    <Compile Include="..\..\scripts\gameplay\Clapper.cs" Link="gameplay\Clapper.cs" />
+    <Compile Include="..\..\scripts\gameplay\PowerKind.cs" Link="gameplay\PowerKind.cs" />
+    <Compile Include="..\..\scripts\gameplay\Blow.cs" Link="gameplay\Blow.cs" />
+    <Compile Include="..\..\scripts\gameplay\Projectile.cs" Link="gameplay\Projectile.cs" />
+    <Compile Include="..\..\scripts\gameplay\ProjectileState.cs" Link="gameplay\ProjectileState.cs" />
     <Compile Include="..\..\scripts\gameplay\Battle.cs" Link="gameplay\Battle.cs" />
+    <Compile Include="..\..\scripts\gameplay\Battle.Attacks.cs" Link="gameplay\Battle.Attacks.cs" />
+    <Compile Include="..\..\scripts\gameplay\Battle.Powers.cs" Link="gameplay\Battle.Powers.cs" />
+    <Compile Include="..\..\scripts\gameplay\Battle.Enemies.cs" Link="gameplay\Battle.Enemies.cs" />
     <Compile Include="..\..\scripts\core\FlowState.cs" Link="core\FlowState.cs" />
     <Compile Include="..\..\scripts\core\FlowInput.cs" Link="core\FlowInput.cs" />
     <Compile Include="..\..\scripts\core\GameFlow.cs" Link="core\GameFlow.cs" />

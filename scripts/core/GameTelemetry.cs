@@ -56,6 +56,10 @@ public partial class GameTelemetry : Node
         json.WriteNumber("multiplier", battle.Score.Multiplier);
         json.WriteNumber("kills", battle.Score.Kills);
         json.WriteNumber("pips", battle.Vitals.Pips);
+        json.WriteNumber("guard", battle.Guard.Charges);
+        json.WriteBoolean("guardUp", battle.Guard.IsUp);
+        json.WriteNumber("clapper", Math.Round(battle.Clapper.Charge, 1));
+        json.WriteNumber("ultimateLeft", Math.Round(battle.UltimateLeft, 2));
         json.WriteStartArray("enemies");
         foreach (var enemy in battle.Enemies)
         {
@@ -66,12 +70,35 @@ public partial class GameTelemetry : Node
         }
 
         json.WriteEndArray();
+        json.WriteStartArray("slag");
+        foreach (var slag in battle.Projectiles)
+        {
+            if (slag.IsIncoming)
+            {
+                WriteSlag(json, slag);
+            }
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
+
+    private Vector2 OnScreen(System.Numerics.Vector3 place) =>
+        _camera!.UnprojectPosition(_view!.GlobalTransform * place.ToGodot()) / GetViewport().GetVisibleRect().Size;
+
+    private void WriteSlag(Utf8JsonWriter json, Projectile slag)
+    {
+        var screen = OnScreen(slag.Position);
+        json.WriteStartObject();
+        json.WriteNumber("x", Math.Round(screen.X, 4));
+        json.WriteNumber("y", Math.Round(screen.Y, 4));
+        json.WriteNumber("progress", Math.Round(slag.Progress, 2));
         json.WriteEndObject();
     }
 
     private void WriteEnemy(Utf8JsonWriter json, Enemy enemy)
     {
-        var screen = _camera!.UnprojectPosition(_view!.GlobalTransform * enemy.Position.ToGodot()) / GetViewport().GetVisibleRect().Size;
+        var screen = OnScreen(enemy.Position);
         json.WriteStartObject();
         json.WriteString("kind", enemy.Kind.ToString());
         json.WriteString("state", enemy.State.ToString());

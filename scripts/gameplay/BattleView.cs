@@ -15,6 +15,7 @@ public partial class BattleView : Node3D
     private readonly FixedStepper _stepper = new(Tuning.StepSeconds, MaximumStepsPerFrame);
     private readonly StepInput _input = new();
     private readonly EnemyView[] _enemies = new EnemyView[Tuning.MaximumEnemies];
+    private readonly ProjectileView[] _projectiles = new ProjectileView[Tuning.MaximumProjectiles];
     private InputRouter? _router;
     private Camera3D? _camera;
 
@@ -26,6 +27,9 @@ public partial class BattleView : Node3D
     /// <summary>Holds the fight while the picture goes on.</summary>
     public bool IsPaused { get; set; }
 
+    /// <summary>The fight goes on in this frame: not held and not over.</summary>
+    public bool IsRunning => !IsPaused && Battle is { Outcome: SessionOutcome.Running };
+
     public override void _Ready()
     {
         _router = GetNode<InputRouter>("/root/Router");
@@ -34,6 +38,12 @@ public partial class BattleView : Node3D
         {
             _enemies[slot] = new EnemyView { Name = $"Enemy{slot}" };
             AddChild(_enemies[slot]);
+        }
+
+        for (var slot = 0; slot < _projectiles.Length; slot++)
+        {
+            _projectiles[slot] = new ProjectileView { Name = $"Projectile{slot}" };
+            AddChild(_projectiles[slot]);
         }
     }
 
@@ -53,6 +63,11 @@ public partial class BattleView : Node3D
         {
             enemy.Hide();
         }
+
+        foreach (var projectile in _projectiles)
+        {
+            projectile.Hide();
+        }
     }
 
     public override void _Process(double delta)
@@ -70,6 +85,11 @@ public partial class BattleView : Node3D
         for (var slot = 0; slot < _enemies.Length; slot++)
         {
             _enemies[slot].Show(Battle.Enemies[slot], _stepper.Blend);
+        }
+
+        for (var slot = 0; slot < _projectiles.Length; slot++)
+        {
+            _projectiles[slot].Show(Battle.Projectiles[slot], _stepper.Blend);
         }
     }
 

@@ -4,19 +4,55 @@ public enum BattleEventKind
 {
     /// <summary>A rivet left the kettle. Position = where it ends.</summary>
     ShotFired,
-    /// <summary>The bell starts to move. Its ring follows after <see cref="SisterStats.ImpactDelaySeconds"/>.</summary>
+    /// <summary>Every tenth shot. Position = where it ends, a <see cref="JarBurst"/> follows in the same step.</summary>
+    JarFired,
+    /// <summary>One jar of the Jar Party flies. Position = its target, Value = seconds until it bursts.</summary>
+    JarThrown,
+    /// <summary>Value = radius, or 0 for a jar of the Jar Party, which hits only its target.</summary>
+    JarBurst,
+    /// <summary>A rocket of the fireworks bursts.</summary>
+    RocketBurst,
+    /// <summary>The bell starts to move; its ring follows after <see cref="SisterStats.ImpactDelaySeconds"/>. Value = radius.</summary>
     SwingStarted,
     /// <summary>The bell's ring of sound. Position = centre, Value = radius.</summary>
     SwingLanded,
+    /// <summary>Every fourth swing in a row. Position = centre, Value = radius.</summary>
+    GreatTollLanded,
     /// <summary>Position = where the body was hit, Value = damage done.</summary>
     EnemyHit,
     EnemyKilled,
     EnemySpawned,
+    /// <summary>Value = seconds it stands still.</summary>
+    EnemyStunned,
+    EnemyThrownBack,
     /// <summary>An enemy announces an attack. Value = seconds until it lands.</summary>
     TelegraphStarted,
     EnemyAttacked,
+    /// <summary>A lump of slag flies at the sister. Value = seconds until it lands.</summary>
+    SlagLobbed,
+    SlagShotDown,
+    /// <summary>Blown away by the Big Toll.</summary>
+    SlagCleared,
+    /// <summary>A perfect guard sent it back.</summary>
+    SlagReturned,
     /// <summary>Value = pips lost. 0 = the safety net saved the last one.</summary>
     PlayerHurt,
+    /// <summary>Value = charges left.</summary>
+    GuardBlocked,
+    GuardBroken,
+    GuardPerfect,
+    /// <summary>A charge is back. Value = charges now.</summary>
+    GuardReturned,
+    /// <summary>The meter reached the next power. Value = the <see cref="PowerKind"/> as a number.</summary>
+    ClapperReady,
+    /// <summary>Value = the <see cref="PowerKind"/> as a number.</summary>
+    PowerStarted,
+    /// <summary>The five seconds of an ultimate are over.</summary>
+    PowerEnded,
+    /// <summary>The victory sign without enough in the meter.</summary>
+    PowerRefused,
+    /// <summary>The Clapper is filled as a present for the last seconds.</summary>
+    FinaleStarted,
     /// <summary>Value = points, already multiplied.</summary>
     ScoreAwarded,
     /// <summary>Value = the new multiplier.</summary>

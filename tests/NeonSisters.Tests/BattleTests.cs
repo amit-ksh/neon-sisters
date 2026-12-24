@@ -3,55 +3,12 @@ using System.Collections.Generic;
 using System.Numerics;
 using NeonSisters.Gameplay;
 using Xunit;
+using static NeonSisters.Tests.Arena;
 
 namespace NeonSisters.Tests;
 
 public class BattleTests
 {
-    private const double Dt = Tuning.StepSeconds;
-    private static readonly Vector3 Eye = new(0, 2.2f, 0);
-
-    private static BattleInput AimAt(Vector3 target, bool attack = true, bool guard = false) =>
-        new(AimRay.Toward(Eye, target), attack, guard, false);
-
-    private static BattleInput Idle => AimAt(Eye + Vector3.UnitY, attack: false);
-    private static BattleInput FireIntoTheAir => AimAt(Eye + Vector3.UnitY);
-
-    /// <summary>Runs the battle and returns how often each kind of event came.</summary>
-    private static Dictionary<BattleEventKind, int> Run(Battle battle, double seconds, Func<BattleInput> input)
-    {
-        var counts = new Dictionary<BattleEventKind, int>();
-        foreach (var kind in Enum.GetValues<BattleEventKind>())
-        {
-            counts[kind] = 0;
-        }
-
-        for (var step = 0; step < Math.Round(seconds / Dt); step++)
-        {
-            battle.Step(Dt, input());
-            foreach (var item in battle.Events)
-            {
-                counts[item.Kind]++;
-            }
-        }
-
-        return counts;
-    }
-
-    /// <summary>A clatterpail that stands still at a place of our choice.</summary>
-    private static Enemy Put(Battle battle, float x, float distance, float health = 2f, float armour = 0f)
-    {
-        var enemy = battle.Spawn(EnemyKind.Clatterpail, 3, distance)!;
-        enemy.Stats = enemy.Stats with { Speed = 0f, WeaveMetres = 0f, HopMetres = 0f };
-        enemy.Health = health;
-        enemy.Armour = armour;
-        enemy.Position = new Vector3(x, enemy.Stats.CentreHeight, -distance);
-        enemy.PreviousPosition = enemy.Position;
-        enemy.Enter(EnemyState.Recover);
-        enemy.StateSeconds = -999;
-        return enemy;
-    }
-
     /// <summary>Fills every slot with enemies that never do anything, so nobody else comes.</summary>
     private static void Crowd(Battle battle)
     {
@@ -62,8 +19,12 @@ public class BattleTests
     }
 
     [Fact]
-    public void TansyFiresEightTimesASecond() =>
-        Assert.Equal(32, Run(new Battle(SisterId.Tansy, 1), 4 - Dt, () => FireIntoTheAir)[BattleEventKind.ShotFired]);
+    public void TansyFiresEightTimesASecondAndEveryTenthShotIsAJar()
+    {
+        var counts = Run(new Battle(SisterId.Tansy, 1), 4 - Dt, () => FireIntoTheAir);
+        Assert.Equal(32, counts[BattleEventKind.ShotFired] + counts[BattleEventKind.JarFired]);
+        Assert.Equal(3, counts[BattleEventKind.JarFired]);
+    }
 
     [Fact]
     public void OdaSwingsEveryEightTenthsAndTheRingLandsATenthLater()
@@ -88,7 +49,7 @@ public class BattleTests
 
     [Fact]
     public void GuardStopsTheAttack() =>
-        Assert.Equal(0, Run(new Battle(SisterId.Tansy, 1), 1, () => AimAt(Vector3.Zero, true, true))[BattleEventKind.ShotFired]);
+        Assert.Equal(0, Run(new Battle(SisterId.Tansy, 1), 1, () => AimAt(new Vector3(0, 0, -9), true, true))[BattleEventKind.ShotFired]);
 
     /// <summary>A short fist while the weapon is not ready yet, then the palm: open is safe.</summary>
     [Theory]
@@ -286,6 +247,7 @@ public class BattleTests
         var battle = new Battle(SisterId.Tansy, 1);
         Run(battle, 94.5, () => ShootTheNear(battle));
         battle.Spawn(EnemyKind.Clatterpail, 3, 20);
+        var slag = battle.Lob(Put(battle, 0, 30))!;
         var announcing = Put(battle, 0, 9);
         while (battle.Outcome == SessionOutcome.Running)
         {
@@ -302,6 +264,9 @@ public class BattleTests
             Assert.NotEqual(EnemyState.Telegraph, enemy.State);
             Assert.True(enemy.SecondsSinceHit > 1);
         }
+
+        Assert.True(slag.IsActive);
+        Assert.Equal(slag.Position, slag.PreviousPosition);
 
         // Shoots everybody who comes near, so the fight lasts until the end.
         static BattleInput ShootTheNear(Battle battle)
@@ -411,7 +376,8 @@ public class BattleTests
                     }
                 }
 
-                battle.Step(Dt, AimAt(target, step % 90 < 60));
+                var input = AimAt(target, step % 90 < 60, isGood && step % 90 >= 60);
+                battle.Step(Dt, input with { SpecialPressed = step % 300 == 0 });
             }
         }
 

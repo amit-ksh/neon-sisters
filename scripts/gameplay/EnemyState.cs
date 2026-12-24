@@ -9,5 +9,9 @@ public enum EnemyState
     Ready,
     /// <summary>Announces an attack.</summary>
     Telegraph,
-    Recover
+    Recover,
+    /// <summary>Stands still after a great toll. What it was about to do is forgotten.</summary>
+    Stunned,
+    /// <summary>Slides back after the Big Toll.</summary>
+    ThrownBack
 }

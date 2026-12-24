@@ -5,7 +5,7 @@ namespace NeonSisters.Fx;
 
 /// <summary>
 /// The two sisters in front of the street, seen by a camera of their own: both of them to choose from, or the one who
-/// has fought beside her result.
+/// fights, beside her name and later beside her result.
 /// </summary>
 public partial class SisterStage : Node3D
 {
@@ -54,8 +54,8 @@ public partial class SisterStage : Node3D
         Open();
     }
 
-    /// <summary>One sister at the left, after her fight.</summary>
-    public void OpenFor(SisterId sister, SessionOutcome outcome)
+    /// <summary>One sister at the left: before her fight beside her name, after it beside her result.</summary>
+    public void OpenFor(SisterId sister, SisterMood mood)
     {
         for (var index = 0; index < _models.Length; index++)
         {
@@ -63,7 +63,7 @@ public partial class SisterStage : Node3D
             _models[index].Visible = _lamps[index].Visible = index == (int)sister;
         }
 
-        Act((int)sister, SisterAct.After(outcome) ?? SisterMood.Idle);
+        Act((int)sister, mood);
         _lamps[(int)sister].LightEnergy = Bright;
         Open();
     }

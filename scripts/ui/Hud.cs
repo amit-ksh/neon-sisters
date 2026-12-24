@@ -8,39 +8,36 @@ namespace NeonSisters.UI;
 public partial class Hud : Control
 {
     private const double WobbleSeconds = 0.4;
-    private const float WobblePixels = 14f;
+    private const float WobbleTurn = 0.05f;
 
     private BattleView? _view;
-    private Label? _score;
-    private Label? _multiplier;
-    private Label? _pips;
-    private Label? _time;
-    private Label? _guard;
-    private Label? _power;
-    private ProgressBar? _clapper;
-    private ProgressBar? _foreman;
+    private Battle? _battle;
+    private PaperStrip? _score;
+    private PaperStrip? _multiplier;
+    private PaperStrip? _time;
+    private PipRow? _pips;
+    private PipRow? _guard;
+    private VictoryHint? _power;
+    private BrushMark? _clapper;
+    private BrushMark? _foreman;
     private double _wobbleLeft;
-    private float _clapperLeft;
     private int _shownScore = -1;
     private int _shownMultiplier = -1;
-    private int _shownPips = -1;
     private int _shownSeconds = -1;
-    private int _shownCharges = -1;
-    private int _shownPower = -1;
 
     public override void _Ready()
     {
         _view = GetNode<BattleView>("%BattleView");
-        _score = GetNode<Label>("%ScoreLabel");
-        _multiplier = GetNode<Label>("%MultiplierLabel");
-        _pips = GetNode<Label>("%PipsLabel");
-        _time = GetNode<Label>("%TimeLabel");
-        _guard = GetNode<Label>("%GuardLabel");
-        _power = GetNode<Label>("%PowerLabel");
-        _clapper = GetNode<ProgressBar>("%ClapperBar");
-        _foreman = GetNode<ProgressBar>("%ForemanBar");
-        _foreman.MaxValue = Foreman.MaximumHealth;
-        _clapperLeft = _clapper.Position.X;
+        _score = GetNode<PaperStrip>("%Score");
+        _multiplier = GetNode<PaperStrip>("%Multiplier");
+        _time = GetNode<PaperStrip>("%Time");
+        _pips = GetNode<PipRow>("%Pips");
+        _guard = GetNode<PipRow>("%Guards");
+        _power = GetNode<VictoryHint>("%VictoryHint");
+        _clapper = GetNode<BrushMark>("%Clapper");
+        _foreman = GetNode<BrushMark>("%Foreman");
+        _pips.Most = Tuning.MaximumPips;
+        _guard.Most = Tuning.GuardCharges;
         _view.EventRaised += OnBattleEvent;
     }
 
@@ -59,6 +56,13 @@ public partial class Hud : Control
             return;
         }
 
+        if (_battle != battle)
+        {
+            _battle = battle;
+            _wobbleLeft = 0;
+            _power!.Restart();
+        }
+
         if (HasChanged(ref _shownScore, battle.Score.Score))
         {
             _score!.Text = _shownScore.ToString("N0", CultureInfo.InvariantCulture);
@@ -69,45 +73,26 @@ public partial class Hud : Control
             _multiplier!.Text = $"×{_shownMultiplier}";
         }
 
-        if (HasChanged(ref _shownPips, battle.Vitals.Pips))
-        {
-            _pips!.Text = new string('●', _shownPips).PadRight(Tuning.MaximumPips, '○');
-        }
-
         if (HasChanged(ref _shownSeconds, Mathf.CeilToInt(battle.TimeLeft)))
         {
             _time!.Text = _shownSeconds.ToString(CultureInfo.InvariantCulture);
         }
 
-        if (HasChanged(ref _shownCharges, battle.Guard.Charges))
-        {
-            _guard!.Text = new string('◆', _shownCharges).PadRight(Tuning.GuardCharges, '◇');
-        }
-
-        if (HasChanged(ref _shownPower, (int)battle.Clapper.Ready))
-        {
-            _power!.Text = battle.Clapper.Ready switch
-            {
-                PowerKind.Special => "V sign: special",
-                PowerKind.Ultimate => "V sign: ultimate!",
-                _ => ""
-            };
-        }
-
-        _clapper!.Value = battle.Clapper.Charge;
+        _pips!.Count = battle.Vitals.Pips;
+        _guard!.Count = battle.Guard.Charges;
+        _power!.Show(battle);
+        _clapper!.Amount = battle.Clapper.Charge / Clapper.Full;
         _foreman!.Visible = battle.Foreman.State is not (ForemanState.Away or ForemanState.Down);
-        _foreman.Value = battle.Foreman.Health;
-        ShowClapperMoves(delta, battle);
+        _foreman.Amount = battle.Foreman.Health / Foreman.MaximumHealth;
+        Wobble(delta);
     }
 
-    /// <summary>The meter wobbles when the victory sign comes too early. In the finale the sign asks to be used.</summary>
-    private void ShowClapperMoves(double delta, Battle battle)
+    /// <summary>The meter shakes when the victory sign comes too early.</summary>
+    private void Wobble(double delta)
     {
         _wobbleLeft = Mathf.Max(0, _wobbleLeft - delta);
         var share = (float)(_wobbleLeft / WobbleSeconds);
-        _clapper!.Position = _clapper.Position with { X = _clapperLeft + WobblePixels * share * Mathf.Sin(share * 5f * Mathf.Pi) };
-        var beat = battle.Elapsed >= Tuning.FinaleSeconds ? 0.5f + 0.5f * Mathf.Cos((float)battle.Elapsed * Mathf.Tau * 1.5f) : 1f;
-        _power!.SelfModulate = new Color(1f, 1f, 1f, 0.55f + 0.45f * beat);
+        _clapper!.Rotation = WobbleTurn * share * Mathf.Sin(share * 5f * Mathf.Pi);
     }
 
     private void OnBattleEvent(BattleEvent item)

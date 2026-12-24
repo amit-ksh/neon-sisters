@@ -108,8 +108,8 @@ Flipbook pool, all rows of ART_STYLE.md section 6, hit-stop, shake, slow motion,
 
 ### Step 13: Painted UI
 HUD, attract with the painted logo and hand, tutorial pictures, select, results, initials, board, crosshair, lost-hand screen, low-light warning, fonts, `ui_paint`.
-- [ ] No text under 32 px at 1080p; logo, score, multiplier and top three at least 84 px; no text cut off at 1280×720, 1920×1080 and 1920×1200.
-- [ ] ✌ picture the first time the Clapper reaches 50 and in the finale.
+- [x] No text under 32 px at 1080p; logo, score, multiplier and top three at least 84 px; no text cut off at 1280×720, 1920×1080 and 1920×1200.
+- [x] ✌ picture the first time the Clapper reaches 50 and in the finale.
 - Junie prompt: "Do step 13 of docs/BUILD_PLAN.md: painted UI."
 
 ## Phase 5: finish

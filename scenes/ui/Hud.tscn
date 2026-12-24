@@ -1,12 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/Hud.cs" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="Style_meter"]
-bg_color = Color(0.078, 0.063, 0.102, 0.8)
-
-[sub_resource type="StyleBoxFlat" id="Style_fill"]
-bg_color = Color(0.718, 0.941, 0.227, 1)
+[ext_resource type="Script" path="res://scripts/ui/PaperStrip.cs" id="2_strip"]
+[ext_resource type="Script" path="res://scripts/ui/BrushMark.cs" id="3_mark"]
+[ext_resource type="Script" path="res://scripts/ui/PipRow.cs" id="4_pips"]
+[ext_resource type="Script" path="res://scripts/ui/VictoryHint.cs" id="5_hint"]
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -18,73 +16,42 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="ScoreLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.0
-anchor_right = 0.5
-anchor_bottom = 0.0
-offset_left = -400.0
-offset_top = 24.0
-offset_right = 400.0
-offset_bottom = 144.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 88
-text = "0"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="MultiplierLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.0
-anchor_right = 0.5
-anchor_bottom = 0.0
-offset_left = -200.0
-offset_top = 132.0
-offset_right = 200.0
-offset_bottom = 212.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.718, 0.941, 0.227, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 9
-theme_override_font_sizes/font_size = 56
-text = "×1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PipsLabel" type="Label" parent="."]
+[node name="Score" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.0
-anchor_top = 1.0
+anchor_top = 0.0
 anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = -120.0
-offset_right = 500.0
-offset_bottom = -40.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 9
-theme_override_font_sizes/font_size = 56
-text = "●●●●●"
-horizontal_alignment = 0
-vertical_alignment = 1
+anchor_bottom = 0.0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 548.0
+offset_bottom = 158.0
+mouse_filter = 2
+script = ExtResource("2_strip")
+TextSize = 98
 
-[node name="TimeLabel" type="Label" parent="."]
+[node name="Multiplier" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 152.0
+offset_right = 240.0
+offset_bottom = 268.0
+mouse_filter = 2
+script = ExtResource("2_strip")
+rotation = -0.03
+Color = Color(0.718, 0.941, 0.227, 1)
+Number = 1
+TextSize = 86
+
+[node name="Time" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -92,79 +59,65 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -260.0
-offset_top = 32.0
-offset_right = -48.0
-offset_bottom = 112.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 9
-theme_override_font_sizes/font_size = 56
-text = "95"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="GuardLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 300.0
-offset_top = -120.0
-offset_right = 560.0
-offset_bottom = -40.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.561, 0.89, 0.78, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 9
-theme_override_font_sizes/font_size = 56
-text = "◆◆◆"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="ClapperBar" type="ProgressBar" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -320.0
-offset_top = -88.0
-offset_right = 320.0
-offset_bottom = -48.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = -218.0
+offset_top = 22.0
+offset_right = -28.0
+offset_bottom = 142.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("Style_meter")
-theme_override_styles/fill = SubResource("Style_fill")
-show_percentage = false
+script = ExtResource("2_strip")
+Number = 2
+TextSize = 84
 
-[node name="ForemanBar" type="ProgressBar" parent="."]
+[node name="Foreman" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
+anchor_top = 0.0
 anchor_right = 0.5
-offset_left = -480.0
-offset_top = 12.0
-offset_right = 480.0
-offset_bottom = 32.0
-grow_horizontal = 2
+anchor_bottom = 0.0
+offset_left = -420.0
+offset_top = 18.0
+offset_right = 420.0
+offset_bottom = 66.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("Style_meter")
-theme_override_styles/fill = SubResource("Style_fill")
-show_percentage = false
+script = ExtResource("3_mark")
+Color = Color(0.941, 0.627, 0.22, 1)
 
-[node name="PowerLabel" type="Label" parent="."]
+[node name="Clapper" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -98.0
+offset_right = 300.0
+offset_bottom = -30.0
+mouse_filter = 2
+script = ExtResource("3_mark")
+pivot_offset = Vector2(300, 34)
+
+[node name="VictoryHint" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 310.0
+offset_top = -330.0
+offset_right = 570.0
+offset_bottom = -22.0
+mouse_filter = 2
+script = ExtResource("5_hint")
+
+[node name="Pips" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -172,16 +125,25 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -120.0
-offset_right = -48.0
-offset_bottom = -40.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.718, 0.941, 0.227, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.102, 1)
-theme_override_constants/outline_size = 9
-theme_override_font_sizes/font_size = 48
-text = ""
-horizontal_alignment = 2
-vertical_alignment = 1
+offset_left = -430.0
+offset_top = -176.0
+offset_right = -28.0
+offset_bottom = -100.0
+mouse_filter = 2
+script = ExtResource("4_pips")
+
+[node name="Guards" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -98.0
+offset_right = -28.0
+offset_bottom = -22.0
+mouse_filter = 2
+script = ExtResource("4_pips")
+FullCell = 2

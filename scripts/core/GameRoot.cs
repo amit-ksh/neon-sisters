@@ -165,10 +165,13 @@ public partial class GameRoot : Node
         }
 
         _attract!.ShowHints(_router!.HasTracker, _palm.Progress);
+        // The hand of the pause needs the middle of the picture for itself.
         _tutorial!.Visible = _flow is { State: FlowState.Tutorial, IsPaused: false };
+        _select!.Visible = _flow is { State: FlowState.Select, IsPaused: false };
+        _intro!.Visible = _flow is { State: FlowState.Intro, IsPaused: false };
         // Staff can leave a fight that is not over.
         _battle!.IsPaused = _flow.IsPaused || _flow.State is not (FlowState.Attract or FlowState.Play);
-        _select!.ShowChoice(_picker.Chosen);
+        _select.ShowChoice(_picker.Chosen);
         if (_flow.State == FlowState.Select)
         {
             _stage!.Choose(_picker.Chosen);
@@ -301,6 +304,7 @@ public partial class GameRoot : Node
             case FlowState.Intro:
                 _sister = _picker.ChosenOr(_log.Plays(SisterId.Tansy, DateTime.Now), _log.Plays(SisterId.Oda, DateTime.Now));
                 _intro!.ShowSister(_sister);
+                _stage!.OpenFor(_sister, SisterMood.Chosen);
                 break;
             case FlowState.Play:
                 _session = null;
@@ -313,7 +317,7 @@ public partial class GameRoot : Node
                     StoreSession(SessionResult.Of(battle));
                 }
 
-                _stage!.OpenFor(battle.Sister.Id, battle.Outcome);
+                _stage!.OpenFor(battle.Sister.Id, SisterAct.After(battle.Outcome) ?? SisterMood.Idle);
                 _battle.Visible = false;
                 break;
             case FlowState.Initials:
@@ -327,8 +331,6 @@ public partial class GameRoot : Node
         }
 
         _attract!.Visible = _flow.State == FlowState.Attract;
-        _select!.Visible = _flow.State == FlowState.Select;
-        _intro!.Visible = _flow.State == FlowState.Intro;
         _hud!.Visible = _flow.State == FlowState.Play;
         _results!.Visible = _flow.State == FlowState.Results;
         _initials!.Visible = _flow.State == FlowState.Initials;

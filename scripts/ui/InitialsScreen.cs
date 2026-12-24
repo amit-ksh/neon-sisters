@@ -3,14 +3,11 @@ using NeonSisters.Core;
 
 namespace NeonSisters.UI;
 
-/// <summary>Three slots and a grid of big letters. The one the player points at lights up.</summary>
+/// <summary>Three slots and a grid of big letters. The one the player points at is clean and larger; the ring round it is lime.</summary>
 public partial class InitialsScreen : Control
 {
-    private const int SlotSize = 150;
-    private const int LetterSize = 78;
-
-    private static readonly Color Panel = new(0.078f, 0.063f, 0.102f, 0.72f);
-    private static readonly Color Slot = new("4b4550");
+    private const int SlotSize = 142;
+    private const int LetterSize = 84;
 
     private InitialsEntry? _entry;
     private int _pointed = HoldToConfirm.NoTarget;
@@ -36,13 +33,13 @@ public partial class InitialsScreen : Control
             return;
         }
 
-        DrawRect(new Rect2(Vector2.Zero, Size), Panel);
+        DrawRect(new Rect2(Vector2.Zero, Size), PaintUi.Shade);
         for (var slot = 0; slot < InitialsEntry.Length; slot++)
         {
             var place = new Vector2(Size.X * 0.5f + (slot - 1) * 190, Size.Y * 0.19f);
             var isFilled = slot < _entry.Letters.Length;
-            DrawLine(place + new Vector2(-70, 88), place + new Vector2(70, 88), slot == _entry.Letters.Length ? HandPictures.Lime : Slot, 10, true);
-            InkText.Draw(this, place, isFilled ? InitialsEntry.LabelOf(_entry.Letters[slot]) : "", SlotSize, HandPictures.Paper, HorizontalAlignment.Center);
+            PaintUi.Strip(this, place, new Vector2(180, 220), slot == _entry.Letters.Length ? PaintUi.Lime : isFilled ? PaintUi.Paper : PaintUi.OldPaper, slot);
+            PaintUi.Write(this, PaintUi.Numbers, place, isFilled ? InitialsEntry.LabelOf(_entry.Letters[slot]) : "", SlotSize, PaintUi.Ink, HorizontalAlignment.Center);
         }
 
         for (var cell = 0; cell < InitialsEntry.CellCount; cell++)
@@ -61,7 +58,33 @@ public partial class InitialsScreen : Control
         var corner = new Vector2((float)InitialsEntry.Left * Size.X, (float)InitialsEntry.Top * Size.Y)
             + size * new Vector2(column, row);
         var isPointed = cell == _pointed;
-        DrawRect(new Rect2(corner + new Vector2(8, 8), size - new Vector2(16, 16)), isPointed ? HandPictures.Lime : Slot);
-        InkText.Draw(this, corner + size / 2, InitialsEntry.LabelOf(cell), isPointed ? LetterSize + 18 : LetterSize, isPointed ? HandPictures.Ink : HandPictures.Paper, HorizontalAlignment.Center);
+        PaintUi.Strip(this, new Rect2(corner + new Vector2(5, 5), size - new Vector2(10, 10)), isPointed ? PaintUi.Paper : PaintUi.OldPaper, cell);
+        var middle = corner + size / 2;
+        var scale = isPointed ? 1.24f : 1f;
+        switch (cell)
+        {
+            case InitialsEntry.BackCell:
+                DrawSign(middle, scale, new Vector2(40, 0), new Vector2(-36, 0));
+                DrawSign(middle, scale, new Vector2(-8, -28), new Vector2(-38, 0), new Vector2(-8, 28));
+                break;
+            case InitialsEntry.DoneCell:
+                DrawSign(middle, scale, new Vector2(-36, 2), new Vector2(-10, 28), new Vector2(36, -30));
+                break;
+            default:
+                PaintUi.Write(this, PaintUi.Words, middle, InitialsEntry.LabelOf(cell), (int)(LetterSize * scale), PaintUi.Ink, HorizontalAlignment.Center);
+                break;
+        }
+    }
+
+    /// <summary>The arrow and the tick are in none of our fonts.</summary>
+    private void DrawSign(Vector2 middle, float scale, params Vector2[] points)
+    {
+        for (var point = 0; point < points.Length; point++)
+        {
+            points[point] = middle + points[point] * scale;
+            DrawCircle(points[point], 6.5f * scale, PaintUi.Ink);
+        }
+
+        DrawPolyline(points, PaintUi.Ink, 13 * scale, true);
     }
 }

@@ -6,15 +6,10 @@ namespace NeonSisters.UI;
 /// <summary>The ring that fills while a fist is held in a menu: round the crosshair, or at a place of its own.</summary>
 public partial class HoldRing : Control
 {
-    private const float Radius = 74f;
-    private const float Thickness = 16f;
-    private const float InkEdge = 5f;
+    private const float Radius = 96f;
 
-    private static readonly Color Lime = new("b7f03a");
-    private static readonly Color Ink = new("14101a");
-
+    private readonly BrushMark _ring = new() { Name = "Ring", IsRing = true };
     private InputRouter? _router;
-    private double _progress;
 
     /// <summary>Share of the screen on screens where it does not follow the crosshair.</summary>
     public Vector2? Place { get; set; }
@@ -22,22 +17,24 @@ public partial class HoldRing : Control
     /// <summary>0 to 1.</summary>
     public double Progress
     {
-        get => _progress;
         set
         {
-            _progress = value;
             Visible = value > 0;
-            QueueRedraw();
+            _ring.Amount = (float)value;
         }
     }
 
-    public override void _Ready() => _router = GetNode<InputRouter>("/root/Router");
-
-    public override void _Draw()
+    public override void _Ready()
     {
-        var centre = Place is { } place ? Size * place : _router!.AimPoint - GlobalPosition;
-        var top = -Mathf.Pi / 2;
-        DrawArc(centre, Radius, 0, Mathf.Tau, 64, Ink, Thickness + 2 * InkEdge, true);
-        DrawArc(centre, Radius, top, top + Mathf.Tau * (float)Progress, 64, Lime, Thickness, true);
+        _router = GetNode<InputRouter>("/root/Router");
+        AddChild(_ring);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Visible)
+        {
+            _ring.Surround(Place is { } place ? Size * place : _router!.AimPoint - GlobalPosition, Radius);
+        }
     }
 }

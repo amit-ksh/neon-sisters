@@ -9,6 +9,7 @@ import numpy as np
 
 import effects
 import faces
+import interface
 from painter import Painter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -140,7 +141,13 @@ def face_oda():
     save("characters/oda/face_oda.png", faces.sheet(faces.ODA, 40) / 255)
 
 
-PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk, face_tansy, face_oda, fx_atlas)
+def ui():
+    """Everything of the interface (interface.py)."""
+    for name in ("hands", "tutorial", "icons", "strips", "panel", "swash", "ring", "logo"):
+        save(f"ui/{name}.png", getattr(interface, name)())
+
+
+PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk, face_tansy, face_oda, fx_atlas, ui)
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or [picture.__name__ for picture in PICTURES]

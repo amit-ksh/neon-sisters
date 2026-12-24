@@ -13,12 +13,10 @@ public partial class LeaderboardScreen : Control
     /// <summary>Shown for a session without initials.</summary>
     public const string NoInitials = "···";
 
-    private const float FirstLine = 0.185f;
-    private const float LineStep = 0.063f;
+    private const float FirstLine = 0.18f;
+    private const float LineStep = 0.0615f;
     private const int TopSize = 86;
-    private const int LineSize = 48;
-
-    private static readonly Color Panel = new(0.078f, 0.063f, 0.102f, 0.72f);
+    private const int LineSize = 52;
 
     private IReadOnlyList<SessionRecord> _board = Array.Empty<SessionRecord>();
     private SessionRecord? _own;
@@ -45,8 +43,9 @@ public partial class LeaderboardScreen : Control
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), Panel);
-        InkText.Draw(this, At(0.5f, 0.075f), "TODAY'S BEST", 84, HandPictures.Paper, HorizontalAlignment.Center);
+        DrawRect(new Rect2(Vector2.Zero, Size), PaintUi.Shade);
+        PaintUi.Panel(this, new Rect2(At(0.18f, 0.012f), At(0.64f, 0.9f)));
+        PaintUi.Write(this, PaintUi.Numbers, At(0.5f, 0.093f), "TODAY'S BEST", 88, PaintUi.Ink, HorizontalAlignment.Center);
         var y = FirstLine;
         for (var place = 0; place < _board.Count; place++)
         {
@@ -61,16 +60,20 @@ public partial class LeaderboardScreen : Control
             DrawLine(_ownRank, _own, y + LineStep * 0.2f, LineSize);
         }
 
-        InkText.Draw(this, At(0.5f, 0.955f), _tally, 52, HandPictures.Paper, HorizontalAlignment.Center);
+        PaintUi.Write(this, PaintUi.Words, At(0.5f, 0.95f), _tally, 60, PaintUi.Paper, HorizontalAlignment.Center, 16);
     }
 
     private void DrawLine(int rank, SessionRecord session, float y, int size)
     {
-        var color = session == _own ? HandPictures.Lime : HandPictures.Paper;
-        InkText.Draw(this, At(0.27f, y), rank.ToString(CultureInfo.InvariantCulture), size, color, HorizontalAlignment.Right);
-        InkText.Draw(this, At(0.31f, y), session.Initials ?? NoInitials, size, color);
-        InkText.Draw(this, At(0.60f, y), Points(session.Score), size, color, HorizontalAlignment.Right);
-        InkText.Draw(this, At(0.64f, y), session.Sister.ToString(), size, color);
+        if (session == _own)
+        {
+            PaintUi.Strip(this, At(0.5f, y), new Vector2(Size.X * 0.60f, size * 1.3f), PaintUi.Lime, rank);
+        }
+
+        PaintUi.Write(this, PaintUi.Words, At(0.27f, y), rank.ToString(CultureInfo.InvariantCulture), size, PaintUi.Ink, HorizontalAlignment.Right);
+        PaintUi.Write(this, PaintUi.Words, At(0.31f, y), session.Initials ?? NoInitials, size, PaintUi.Ink);
+        PaintUi.Write(this, PaintUi.Words, At(0.61f, y), Points(session.Score), size, PaintUi.Ink, HorizontalAlignment.Right);
+        PaintUi.Write(this, PaintUi.Words, At(0.65f, y), session.Sister.ToString(), size, PaintUi.Ink);
     }
 
     private Vector2 At(float x, float y) => new(x * Size.X, y * Size.Y);

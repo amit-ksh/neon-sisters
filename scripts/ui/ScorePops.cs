@@ -20,8 +20,20 @@ public partial class ScorePops : Control
     private const float LargePoints = 1500;
     private const float Margin = 0.06f;
 
-    /// <summary>Pops rise. From here on down they never reach the score and the multiplier.</summary>
-    private const float Top = 0.36f;
+    /// <summary>Pops rise. From here on down they never reach the bar of the Foreman and the clock.</summary>
+    private const float Top = 0.27f;
+
+    /// <summary>The score and the multiplier hang lower, in the left part of the picture.</summary>
+    private const float ScoreRight = 0.36f;
+    private const float ScoreTop = 0.42f;
+
+    /// <summary>The Clapper and the pips are below.</summary>
+    private const float Bottom = 0.86f;
+
+    /// <summary>The picture of the victory sign stands higher, right of the middle.</summary>
+    private const float HintLeft = 0.64f;
+    private const float HintRight = 0.82f;
+    private const float HintBottom = 0.68f;
 
     private static readonly Color Cream = new("fff1cf");
     private static readonly Color Gold = new("ffc071");
@@ -110,10 +122,12 @@ public partial class ScorePops : Control
         }
 
         var place = _camera!.PointOf(_battle!.ToGlobal(item.Position.ToGodot())) / GetViewport().GetVisibleRect().Size;
+        var top = place.X < ScoreRight ? ScoreTop : Top;
+        var bottom = place.X is > HintLeft and < HintRight ? HintBottom : Bottom;
         _pops[_next] = new Pop
         {
             Text = "+" + ((int)item.Value).ToString(CultureInfo.InvariantCulture),
-            Place = place.Clamp(new Vector2(Margin, Top), Vector2.One * (1 - Margin)),
+            Place = place.Clamp(new Vector2(Margin, top), new Vector2(1 - Margin, bottom)),
             // Four sizes are enough.
             Size = Mathf.Lerp(SmallSize, LargeSize, Mathf.Round(3 * Mathf.Sqrt(Mathf.Min(1, item.Value / LargePoints))) / 3),
             Tilt = _next % 2 == 0 ? -0.09f : 0.07f

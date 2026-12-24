@@ -3,24 +3,39 @@ using NeonSisters.Gameplay;
 
 namespace NeonSisters.UI;
 
-/// <summary>The two sisters side by side. The one the player points at stands out.</summary>
+/// <summary>A strip of paper with the name below each sister. The one the player points at lights up.</summary>
 public partial class SelectScreen : Control
 {
-    private static readonly Color Bright = new(1, 1, 1);
-    private static readonly Color Dim = new(1, 1, 1, 0.45f);
+    private const float HintSize = 120f;
 
-    private Control? _tansy;
-    private Control? _oda;
-
-    public override void _Ready()
-    {
-        _tansy = GetNode<Control>("%TansyHalf");
-        _oda = GetNode<Control>("%OdaHalf");
-    }
+    private SisterId? _chosen;
 
     public void ShowChoice(SisterId? chosen)
     {
-        _tansy!.Modulate = chosen == SisterId.Tansy ? Bright : Dim;
-        _oda!.Modulate = chosen == SisterId.Oda ? Bright : Dim;
+        if (_chosen != chosen)
+        {
+            _chosen = chosen;
+            QueueRedraw();
+        }
+    }
+
+    public override void _Draw()
+    {
+        DrawName(SisterId.Tansy, 0.25f, "TANSY", "rivets and jam jars");
+        DrawName(SisterId.Oda, 0.75f, "ODA", "one bell, one swing");
+        var hint = new Vector2(Size.X / 2, 84);
+        PaintUi.Strip(this, hint, new Vector2(1010, 112), PaintUi.Paper, 2);
+        PaintUi.Write(this, PaintUi.Words, hint + new Vector2(-44, 0), "Point at a sister, then hold your fist", 60, PaintUi.Ink, HorizontalAlignment.Center);
+        HandPictures.Draw(this, hint + new Vector2(440, 4), HintSize, HandPicture.Fist, PaintUi.Lime);
+    }
+
+    private void DrawName(SisterId sister, float x, string name, string style)
+    {
+        var isChosen = _chosen == sister;
+        var place = new Vector2(Size.X * x, Size.Y - 190);
+        PaintUi.Strip(this, place + new Vector2(0, 112), new Vector2(520, 92), isChosen ? PaintUi.Paper : PaintUi.OldPaper, 3);
+        PaintUi.Write(this, PaintUi.Words, place + new Vector2(0, 112), style, 50, PaintUi.Ink, HorizontalAlignment.Center);
+        PaintUi.Strip(this, place, isChosen ? new Vector2(640, 178) : new Vector2(540, 152), isChosen ? PaintUi.Lime : PaintUi.OldPaper, (int)sister);
+        PaintUi.Write(this, PaintUi.Numbers, place, name, isChosen ? 128 : 108, PaintUi.Ink, HorizontalAlignment.Center);
     }
 }

@@ -2,32 +2,32 @@ using Godot;
 
 namespace NeonSisters.UI;
 
-/// <summary>Covers the picture while the player is missing: "show your open hand", and a ring that runs empty.</summary>
+/// <summary>Covers the picture while the player is missing: an open hand, and a ring round it that runs empty.</summary>
 public partial class LostHandScreen : Control
 {
-    private const float RingRadius = 150f;
-    private const float RingWidth = 18f;
+    private const float RingRadius = 235f;
+    private const float HandSize = 340f;
 
-    private static readonly Color Lime = new("b7f03a");
-    private static readonly Color Ink = new("14101a");
+    private readonly BrushMark _ring = new() { Name = "Ring", IsRing = true };
 
-    private double _patience;
+    public override void _Ready() => AddChild(_ring);
 
     public void ShowPatience(bool isMissing, double patienceLeft)
     {
         Visible = isMissing;
-        if (isMissing && !Mathf.IsEqualApprox(_patience, patienceLeft))
+        if (isMissing)
         {
-            _patience = patienceLeft;
-            QueueRedraw();
+            _ring.Amount = (float)patienceLeft;
+            _ring.Surround(new Vector2(Size.X / 2, Size.Y * 0.44f), RingRadius);
         }
     }
 
     public override void _Draw()
     {
-        var centre = new Vector2(Size.X / 2, Size.Y * 0.62f);
-        DrawArc(centre, RingRadius, 0, Mathf.Tau, 64, Ink, RingWidth + 8, true);
-        var top = -Mathf.Pi / 2;
-        DrawArc(centre, RingRadius, top, top + Mathf.Tau * (float)_patience, 64, Lime, RingWidth, true);
+        DrawRect(new Rect2(Vector2.Zero, Size), PaintUi.Shade);
+        HandPictures.Draw(this, new Vector2(Size.X / 2, Size.Y * 0.44f), HandSize, HandPicture.Open, PaintUi.Lime);
+        var hint = new Vector2(Size.X / 2, Size.Y * 0.78f);
+        PaintUi.Strip(this, hint, new Vector2(900, 150), PaintUi.Paper, 1);
+        PaintUi.Write(this, PaintUi.Words, hint, "Show your open hand", 96, PaintUi.Ink, HorizontalAlignment.Center);
     }
 }

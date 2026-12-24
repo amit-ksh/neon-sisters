@@ -48,6 +48,7 @@
     <Compile Include="..\..\scripts\fx\EffectPaint.cs" Link="fx\EffectPaint.cs" />
     <Compile Include="..\..\scripts\fx\Effect.cs" Link="fx\Effect.cs" />
     <Compile Include="..\..\scripts\fx\EffectPool.cs" Link="fx\EffectPool.cs" />
+    <Compile Include="..\..\scripts\ui\PowerHint.cs" Link="ui\PowerHint.cs" />
     <Compile Include="..\..\scripts\fx\FlashBudget.cs" Link="fx\EffectPool.cs" />
     <Compile Include="..\..\scripts\fx\Scrap.cs" Link="fx\Scrap.cs" />
     <Compile Include="..\..\scripts\fx\ScrapPile.cs" Link="fx\ScrapPile.cs" />

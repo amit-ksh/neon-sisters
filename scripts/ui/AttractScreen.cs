@@ -2,32 +2,38 @@ using System;
 using System.Linq;
 using Godot;
 using NeonSisters.Core;
+using NeonSisters.Fx;
 
 namespace NeonSisters.UI;
 
 /// <summary>
-/// The logo, and a big hand that opens and closes: "raise your open hand". The ring round it fills while a palm is held
-/// up. The mouse hint shows when no hand tracker is running.
+/// The logo above the fight, and a big hand that opens and closes: "raise your open hand". The ring round it fills while
+/// a palm is held up. A mouse is on its left, away from the scores, when no hand tracker is running. Today's best three are on the right.
 /// </summary>
 public partial class AttractScreen : Control
 {
-    private const float HandSize = 92f;
-    private const float RingRadius = 215f;
-    private const float RingWidth = 18f;
+    private const float HandSize = 330f;
+    private const float RingRadius = 205f;
+    private const float MouseSize = 230f;
     private const double BeatSeconds = 2.4;
+    private const float LogoWidth = 860f;
     private const int ScoreSize = 86;
-    private const int TallySize = 52;
+    private const int TallySize = 50;
 
-    private Control? _mouseHint;
+    private readonly BrushMark _ring = new() { Name = "Ring", IsRing = true };
+    private readonly Texture2D _logo = PaintMaterials.Picture("ui/logo.png");
+    private bool _hasTracker = true;
     private double _time;
     private double _progress;
-    // Written once, because the screen is drawn in every frame.
+    // Written once, because the screen is drawn often.
     private (string Name, string Points)[] _best = [];
     private string _tally = "";
 
-    public override void _Ready() => _mouseHint = GetNode<Control>("%MouseHint");
+    private Vector2 HandPlace => new(Size.X / 2, Size.Y - 330);
 
-    /// <summary>Today's best three on the left, the points of both sisters below. Nothing on an empty board.</summary>
+    public override void _Ready() => AddChild(_ring);
+
+    /// <summary>Today's best three and the points of both sisters. Nothing on an empty board.</summary>
     public void ShowScores(SessionLog log, DateTime day)
     {
         _best = [.. log.Board(day, SessionLog.BestCount).Select(static (session, place) =>
@@ -39,43 +45,59 @@ public partial class AttractScreen : Control
     /// <param name="palmProgress">0 to 1 while somebody holds a palm up.</param>
     public void ShowHints(bool hasTracker, double palmProgress)
     {
-        _mouseHint!.Visible = !hasTracker;
+        _hasTracker = hasTracker;
         _progress = palmProgress;
     }
 
     public override void _Process(double delta)
     {
-        if (Visible)
+        if (!Visible)
         {
-            _time += delta;
-            QueueRedraw();
+            return;
         }
+
+        _time += delta;
+        _ring.Visible = _progress > 0;
+        _ring.Amount = (float)_progress;
+        _ring.Surround(HandPlace, RingRadius);
+        QueueRedraw();
     }
 
     public override void _Draw()
     {
+        var logo = new Vector2(LogoWidth, LogoWidth * _logo.GetHeight() / _logo.GetWidth());
+        DrawTextureRect(_logo, new Rect2(new Vector2((Size.X - logo.X) / 2, 18), logo), false);
         DrawScores();
-        var centre = new Vector2(Size.X / 2, Size.Y * 0.70f);
         // Mostly open, because the open palm is what starts a visit.
-        var openness = _progress > 0 ? 1f : Mathf.Clamp(1.1f + 1.2f * Mathf.Sin((float)(_time / BeatSeconds) * Mathf.Tau), 0f, 1f);
-        HandPictures.Draw(this, centre, HandSize, openness, HandPictures.Paper);
-        if (_progress > 0)
+        var isOpen = _progress > 0 || _time % BeatSeconds < BeatSeconds * 0.72;
+        HandPictures.Draw(this, HandPlace, HandSize, isOpen ? HandPicture.Open : HandPicture.Fist, PaintUi.Paper);
+        if (!_hasTracker)
         {
-            var top = -Mathf.Pi / 2;
-            DrawArc(centre, RingRadius, 0, Mathf.Tau, 64, HandPictures.Ink, RingWidth + 10, true);
-            DrawArc(centre, RingRadius, top, top + Mathf.Tau * (float)_progress, 64, HandPictures.Lime, RingWidth, true);
+            HandPictures.Draw(this, HandPlace + new Vector2(-330, 30), MouseSize, HandPicture.Mouse, PaintUi.Lime);
         }
+
+        var hint = new Vector2(Size.X / 2, Size.Y - 80);
+        PaintUi.Strip(this, hint, new Vector2(700, 116), PaintUi.Lime);
+        PaintUi.Write(this, PaintUi.Words, hint, "Raise your open hand", 72, PaintUi.Ink, HorizontalAlignment.Center);
     }
 
     private void DrawScores()
     {
-        for (var place = 0; place < _best.Length; place++)
+        if (_best.Length == 0)
         {
-            var y = Size.Y * (0.60f + 0.095f * place);
-            InkText.Draw(this, new Vector2(Size.X * 0.03f, y), _best[place].Name, ScoreSize, HandPictures.Paper);
-            InkText.Draw(this, new Vector2(Size.X * 0.36f, y), _best[place].Points, ScoreSize, HandPictures.Lime, HorizontalAlignment.Right);
+            return;
         }
 
-        InkText.Draw(this, new Vector2(Size.X * 0.5f, Size.Y * 0.955f), _tally, TallySize, HandPictures.Paper, HorizontalAlignment.Center);
+        var place = new Rect2(Size.X - 660, Size.Y - 560, 630, 116);
+        for (var number = 0; number < _best.Length; number++)
+        {
+            PaintUi.Strip(this, place, PaintUi.Paper, number + 1);
+            var middle = place.GetCenter().Y;
+            PaintUi.Write(this, PaintUi.Words, new Vector2(place.Position.X + 36, middle), _best[number].Name, ScoreSize, PaintUi.Ink);
+            PaintUi.Write(this, PaintUi.Words, new Vector2(place.End.X - 36, middle), _best[number].Points, ScoreSize, PaintUi.Ink, HorizontalAlignment.Right);
+            place.Position += new Vector2(0, 122);
+        }
+
+        PaintUi.Write(this, PaintUi.Words, new Vector2(place.GetCenter().X, place.Position.Y + 40), _tally, TallySize, PaintUi.Paper, HorizontalAlignment.Center, 14);
     }
 }

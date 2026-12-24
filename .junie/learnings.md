@@ -111,3 +111,7 @@ Each rule: the rule, why, and where it was learned.
 - **Every view that keeps something of a fight must be told that a new one begins.** Jars of the last fight flew on into the next one. (step 12, review)
 - **A rule about colours is a test over all colours of that kind,** or the next palette breaks it. (step 12, review)
 - **A limit in game time and a limit in real time are not the same as soon as time runs slowly.** (step 12, review)
+- **Draw signs that no shipped font contains.** The picture of a missing letter differs from machine to machine. (step 13)
+- **Look at every screen in every supported size.** A strip that fits at 16:9 covered a name at 1280×720. (step 13)
+- **Test a layout with the longest text it can get:** WWW, a score of six digits, all hints at once. The mouse picture covered the third place. (step 13, review)
+- **An overlay needs its place for itself: hide the screen below it.** (step 13, review)

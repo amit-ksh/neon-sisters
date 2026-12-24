@@ -24,11 +24,11 @@ public class SlagTests
     }
 
     [Theory]
-    [InlineData(SisterId.Tansy, 0.68f, true)] // 0.25 m of its own plus 0.45 m of help.
-    [InlineData(SisterId.Tansy, 0.72f, false)]
-    [InlineData(SisterId.Oda, 1.9f, true)]
-    [InlineData(SisterId.Oda, 2.0f, false)]
-    public void CanBeShotDownForFiftyPoints(SisterId sister, float miss, bool isHit)
+    [InlineData(SisterId.Tansy, 0.83f, true)] // 0.25 m of its own plus 0.60 m of help.
+    [InlineData(SisterId.Tansy, 0.87f, false)]
+    [InlineData(SisterId.Oda, 1.5f, true)]
+    [InlineData(SisterId.Oda, 1.6f, false)]
+    public void CanBeShotDownForAHundredPoints(SisterId sister, float miss, bool isHit)
     {
         var battle = EmptyStreet(sister);
         var owner = Put(battle, 0, 30);
@@ -46,7 +46,7 @@ public class SlagTests
 
         var counts = Run(battle, sister == SisterId.Oda ? 0.12 : Dt, Aim);
         Assert.Equal(isHit ? 1 : 0, counts[BattleEventKind.SlagShotDown]);
-        Assert.Equal(isHit ? 50 : 0, battle.Score.Score);
+        Assert.Equal(isHit ? 100 : 0, battle.Score.Score);
         Assert.Equal(isHit ? 1 : 0, battle.Score.Combo);
         Assert.Equal(0, battle.Score.Kills);
     }
@@ -83,7 +83,7 @@ public class SlagTests
     public void APerfectGuardSendsItBackToItsOwner()
     {
         var owner = Put(_battle, 3, 16, health: 50, armour: 6);
-        var other = Put(_battle, 0, 9, health: 50);
+        var other = Put(_battle, -3, 9, health: 50);
         var slag = _battle.Lob(owner)!;
         Run(_battle, 1.2, () => Idle);
         var counts = Run(_battle, 0.3, () => PalmUp);

@@ -16,10 +16,10 @@ public sealed record WaveScript
         [
             new LevelPart(1, false, 0, 27), new LevelPart(1, true, 27, 30),
             new LevelPart(2, false, 30, 57), new LevelPart(2, true, 57, 60),
-            new LevelPart(3, false, 60, Tuning.PlaySeconds)
+            new LevelPart(3, false, 60, Tuning.PlaySeconds, HasForeman: true)
         ],
-        Limits = [(0, 2), (8, 4), (30, 5), (45, 7), (60, 3)],
-        Paces = [new AttackPace(6, 2.6), new AttackPace(30, 2.2), new AttackPace(45, 1.8), new AttackPace(60, 1.8, FinalGap: 1.4)],
+        Crowds = [new CrowdSize(0, 2, 2), new CrowdSize(8, 3, 4), new CrowdSize(30, 4, 5), new CrowdSize(45, 6, 8), new CrowdSize(60, 0, 5)],
+        Paces = [new AttackPace(6, 2.6), new AttackPace(30, 2.2), new AttackPace(45, 1.8), new AttackPace(60, 1.0, FinalGap: 0.8)],
         Spawns =
         [
             new(1.0, Clatterpail, 22, 3),
@@ -47,32 +47,28 @@ public sealed record WaveScript
             new(49.0, Carboy, 24, 3), new(49.0, Clatterpail, 26, 2), new(49.0, Clatterpail, 26, 4),
             new(51.0, Clatterpail, 26, 1), new(51.0, Clatterpail, 26, 3), new(51.0, Clatterpail, 26, 5),
             new(53.0, Carboy, 22, 4), new(53.0, Clatterpail, 22, 5)
-        ],
-        HasFiller = true
+        ]
     };
 
     /// <summary>A street in which nobody comes by itself. Who is put there attacks at once.</summary>
     public static readonly WaveScript EmptyStreet = new()
     {
         Parts = [new LevelPart(1, false, 0, Tuning.PlaySeconds)],
-        Limits = [(0, Tuning.MaximumEnemies)],
+        Crowds = [new CrowdSize(0, 0, Tuning.MaximumEnemies)],
         Paces = [new AttackPace(0, 0)],
         Spawns = []
     };
 
     public required LevelPart[] Parts { get; init; }
 
-    /// <summary>From which second on how many enemies may be alive.</summary>
-    public required (double From, int Enemies)[] Limits { get; init; }
+    /// <summary>In the order of time.</summary>
+    public required CrowdSize[] Crowds { get; init; }
 
     /// <summary>In the order of time. Before the first one nobody attacks.</summary>
     public required AttackPace[] Paces { get; init; }
 
     /// <summary>In the order of time.</summary>
     public required SpawnOrder[] Spawns { get; init; }
-
-    /// <summary>Sends an extra clatterpail when nobody is left.</summary>
-    public bool HasFiller { get; init; }
 
     public LevelPart PartAt(double second)
     {
@@ -87,15 +83,15 @@ public sealed record WaveScript
         return Parts[^1];
     }
 
-    public int LimitAt(double second)
+    public CrowdSize CrowdAt(double second)
     {
-        var enemies = 0;
-        foreach (var limit in Limits)
+        var now = Crowds[0];
+        foreach (var crowd in Crowds)
         {
-            enemies = second >= limit.From ? limit.Enemies : enemies;
+            now = second >= crowd.From ? crowd : now;
         }
 
-        return enemies;
+        return now;
     }
 
     /// <summary>The attack gap for a player who needs neither mercy nor pride. Null while nobody may attack.</summary>

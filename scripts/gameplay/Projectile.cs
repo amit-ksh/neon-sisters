@@ -8,7 +8,7 @@ public sealed class Projectile
 {
     private Vector3 _from;
     private Vector3 _to;
-    private float _archMetres;
+    private Vector3 _arch;
     private double _flightSeconds;
     private double _seconds;
 
@@ -38,21 +38,27 @@ public sealed class Projectile
     public double Progress => Math.Clamp(_seconds / _flightSeconds, 0, 1);
     public double SecondsLeft => _flightSeconds - _seconds;
 
-    /// <summary>The enemy that threw it.</summary>
+    /// <summary>Who threw it.</summary>
     internal int OwnerSlot { get; private set; }
     internal int OwnerGeneration { get; private set; }
 
-    internal void Launch(Enemy owner, Vector3 to, float archMetres, double flightSeconds)
+    /// <param name="ownerSlot">Slot of the one who throws it.</param>
+    /// <param name="ownerGeneration">Generation of that slot.</param>
+    /// <param name="from">Where it starts.</param>
+    /// <param name="to">Where it lands.</param>
+    /// <param name="arch">How far it is off the straight line halfway.</param>
+    /// <param name="flightSeconds">How long it flies.</param>
+    internal void Launch(int ownerSlot, int ownerGeneration, Vector3 from, Vector3 to, Vector3 arch, double flightSeconds)
     {
         Generation++;
-        OwnerSlot = owner.Slot;
-        OwnerGeneration = owner.Generation;
-        Fly(ProjectileState.Incoming, owner.Position, to, archMetres, flightSeconds);
+        OwnerSlot = ownerSlot;
+        OwnerGeneration = ownerGeneration;
+        Fly(ProjectileState.Incoming, from, to, arch, flightSeconds);
         PreviousPosition = Position;
     }
 
-    internal void SendBack(Vector3 to, float archMetres, double flightSeconds) =>
-        Fly(ProjectileState.Returning, Position, to, archMetres, flightSeconds);
+    internal void SendBack(Vector3 to, Vector3 arch, double flightSeconds) =>
+        Fly(ProjectileState.Returning, Position, to, arch, flightSeconds);
 
     internal void Remove() => State = ProjectileState.Inactive;
 
@@ -62,17 +68,17 @@ public sealed class Projectile
         _seconds += deltaSeconds;
         PreviousPosition = Position;
         var way = (float)Progress;
-        Position = Vector3.Lerp(_from, _to, way) + Vector3.UnitY * (4f * _archMetres * way * (1f - way));
+        Position = Vector3.Lerp(_from, _to, way) + _arch * (4f * way * (1f - way));
         return Progress >= 1;
     }
 
-    private void Fly(ProjectileState state, Vector3 from, Vector3 to, float archMetres, double flightSeconds)
+    private void Fly(ProjectileState state, Vector3 from, Vector3 to, Vector3 arch, double flightSeconds)
     {
         State = state;
         Position = from;
         _from = from;
         _to = to;
-        _archMetres = archMetres;
+        _arch = arch;
         _flightSeconds = flightSeconds;
         _seconds = 0;
     }

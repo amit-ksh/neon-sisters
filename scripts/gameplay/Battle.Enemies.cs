@@ -6,12 +6,12 @@ namespace NeonSisters.Gameplay;
 /// <summary>What the enemies do, and what reaches the sister.</summary>
 public sealed partial class Battle
 {
-    private const float SlagArchMetres = 1.6f;
     private const double ReturnFlightSeconds = 0.45;
     private const int SlagPips = 1;
 
     /// <summary>Where slag lands: just in front of the sister.</summary>
     private static readonly Vector3 SlagTarget = new(-1.0f, 1.2f, -3.2f);
+    private static readonly Vector3 SlagArch = new(0f, 1.6f, 0f);
     private static readonly Blow ReturnedSlag = new(Damage: 4f);
 
     private readonly AttackDirector _director = new();
@@ -148,9 +148,18 @@ public sealed partial class Battle
             }
         }
 
+        for (var number = 0; number < Foreman.HitsToCome; number++)
+        {
+            if (IsClose(Foreman.SecondsToHit(number)))
+            {
+                return true;
+            }
+        }
+
         return false;
 
-        bool IsClose(double other) => Math.Abs(other - secondsToImpact) < AttackDirector.LandingSpacing;
+        // A step more, because every landing is counted in whole steps.
+        bool IsClose(double other) => Math.Abs(other - secondsToImpact) < AttackDirector.LandingSpacing + Tuning.StepSeconds;
     }
 
     /// <summary>The enemy forgets its attack and stands still. Afterwards it comes on again.</summary>
@@ -168,8 +177,10 @@ public sealed partial class Battle
         Raise(BattleEventKind.EnemyThrownBack, enemy.Position, metres, enemy);
     }
 
+    internal Projectile? Lob(Enemy owner) => Lob(owner.Slot, owner.Generation, owner.Position, SlagArch, owner);
+
     /// <summary>Throws a lump of slag at the sister. Without a free slot nothing flies.</summary>
-    internal Projectile? Lob(Enemy owner)
+    private Projectile? Lob(int ownerSlot, int ownerGeneration, Vector3 from, Vector3 arch, Enemy? owner = null)
     {
         var slag = Array.Find(_projectiles, static projectile => !projectile.IsActive);
         if (slag == null)
@@ -177,7 +188,7 @@ public sealed partial class Battle
             return null;
         }
 
-        slag.Launch(owner, SlagTarget, SlagArchMetres, Tuning.SlagFlightSeconds);
+        slag.Launch(ownerSlot, ownerGeneration, from, SlagTarget, arch, Tuning.SlagFlightSeconds);
         Raise(BattleEventKind.SlagLobbed, slag.Position, (float)Tuning.SlagFlightSeconds, owner);
         return slag;
     }
@@ -191,21 +202,20 @@ public sealed partial class Battle
                 continue;
             }
 
-            var owner = _enemies[slag.OwnerSlot];
-            var isOwnerThere = owner.IsFighting && owner.Generation == slag.OwnerGeneration;
+            var isOwnerThere = IsInFight(slag.OwnerSlot, slag.OwnerGeneration);
             if (slag.IsIncoming)
             {
                 Raise(BattleEventKind.SlagLanded, slag.Position, SlagPips);
                 if (Receive(SlagPips, slag.Position) == GuardResult.Perfect)
                 {
-                    slag.SendBack(isOwnerThere ? owner.Position : slag.From, SlagArchMetres / 2f, ReturnFlightSeconds);
+                    slag.SendBack(isOwnerThere ? PlaceOfSlot(slag.OwnerSlot) : slag.From, SlagArch / 2f, ReturnFlightSeconds);
                     Raise(BattleEventKind.SlagReturned, slag.Position, (float)ReturnFlightSeconds);
                     continue;
                 }
             }
             else if (isOwnerThere)
             {
-                Hit(owner, ReturnedSlag, slag.Position);
+                HitSlot(slag.OwnerSlot, ReturnedSlag, ReturnedSlag);
             }
 
             slag.Remove();

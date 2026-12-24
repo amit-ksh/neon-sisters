@@ -61,6 +61,19 @@ public enum BattleEventKind
     PowerEnded,
     /// <summary>The victory sign without enough in the meter.</summary>
     PowerRefused,
+    /// <summary>The boss comes through the gate. Value = seconds until he can be hurt.</summary>
+    ForemanArrived,
+    /// <summary>His second shift opens the furnace door, the third is overtime. Value = 2 or 3.</summary>
+    ForemanShiftStarted,
+    /// <summary>Position = the knuckle or the door, Value = the <see cref="ForemanAttack"/> as a number.</summary>
+    ForemanAnnounced,
+    /// <summary>A crane arm reaches the sister. Value = pips.</summary>
+    ForemanSlammed,
+    /// <summary>Position = where he was hit, Value = damage done.</summary>
+    ForemanHit,
+    /// <summary>His slam is cancelled. Value = seconds he cannot move.</summary>
+    KnuckleBroken,
+    ForemanDefeated,
     /// <summary>The Clapper is filled as a present for the last seconds.</summary>
     FinaleStarted,
     /// <summary>Value = 1 to 3.</summary>

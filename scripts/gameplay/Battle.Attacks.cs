@@ -47,32 +47,28 @@ public sealed partial class Battle
     /// <summary>One rivet hits the first thing in line, or one jar bursts on it.</summary>
     private void Shoot(AimRay aim)
     {
-        var enemy = NearestEnemy(aim, Sister.Reach);
-        var slag = NearestSlag(aim, Sister.Reach);
-        if (enemy != null && slag != null)
-        {
-            var isSlagFirst = aim.Along(slag.Position) < aim.Along(enemy.Position);
-            enemy = isSlagFirst ? null : enemy;
-            slag = isSlagFirst ? slag : null;
-        }
-
-        var end = enemy != null ? HitPoint(enemy, aim) : slag?.Position ?? EndOfMiss(aim);
+        var target = FirstInLine(aim, Sister.Reach);
         _shots++;
         if (_shots % Tuning.JarEvery == 0)
         {
-            Raise(BattleEventKind.JarFired, end, 0, enemy);
-            Burst(end, Tuning.JarReach, Jar);
+            Raise(BattleEventKind.JarFired, target.Point, 0, target.Enemy);
+            Burst(target.Point, Tuning.JarReach, Jar);
             return;
         }
 
-        Raise(BattleEventKind.ShotFired, end, 0, enemy);
-        if (enemy != null)
+        Raise(BattleEventKind.ShotFired, target.Point, 0, target.Enemy);
+        var rivet = new Blow(Sister.Damage, Sister.ArmouredShare);
+        if (target.Enemy != null)
         {
-            Hit(enemy, new Blow(Sister.Damage, Sister.ArmouredShare), end);
+            Hit(target.Enemy, rivet, target.Point);
         }
-        else if (slag != null)
+        else if (target.Slag != null)
         {
-            ShootDown(slag);
+            ShootDown(target.Slag);
+        }
+        else if (target.Part is { } part)
+        {
+            HitForeman(part, rivet, target.Point);
         }
     }
 
@@ -95,14 +91,15 @@ public sealed partial class Battle
     private void Swing(AimRay aim)
     {
         var reach = SwingReach;
-        var nearest = NearestEnemy(aim, reach)?.Position ?? NearestSlag(aim, reach)?.Position;
-        var centre = aim.At(nearest is { } position ? aim.Along(position) : EmptySwingDistance);
+        var target = FirstInLine(aim, reach);
+        var centre = target.IsEmpty ? aim.At(EmptySwingDistance) : aim.At(aim.Along(target.Point));
         Raise(IsGreatToll ? BattleEventKind.GreatTollLanded : BattleEventKind.SwingLanded, centre, reach);
+        SwingAtForeman(aim, reach);
         foreach (var enemy in _enemies)
         {
             if (enemy.IsFighting && (IsMidnight || IsUnder(aim, enemy.Position, enemy.Stats.Radius + reach)))
             {
-                Hit(enemy, SwingBlow(enemy), HitPoint(enemy, aim));
+                Hit(enemy, SwingBlow(enemy.Distance), HitPoint(enemy.Position, enemy.Stats.Radius, aim));
             }
         }
 
@@ -115,9 +112,26 @@ public sealed partial class Battle
         }
     }
 
-    private Blow SwingBlow(Enemy enemy)
+    /// <summary>One swing hits him once, but during Midnight several times, wherever the player aims.</summary>
+    private void SwingAtForeman(AimRay aim, float reach)
     {
-        var range = enemy.Distance <= Tuning.CloseRange ? Tuning.CloseDamage : enemy.Distance > Tuning.FarRange ? Tuning.FarDamage : 1f;
+        var blow = SwingBlow(Foreman.Distance);
+        if (IsMidnight)
+        {
+            for (var hit = 0; hit < Tuning.MidnightHits; hit++)
+            {
+                HitForeman(ForemanPart.Face, blow, Foreman.PlaceOf(ForemanPart.Face));
+            }
+        }
+        else if (Foreman.PartUnder(aim, reach) is { } part)
+        {
+            HitForeman(part, blow, HitPoint(Foreman.PlaceOf(part), Foreman.RadiusOf(part), aim));
+        }
+    }
+
+    private Blow SwingBlow(float distance)
+    {
+        var range = distance <= Tuning.CloseRange ? Tuning.CloseDamage : distance > Tuning.FarRange ? Tuning.FarDamage : 1f;
         return new Blow(Sister.Damage * range, Sister.ArmouredShare, Sister.ArmourStrip, IsGreatToll ? Tuning.GreatTollStunSeconds : 0);
     }
 
@@ -131,6 +145,11 @@ public sealed partial class Battle
             {
                 Hit(enemy, blow, enemy.Position);
             }
+        }
+
+        if (Foreman.PartNear(centre, reach) is { } part)
+        {
+            HitForeman(part, blow, centre);
         }
 
         foreach (var slag in _projectiles)
@@ -194,6 +213,11 @@ public sealed partial class Battle
                 Hit(enemy, new Blow(stats.BlastDamage), enemy.Position);
             }
         }
+
+        if (Foreman.PartNear(source.Position, stats.BlastReach) != null)
+        {
+            HitForeman(ForemanPart.Face, new Blow(stats.BlastDamage), source.Position);
+        }
     }
 
     private void ShootDown(Projectile slag)
@@ -203,6 +227,30 @@ public sealed partial class Battle
         Raise(BattleEventKind.SlagShotDown, slag.Position, 0);
         Raise(BattleEventKind.ScoreAwarded, slag.Position, points);
         ChargeClapper(Tuning.SlagCharge);
+    }
+
+    private ShotTarget FirstInLine(AimRay aim, float reach)
+    {
+        var target = new ShotTarget(EndOfMiss(aim));
+        var way = float.PositiveInfinity;
+        if (NearestEnemy(aim, reach) is { } enemy)
+        {
+            target = new ShotTarget(HitPoint(enemy.Position, enemy.Stats.Radius, aim), Enemy: enemy);
+            way = aim.Along(enemy.Position);
+        }
+
+        if (NearestSlag(aim, reach) is { } slag && aim.Along(slag.Position) < way)
+        {
+            target = new ShotTarget(slag.Position, Slag: slag);
+            way = aim.Along(slag.Position);
+        }
+
+        if (Foreman.PartUnder(aim, reach) is { } part && aim.Along(Foreman.PlaceOf(part)) < way)
+        {
+            target = new ShotTarget(HitPoint(Foreman.PlaceOf(part), Foreman.RadiusOf(part), aim), Part: part);
+        }
+
+        return target;
     }
 
     private Enemy? NearestEnemy(AimRay aim, float reach)
@@ -240,15 +288,20 @@ public sealed partial class Battle
     private static bool IsUnder(AimRay aim, Vector3 point, float reach) => aim.Along(point) > 0 && aim.Miss(point) <= reach;
 
     /// <summary>The point on the front of a body that is closest to the aim.</summary>
-    private static Vector3 HitPoint(Enemy enemy, AimRay aim)
+    private static Vector3 HitPoint(Vector3 centre, float radius, AimRay aim)
     {
-        var radius = enemy.Stats.Radius;
-        var side = aim.At(aim.Along(enemy.Position)) - enemy.Position;
+        var side = aim.At(aim.Along(centre)) - centre;
         var length = side.Length();
-        return enemy.Position + (length > radius ? side * (radius / length) : side) - aim.Direction * radius;
+        return centre + (length > radius ? side * (radius / length) : side) - aim.Direction * radius;
     }
 
     /// <summary>A missed shot ends on the ground or far away.</summary>
     private static Vector3 EndOfMiss(AimRay aim) =>
         aim.At(aim.Direction.Y < 0 ? Math.Min(ShotRange, -aim.Origin.Y / aim.Direction.Y) : ShotRange);
+
+    /// <summary>The first thing in line of an attack: one of the three, or nothing. Point = where a rivet ends.</summary>
+    private readonly record struct ShotTarget(Vector3 Point, Enemy? Enemy = null, Projectile? Slag = null, ForemanPart? Part = null)
+    {
+        public bool IsEmpty => Enemy == null && Slag == null && Part == null;
+    }
 }

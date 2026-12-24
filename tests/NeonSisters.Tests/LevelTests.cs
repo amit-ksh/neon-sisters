@@ -11,7 +11,11 @@ namespace NeonSisters.Tests;
 public class LevelTests
 {
     /// <summary>The three beats without anybody in them.</summary>
-    private static readonly WaveScript Deserted = WaveScript.NightRoad with { Spawns = [], HasFiller = false };
+    private static readonly WaveScript Deserted = WaveScript.NightRoad with
+    {
+        Spawns = [],
+        Crowds = Array.ConvertAll(WaveScript.NightRoad.Crowds, crowd => crowd with { Least = 0 })
+    };
 
     /// <summary>One event and the second in which it came.</summary>
     private readonly record struct Entry(double Second, BattleEvent Item);
@@ -128,7 +132,7 @@ public class LevelTests
     [Fact]
     public void NobodyAttacksBeforeSecondSix()
     {
-        var battle = new Battle(SisterId.Tansy, 1, WaveScript.NightRoad with { Spawns = [], HasFiller = false });
+        var battle = new Battle(SisterId.Tansy, 1, Deserted);
         battle.Spawn(EnemyKind.Clatterpail, 2, Tuning.FrontLine);
         battle.Spawn(EnemyKind.Clatterpail, 4, Tuning.FrontLine);
         var entries = Record(battle, 9, Stand).FindAll(entry => entry.Item.Kind == BattleEventKind.TelegraphStarted);
@@ -138,10 +142,13 @@ public class LevelTests
     }
 
     [Fact]
-    public void AnExtraPailNeverComesTogetherWithTheFirstOfTheTable()
+    public void TheFirstTwoPailsComeWithinASecond()
     {
+        // An extra one, because the street is empty, and then the first of the table.
         var spawns = Record(new Battle(SisterId.Tansy, 1), 2.4, Stand).FindAll(entry => entry.Item.Kind == BattleEventKind.EnemySpawned);
-        Assert.InRange(Assert.Single(spawns).Second, 1 - 1e-6, 1.05);
+        Assert.Equal(2, spawns.Count);
+        Assert.InRange(spawns[0].Second, 0.5 - 1e-6, 0.55);
+        Assert.InRange(spawns[1].Second, 1 - 1e-6, 1.05);
     }
 
     [Theory]
@@ -190,7 +197,7 @@ public class LevelTests
         for (var seed = 1; seed <= 30; seed++)
         {
             var battle = new Battle(SisterId.Tansy, seed, WaveScript.NightRoad with { Spawns = [] });
-            Record(battle, 1.1, Stand);
+            Record(battle, 0.8, Stand);
             lanes.Add(Assert.Single(battle.Enemies.ToArray(), enemy => enemy.IsActive).Lane);
         }
 
@@ -207,7 +214,7 @@ public class LevelTests
             spawns.Add(new SpawnOrder(second, kind, kind == EnemyKind.Lamplugger ? 16 : kind == EnemyKind.Boilerback ? 9 : 14, second % Lanes.Count + 1));
         }
 
-        return WaveScript.EmptyStreet with { Spawns = spawns.ToArray(), Limits = [(0, 12)] };
+        return WaveScript.EmptyStreet with { Spawns = spawns.ToArray(), Crowds = [new CrowdSize(0, 0, 12)] };
     }
 
     [Theory]

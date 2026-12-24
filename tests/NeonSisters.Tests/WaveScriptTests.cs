@@ -10,6 +10,9 @@ public class WaveScriptTests
     private const double Dt = Tuning.StepSeconds;
     private static readonly WaveScript Level = WaveScript.NightRoad;
 
+    /// <summary>The level without extra pails.</summary>
+    private static readonly WaveScript TableOnly = Level with { Crowds = Array.ConvertAll(Level.Crowds, crowd => crowd with { Least = 0 }) };
+
     /// <summary>Runs the spawner alone with a number of living enemies of our choice.</summary>
     private static List<(double Second, SpawnOrder Order)> Collect(WaveScript script, double from, double until, Func<double, int> alive)
     {
@@ -45,15 +48,15 @@ public class WaveScriptTests
     }
 
     [Theory]
-    [InlineData(0, 2)]
-    [InlineData(8, 4)]
-    [InlineData(30, 5)]
-    [InlineData(45, 7)]
-    [InlineData(60, 3)]
-    public void TheLimitGrowsWithTheBeats(double second, int expected)
+    [InlineData(0, 2, 2)]
+    [InlineData(8, 3, 4)]
+    [InlineData(30, 4, 5)]
+    [InlineData(45, 6, 8)]
+    [InlineData(60, 0, 5)] // The Foreman calls his helpers himself.
+    public void TheCrowdGrowsWithTheBeats(double second, int least, int most)
     {
-        Assert.Equal(expected, Level.LimitAt(second));
-        Assert.Equal(expected, Level.LimitAt(second + 7.9));
+        Assert.Equal((least, most), (Level.CrowdAt(second).Least, Level.CrowdAt(second).Most));
+        Assert.Equal((least, most), (Level.CrowdAt(second + 7.9).Least, Level.CrowdAt(second + 7.9).Most));
     }
 
     [Theory]
@@ -63,10 +66,10 @@ public class WaveScriptTests
     [InlineData(29, 2.6)]
     [InlineData(30, 2.2)]
     [InlineData(45, 1.8)]
-    [InlineData(60, 1.8)]
-    [InlineData(77.5, 1.6)]
-    [InlineData(95, 1.4)]
-    [InlineData(120, 1.4)]
+    [InlineData(60, 1.0)]
+    [InlineData(77.5, 0.9)]
+    [InlineData(95, 0.8)]
+    [InlineData(120, 0.8)]
     public void TheAttackGapShrinks(double second, double? expected)
     {
         var gap = Level.GapAt(second);
@@ -142,7 +145,7 @@ public class WaveScriptTests
     [Fact]
     public void EverybodyComesOnTimeWhileThereIsRoom()
     {
-        var orders = Collect(Level, 0, 95, _ => 1);
+        var orders = Collect(TableOnly, 0, 95, _ => 1);
         Assert.Equal(Level.Spawns.Length, orders.Count);
         for (var index = 0; index < orders.Count; index++)
         {
@@ -155,7 +158,7 @@ public class WaveScriptTests
     public void WhoDoesNotFitInWaitsForRoom()
     {
         // The street is full until second 10. By then seven of the table are waiting.
-        var orders = Collect(Level, 0, 10.9, second => second < 10 ? 4 : 1);
+        var orders = Collect(TableOnly, 0, 10.9, second => second < 10 ? 4 : 1);
         Assert.Equal(7, orders.Count);
         Assert.All(orders, item => Assert.InRange(item.Second, 10, 10 + 2 * Dt));
         Assert.Equal(Level.Spawns[0], orders[0].Order);
@@ -165,7 +168,7 @@ public class WaveScriptTests
     [Fact]
     public void WhoIsStillWaitingAtTheEndOfTheBeatNeverComes()
     {
-        var orders = Collect(Level, 0, 31.5, second => second < 30 ? 9 : 1);
+        var orders = Collect(TableOnly, 0, 31.5, second => second < 30 ? 9 : 1);
         Assert.Equal(4, orders.Count);
         Assert.All(orders, item => Assert.InRange(item.Second, 30.5, 31.1));
     }
@@ -175,30 +178,32 @@ public class WaveScriptTests
         Assert.Empty(Collect(Level with { Spawns = [new SpawnOrder(28, EnemyKind.Carboy, 24, 3)] }, 27, 30, _ => 0));
 
     [Fact]
-    public void AnExtraPailComesWhenTheStreetWasEmptyForASecond()
+    public void AnExtraPailComesWhenTheCrowdWasTooSmallForHalfASecond()
     {
         var script = Level with { Spawns = [] };
-        Assert.Empty(Collect(script, 0, 1 - 2 * Dt, _ => 0));
-        Assert.Equal(2, Collect(script, 0, 2 + Dt, _ => 0).Count);
-        // Somebody lives until second 4, so the second of waiting starts there.
-        var (second, order) = Assert.Single(Collect(script, 3, 5.1, second => second < 4 ? 1 : 0));
-        Assert.InRange(second, 5 - 2 * Dt, 5);
+        Assert.Empty(Collect(script, 0, 0.5 - 2 * Dt, _ => 0));
+        Assert.Equal(2, Collect(script, 0, 1 + 3 * Dt, _ => 0).Count);
+        // Two are enough until second 8 but not after it, so the waiting starts there.
+        var (second, order) = Assert.Single(Collect(script, 5, 8.6, _ => 2));
+        Assert.InRange(second, 8.5 - 2 * Dt, 8.5);
         Assert.Equal(new SpawnOrder(second, EnemyKind.Clatterpail, 22, 3), order);
+        Assert.Empty(Collect(script, 8, 20, _ => 3));
+        Assert.Empty(Collect(script, 60, 95, _ => 0));
     }
 
     [Fact]
     public void TheTimeOnTheRailDoesNotCountAsEmpty()
     {
-        var orders = Collect(Level with { Spawns = [] }, 26, 31.5, _ => 0);
-        Assert.InRange(Assert.Single(orders).Second, 31 - 2 * Dt, 31);
+        var orders = Collect(Level with { Spawns = [] }, 26, 30.9, _ => 0);
+        Assert.InRange(Assert.Single(orders).Second, 30.5 - 2 * Dt, 30.5);
     }
 
     [Theory]
-    [InlineData(22.9, true)]
-    [InlineData(23.1, false)] // Only 3.9 s of the beat are left.
+    [InlineData(25.4, true)]
+    [InlineData(25.6, false)] // Only 1.4 s of the beat are left.
     public void ThereIsNoExtraPailWhenTheBeatIsNearlyOver(double emptyUntil, bool comes)
     {
-        var orders = Collect(Level with { Spawns = [] }, emptyUntil - 1, emptyUntil + Dt, _ => 0);
+        var orders = Collect(Level with { Spawns = [] }, emptyUntil - 0.5, emptyUntil + Dt, _ => 0);
         Assert.Equal(comes ? 1 : 0, orders.Count);
     }
 }

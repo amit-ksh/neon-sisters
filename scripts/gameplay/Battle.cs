@@ -23,13 +23,16 @@ public sealed partial class Battle
     /// <param name="sister">Who plays.</param>
     /// <param name="seed">The same seed and the same input give the same fight.</param>
     /// <param name="script">Who comes when. The level of the game when left out.</param>
-    public Battle(SisterId sister, int seed, WaveScript? script = null)
+    /// <param name="startsAt">Second of the session to begin with, for trying out a later beat.</param>
+    public Battle(SisterId sister, int seed, WaveScript? script = null, double startsAt = 0)
     {
+        Elapsed = startsAt;
         _script = script ?? WaveScript.NightRoad;
         _spawner = new WaveSpawner(_script);
         Sister = SisterStats.For(sister);
         Weapon = new Weapon(Sister.AttackSeconds, Sister.ImpactDelaySeconds);
         _random = new Random(seed);
+        Foreman = new Foreman(_random, Sister.KnuckleDamage);
         for (var slot = 0; slot < _enemies.Length; slot++)
         {
             _enemies[slot] = new Enemy(slot);
@@ -78,13 +81,18 @@ public sealed partial class Battle
         var enemySeconds = IsMidnight ? deltaSeconds * Tuning.MidnightSpeed : deltaSeconds;
         StepProjectiles(enemySeconds);
         StepEnemies(enemySeconds, deltaSeconds);
+        StepForeman(enemySeconds, deltaSeconds);
         StartNextAttack(enemySeconds);
         if (Score.Multiplier != multiplier)
         {
             Raise(BattleEventKind.MultiplierChanged, Vector3.Zero, Score.Multiplier);
         }
 
-        if (Vitals.IsDown)
+        if (Foreman.State == ForemanState.Down)
+        {
+            End(SessionOutcome.Victory);
+        }
+        else if (Vitals.IsDown)
         {
             End(SessionOutcome.KnockedOut);
         }
@@ -122,7 +130,7 @@ public sealed partial class Battle
             Raise(BattleEventKind.ComboLost, Vector3.Zero, 0);
         }
 
-        if (!_hadFinale && Elapsed >= Tuning.FinaleSeconds)
+        if (Elapsed >= Tuning.FinaleSeconds)
         {
             StartFinale();
         }
@@ -142,6 +150,12 @@ public sealed partial class Battle
             else
             {
                 Raise(BattleEventKind.BeatStarted, Vector3.Zero, part.Beat);
+            }
+
+            if (part.HasForeman)
+            {
+                Foreman.Arrive();
+                Raise(BattleEventKind.ForemanArrived, Foreman.PlaceOf(ForemanPart.Body), (float)Foreman.ArrivalSeconds);
             }
         }
 
@@ -173,9 +187,14 @@ public sealed partial class Battle
         }
     }
 
-    /// <summary>Everybody gets to fire one ultimate at the end.</summary>
+    /// <summary>Everybody gets to fire one ultimate at the end. It comes only once.</summary>
     private void StartFinale()
     {
+        if (_hadFinale)
+        {
+            return;
+        }
+
         _hadFinale = true;
         Raise(BattleEventKind.FinaleStarted, Vector3.Zero, 0);
         ChargeClapper(Clapper.Full);
@@ -204,12 +223,15 @@ public sealed partial class Battle
             }
         }
 
+        Foreman.Settle();
         foreach (var slag in _projectiles)
         {
             slag.Settle();
         }
 
-        Score.AwardFlat(Vitals.Pips * Tuning.EndBonusPerPip);
+        // The player reads whole seconds, so whole seconds are paid.
+        var seconds = outcome == SessionOutcome.Victory ? (int)Math.Ceiling(TimeLeft) : 0;
+        Score.AwardFlat(Vitals.Pips * Tuning.EndBonusPerPip + seconds * Tuning.EndBonusPerSecond);
         Raise(BattleEventKind.SessionEnded, Vector3.Zero, (float)outcome);
     }
 

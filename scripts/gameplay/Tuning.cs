@@ -53,12 +53,15 @@ public static class Tuning
     /// <summary>How fast time runs for enemies and their shots during Midnight.</summary>
     public const double MidnightSpeed = 0.35;
 
+    /// <summary>So often a swing hits the Foreman during Midnight.</summary>
+    public const int MidnightHits = 3;
+
     /// <summary>From then on nobody is without an ultimate.</summary>
     public const double FinaleSeconds = 80.0;
 
     public const double SlagFlightSeconds = 1.4;
     public const float SlagRadius = 0.25f;
-    public const int SlagPoints = 50;
+    public const int SlagPoints = 100;
     public const float SlagCharge = 2f;
 
     public const double PlaySeconds = 95.0;

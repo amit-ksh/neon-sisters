@@ -62,6 +62,11 @@ public partial class GameTelemetry : Node
         json.WriteBoolean("guardUp", battle.Guard.IsUp);
         json.WriteNumber("clapper", Math.Round(battle.Clapper.Charge, 1));
         json.WriteNumber("ultimateLeft", Math.Round(battle.UltimateLeft, 2));
+        if (battle.Foreman.State != ForemanState.Away)
+        {
+            WriteForeman(json, battle.Foreman);
+        }
+
         json.WriteStartArray("enemies");
         foreach (var enemy in battle.Enemies)
         {
@@ -87,6 +92,27 @@ public partial class GameTelemetry : Node
 
     private Vector2 OnScreen(System.Numerics.Vector3 place) =>
         _camera!.UnprojectPosition(_view!.GlobalTransform * place.ToGodot()) / GetViewport().GetVisibleRect().Size;
+
+    private void WriteForeman(Utf8JsonWriter json, Foreman foreman)
+    {
+        json.WriteStartObject("foreman");
+        json.WriteString("state", foreman.State.ToString());
+        json.WriteString("attack", foreman.Attack.ToString());
+        json.WriteNumber("shift", foreman.Shift);
+        json.WriteNumber("health", Math.Round(foreman.Health, 1));
+        json.WriteNumber("door", Math.Round(foreman.DoorArmour, 1));
+        foreach (var part in Enum.GetValues<ForemanPart>())
+        {
+            var screen = OnScreen(foreman.PlaceOf(part));
+            json.WriteStartObject(part.ToString());
+            json.WriteBoolean("open", foreman.CanBeHit(part));
+            json.WriteNumber("x", Math.Round(screen.X, 4));
+            json.WriteNumber("y", Math.Round(screen.Y, 4));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndObject();
+    }
 
     private void WriteSlag(Utf8JsonWriter json, Projectile slag)
     {

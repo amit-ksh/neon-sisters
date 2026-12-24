@@ -18,6 +18,8 @@ public partial class BattleView : Node3D
     private readonly ProjectileView[] _projectiles = new ProjectileView[Tuning.MaximumProjectiles];
     private InputRouter? _router;
     private Camera3D? _camera;
+    private ForemanView? _foreman;
+    private BotPlayer? _bot;
 
     /// <summary>Every event of every step, in order.</summary>
     public event Action<BattleEvent>? EventRaised;
@@ -45,11 +47,19 @@ public partial class BattleView : Node3D
             _projectiles[slot] = new ProjectileView { Name = $"Projectile{slot}" };
             AddChild(_projectiles[slot]);
         }
+
+        _foreman = new ForemanView { Name = "Foreman" };
+        AddChild(_foreman);
     }
 
-    public void Begin(SisterId sister, int seed)
+    /// <param name="sister">Who fights.</param>
+    /// <param name="seed">The same seed brings the same enemies.</param>
+    /// <param name="bot">Plays instead of the visitor when given.</param>
+    /// <param name="startsAt">Second of the session to begin with.</param>
+    public void Begin(SisterId sister, int seed, BotProfile? bot = null, double startsAt = 0)
     {
-        Battle = new Battle(sister, seed);
+        Battle = new Battle(sister, seed, null, startsAt);
+        _bot = bot == null ? null : new BotPlayer(bot, (GlobalTransform.AffineInverse() * _camera!.GlobalPosition).ToNumerics(), seed);
         IsPaused = false;
         _stepper.Reset();
         _input.Clear();
@@ -68,6 +78,8 @@ public partial class BattleView : Node3D
         {
             projectile.Hide();
         }
+
+        _foreman!.Hide();
     }
 
     public override void _Process(double delta)
@@ -91,6 +103,8 @@ public partial class BattleView : Node3D
         {
             _projectiles[slot].Show(Battle.Projectiles[slot], _stepper.Blend);
         }
+
+        _foreman!.Show(Battle.Foreman);
     }
 
     private void StepBattle(Battle battle, double delta)
@@ -98,7 +112,8 @@ public partial class BattleView : Node3D
         _input.AddFrame(ReadAim(), _router!.ShootPressed, _router.ShootHeld, _router.ShieldHeld, _router.SpecialPressed);
         for (var steps = _stepper.Advance(delta); steps > 0; steps--)
         {
-            battle.Step(Tuning.StepSeconds, _input.Take());
+            var input = _input.Take();
+            battle.Step(Tuning.StepSeconds, _bot?.Step(Tuning.StepSeconds, battle) ?? input);
             foreach (var item in battle.Events)
             {
                 EventRaised?.Invoke(item);

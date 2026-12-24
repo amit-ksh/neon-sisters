@@ -94,10 +94,10 @@ public class BattleTests
     public void OneSwingHitsEveryEnemyUnderTheRing()
     {
         var battle = EmptyStreet(SisterId.Oda);
-        // The ring reaches 1.7 m plus the radius of 0.35 m.
-        var atTheEdge = Put(battle, -2.0f, 10);
+        // The ring reaches 1.3 m plus the radius of 0.35 m.
+        var atTheEdge = Put(battle, -1.6f, 10);
         var behind = Put(battle, 1.5f, 13);
-        var outside = Put(battle, 2.08f, 10);
+        var outside = Put(battle, 1.68f, 10);
         Assert.Equal(1, Run(battle, 0.2, () => AimAt(new Vector3(0, 0.45f, -10)))[BattleEventKind.SwingLanded]);
         Assert.False(atTheEdge.IsActive);
         Assert.False(behind.IsActive);
@@ -117,8 +117,8 @@ public class BattleTests
     }
 
     [Theory]
-    [InlineData(0.78f, true)] // Radius 0.35 m plus 0.45 m of help.
-    [InlineData(0.82f, false)]
+    [InlineData(0.93f, true)] // Radius 0.35 m plus 0.60 m of help.
+    [InlineData(0.97f, false)]
     public void AimAssistForgivesASmallMiss(float miss, bool hits)
     {
         var battle = EmptyStreet(SisterId.Tansy);
@@ -248,8 +248,8 @@ public class BattleTests
     [Fact]
     public void WhenItIsOverNobodyIsBetweenTwoPlaces()
     {
-        var battle = new Battle(SisterId.Tansy, 1);
-        Run(battle, 94.5, () => ShootTheNear(battle));
+        var battle = EmptyStreet(SisterId.Tansy);
+        Run(battle, 94.5, () => Idle);
         battle.Spawn(EnemyKind.Clatterpail, 3, 20);
         var slag = battle.Lob(Put(battle, 0, 30))!;
         var announcing = Put(battle, 0, 9);
@@ -271,20 +271,6 @@ public class BattleTests
 
         Assert.True(slag.IsActive);
         Assert.Equal(slag.Position, slag.PreviousPosition);
-
-        // Shoots everybody who comes near, so the fight lasts until the end.
-        static BattleInput ShootTheNear(Battle battle)
-        {
-            foreach (var enemy in battle.Enemies)
-            {
-                if (enemy is { IsActive: true, Distance: < 15 })
-                {
-                    return AimAt(enemy.Position);
-                }
-            }
-
-            return Idle;
-        }
     }
 
     [Fact]
@@ -363,42 +349,30 @@ public class BattleTests
     [InlineData(SisterId.Oda)]
     public void TenMinutesOfPlayAllocateNothing(SisterId sister)
     {
-        // Aims at whoever is nearest, or fires now and then into the street: the first lasts until time is up, the second does not.
-        static void Play(Battle battle, bool isGood)
+        static void Play(Battle battle, BotPlayer bot)
         {
-            for (var step = 0; battle.Outcome == SessionOutcome.Running; step++)
+            while (battle.Outcome == SessionOutcome.Running)
             {
-                var target = new Vector3(MathF.Sin(step * 0.05f) * 3, 0.45f, -9);
-                var nearest = float.PositiveInfinity;
-                foreach (var enemy in battle.Enemies)
-                {
-                    if (isGood && enemy.IsActive && enemy.Distance < nearest)
-                    {
-                        nearest = enemy.Distance;
-                        target = enemy.Position;
-                    }
-                }
-
-                var input = AimAt(target, step % (isGood ? 90 : 900) < 60, isGood && step % 90 >= 60);
-                battle.Step(Dt, input with { SpecialPressed = step % 300 == 0 });
+                battle.Step(Dt, bot.Step(Dt, battle));
             }
         }
 
-        Play(new Battle(sister, 0), true);
-        Play(new Battle(sister, 0), false);
+        Play(new Battle(sister, 0), new BotPlayer(BotProfile.Strong, Eye, 0));
+        Play(new Battle(sister, 0), new BotPlayer(BotProfile.Weak, Eye, 0));
         var played = 0.0;
         var endings = new HashSet<SessionOutcome>();
         for (var session = 0; played < 600; session++)
         {
             var battle = new Battle(sister, session);
+            var bot = new BotPlayer(session % 2 == 0 ? BotProfile.Strong : BotProfile.Weak, Eye, session);
             var before = GC.GetAllocatedBytesForCurrentThread();
-            Play(battle, session % 2 == 0);
+            Play(battle, bot);
             Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
             played += battle.Elapsed;
             endings.Add(battle.Outcome);
         }
 
-        Assert.Equal(2, endings.Count);
+        Assert.True(endings.Count >= 2);
     }
 
     [Fact]

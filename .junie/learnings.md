@@ -66,3 +66,7 @@ Each rule: the rule, why, and where it was learned.
 - **A timer for "nothing has happened for a while" must stand still while nothing is allowed to happen.** Why: the pause on the rail counted as an empty street, so an extra pail came in the first moment of every beat. (step 5, review)
 - **Look at what the rare attacker really gets to do in a few hundred simulated fights.** Why: the boilerback waited behind the pails and hardly ever slammed, so nobody learned the heavy hit. (step 5, review)
 - **No `GetChildren()` in anything that runs per frame: it makes a new list every time.** Keep the nodes in an array. (step 5, review)
+- **When the fight ends, everybody in it must settle, also whoever was added last.** Why: the boss kept his warning ring and a white flash behind the results. (step 6, review)
+- **Measure the balance again after every change of a rule, also after a bug fix, and keep a margin to each target.** Why: three small fixes in the spawn code moved the strong player from 91 to 88.7 % wins. (step 6)
+- **Times that are counted in steps need one step of margin when they are compared.** Why: hits spaced exactly 0.35 s apart came one step early or late, depending on rounding. (step 6, review)
+- **To make weak and strong players differ, change what poor aim costs, not how much health the boss has.** Why: more health made the fight longer for everybody; a smaller ring only cost those who missed. (step 6)

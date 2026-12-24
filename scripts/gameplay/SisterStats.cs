@@ -9,9 +9,10 @@ public sealed record SisterStats
         AttackSeconds = 1.0 / 8.0,
         ImpactDelaySeconds = 0,
         Damage = 1f,
-        Reach = 0.45f,
+        Reach = 0.60f,
         ArmouredShare = 0.25f,
         ArmourStrip = 0f,
+        KnuckleDamage = 7f,
         RangeMatters = false
     };
 
@@ -21,9 +22,10 @@ public sealed record SisterStats
         AttackSeconds = 0.80,
         ImpactDelaySeconds = 0.10,
         Damage = 5f,
-        Reach = 1.7f,
+        Reach = 1.3f,
         ArmouredShare = 0.5f,
         ArmourStrip = 3f,
+        KnuckleDamage = 11f,
         RangeMatters = true
     };
 
@@ -44,6 +46,9 @@ public sealed record SisterStats
 
     /// <summary>Armour that one attack takes off.</summary>
     public required float ArmourStrip { get; init; }
+
+    /// <summary>What she must do to the glowing knuckle of the boss to cancel a slam: about eight rivets, or two swings.</summary>
+    public required float KnuckleDamage { get; init; }
 
     /// <summary>Close hits do more, far ones less, and close kills pay a bonus.</summary>
     public required bool RangeMatters { get; init; }

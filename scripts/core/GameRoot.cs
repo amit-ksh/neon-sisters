@@ -9,11 +9,15 @@ namespace NeonSisters.Core;
 /// <summary>Root of the game: feeds <see cref="GameFlow"/> with input and shows the screen that belongs to its state.</summary>
 public partial class GameRoot : Node
 {
+    /// <summary>--goto=boss starts here: the end of the last rail move, so the Foreman comes in two seconds.</summary>
+    private const double BossSecond = 58;
+
     // The tutorial comes with build step 7, initials and leaderboard with step 8.
     private readonly GameFlow _flow = new(FlowState.Tutorial, FlowState.Initials, FlowState.Leaderboard);
     private readonly PalmRaiseDetector _palm = new();
     private readonly ScreenConfirm _confirm = new();
     private readonly SisterPicker _picker = new();
+    private readonly BotProfile? _bot = BotProfile.Named(Launch.Options.Bot ?? "");
     private readonly int[] _plays = new int[Enum.GetValues<SisterId>().Length];
     private InputRouter? _router;
     private StaffKeys? _staff;
@@ -32,6 +36,11 @@ public partial class GameRoot : Node
     private bool _wantsSkip;
 
     public FlowState State => _flow.State;
+
+    private static bool IsBossFight => string.Equals(Launch.Options.Goto, "boss", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>With --bot nobody has to stand in front of the camera during the fight.</summary>
+    private bool IsBotPlaying => _bot != null && _flow.State == FlowState.Play;
 
     public override void _Ready()
     {
@@ -53,7 +62,11 @@ public partial class GameRoot : Node
             _sister = sister;
         }
 
-        if (Enum.TryParse<FlowState>(Launch.Options.Goto, ignoreCase: true, out var state) && Enum.IsDefined(state))
+        if (IsBossFight)
+        {
+            _flow.JumpTo(FlowState.Play);
+        }
+        else if (Enum.TryParse<FlowState>(Launch.Options.Goto, ignoreCase: true, out var state) && Enum.IsDefined(state))
         {
             _flow.JumpTo(state);
         }
@@ -98,8 +111,8 @@ public partial class GameRoot : Node
             StartsVisit = _flow.State == FlowState.Attract && StartsVisit(delta),
             Confirmed = _flow.State != FlowState.Attract && Confirms(delta),
             ScreenDone = _flow.State == FlowState.Play && _battle!.Battle is { Outcome: not SessionOutcome.Running },
-            AbsentSeconds = _router!.SecondsSincePresence,
-            TrackerDown = _router.TrackerDown,
+            AbsentSeconds = IsBotPlaying ? 0 : _router!.SecondsSincePresence,
+            TrackerDown = _router!.TrackerDown && !IsBotPlaying,
             StaffReset = _wantsReset,
             StaffSkip = _wantsSkip
         };
@@ -152,7 +165,7 @@ public partial class GameRoot : Node
                 break;
             case FlowState.Play:
                 _plays[(int)_sister]++;
-                _battle!.Begin(_sister, Launch.Options.Seed ?? System.Environment.TickCount);
+                _battle!.Begin(_sister, Launch.Options.Seed ?? System.Environment.TickCount, _bot, IsBossFight ? BossSecond : 0);
                 break;
             case FlowState.Results when _battle!.Battle is { } battle:
                 _results!.ShowResult(SessionResult.Of(battle));

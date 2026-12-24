@@ -65,6 +65,12 @@
     <Compile Include="..\..\scripts\gameplay\AttackPace.cs" Link="gameplay\AttackPace.cs" />
     <Compile Include="..\..\scripts\gameplay\EnemyAttack.cs" Link="gameplay\EnemyAttack.cs" />
     <Compile Include="..\..\scripts\gameplay\EnemyBrain.cs" Link="gameplay\EnemyBrain.cs" />
+    <Compile Include="..\..\scripts\gameplay\Battle.Foreman.cs" Link="gameplay\Battle.Foreman.cs" />
+    <Compile Include="..\..\scripts\gameplay\Foreman.cs" Link="gameplay\Foreman.cs" />
+    <Compile Include="..\..\scripts\gameplay\ForemanAttack.cs" Link="gameplay\ForemanAttack.cs" />
+    <Compile Include="..\..\scripts\gameplay\ForemanPart.cs" Link="gameplay\ForemanPart.cs" />
+    <Compile Include="..\..\scripts\gameplay\ForemanSignal.cs" Link="gameplay\ForemanSignal.cs" />
+    <Compile Include="..\..\scripts\gameplay\ForemanState.cs" Link="gameplay\ForemanState.cs" />
     <Compile Include="..\..\scripts\gameplay\LevelPart.cs" Link="gameplay\LevelPart.cs" />
     <Compile Include="..\..\scripts\gameplay\SpawnOrder.cs" Link="gameplay\SpawnOrder.cs" />
     <Compile Include="..\..\scripts\gameplay\WaveScript.cs" Link="gameplay\WaveScript.cs" />
@@ -72,7 +78,10 @@
     <Compile Include="..\..\scripts\gameplay\StepInput.cs" Link="gameplay\StepInput.cs" />
     <Compile Include="..\..\scripts\gameplay\Guard.cs" Link="gameplay\Guard.cs" />
     <Compile Include="..\..\scripts\gameplay\GuardResult.cs" Link="gameplay\GuardResult.cs" />
+    <Compile Include="..\..\scripts\gameplay\BotPlayer.cs" Link="gameplay\BotPlayer.cs" />
+    <Compile Include="..\..\scripts\gameplay\BotProfile.cs" Link="gameplay\BotProfile.cs" />
     <Compile Include="..\..\scripts\gameplay\Clapper.cs" Link="gameplay\Clapper.cs" />
+    <Compile Include="..\..\scripts\gameplay\CrowdSize.cs" Link="gameplay\CrowdSize.cs" />
     <Compile Include="..\..\scripts\gameplay\PowerKind.cs" Link="gameplay\PowerKind.cs" />
     <Compile Include="..\..\scripts\gameplay\Blow.cs" Link="gameplay\Blow.cs" />
     <Compile Include="..\..\scripts\gameplay\Projectile.cs" Link="gameplay\Projectile.cs" />

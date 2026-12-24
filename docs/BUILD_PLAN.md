@@ -54,9 +54,9 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 - Junie prompt: "Do step 5 of docs/BUILD_PLAN.md: enemy roster, attack director and wave script."
 
 ### Step 6: The Foreman and balance
-- [ ] Tests for phases, lean-in, knuckle break, door armour, victory, time up.
-- [ ] 300 simulated sessions per sister and bot profile meet the targets in GDD section 11. No session ends before 60 s.
-- [ ] **Playable:** complete session with an ending of each kind.
+- [x] Tests for phases, lean-in, knuckle break, door armour, victory, time up.
+- [x] 300 simulated sessions per sister and bot profile meet the targets in GDD section 11. No session ends before 60 s.
+- [x] **Playable:** complete session with an ending of each kind.
 - Junie prompt: "Do step 6 of docs/BUILD_PLAN.md: the boss and the balance simulation."
 
 ## Phase 3: the booth loop

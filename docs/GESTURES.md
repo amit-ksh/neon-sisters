@@ -79,7 +79,7 @@ Exact rules, all in packet time, never frame counts:
 ### Aim
 - One Euro filter: min cutoff 1.0 Hz, beta 2.0 on normalised coordinates, tuned with the authors' procedure [R7]; the speed itself is smoothed at the authors' 1.0 Hz. Aim from a steady joint instead of a fingertip [R8]. A still hand shakes by 0.3 camera pixels [M1], about 3 px on screen.
 - AimFollower: exponential easing at rate 30/s toward the last filtered point, so the crosshair moves on every frame. Adds about 33 ms. When a hand is picked up, the crosshair starts at the hand.
-- **Aim assist** (gameplay side): hit radius is enemy radius + 0.45 m for Tansy; Oda's ring already covers it. The crosshair never moves by itself.
+- **Aim assist** (gameplay side): hit radius is enemy radius + 0.60 m for Tansy; Oda's ring already covers it. The crosshair never moves by itself.
 - There is no "freeze the aim while the fist closes": landmark 9 hardly moves then, and the attack repeats anyway.
 
 ### Active zone: the part of the picture that maps to the screen

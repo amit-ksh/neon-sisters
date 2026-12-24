@@ -8,6 +8,7 @@ public sealed partial class Battle
 {
     private const double FirstJarSeconds = 0.35;
     private const double SecondsBetweenJars = 0.07;
+    private const int NoSlot = -1;
 
     private static readonly Blow PartyJar = new(Damage: 4f, ArmourStrip: 2f);
     private static readonly Blow BigToll = new(Damage: 3f, ArmourStrip: float.MaxValue);
@@ -15,7 +16,7 @@ public sealed partial class Battle
 
     /// <summary>Two parties can overlap when the first one fills the Clapper again.</summary>
     private readonly JarInFlight[] _jars = new JarInFlight[2 * Tuning.PartyJars];
-    private readonly bool[] _hasJar = new bool[Tuning.MaximumEnemies];
+    private readonly bool[] _hasJar = new bool[Tuning.MaximumEnemies + 1];
     private double _untilRocket;
 
     /// <summary>Seconds left of the running ultimate, 0 when none runs.</summary>
@@ -82,69 +83,77 @@ public sealed partial class Battle
         }
     }
 
-    /// <summary>A rocket hits an enemy picked at random, or bursts over the empty street.</summary>
+    /// <summary>A rocket hits an enemy or the boss, picked at random, or bursts over the empty street.</summary>
     private void FireRocket()
     {
-        if (EnemiesAlive == 0)
+        var targets = EnemiesAlive + (Foreman.IsFighting ? 1 : 0);
+        if (targets == 0)
         {
             var lane = _random.Next(Lanes.Count) + 1;
             Raise(BattleEventKind.RocketBurst, new Vector3(Lanes.X(lane, Lanes.FarDistance), 6f, -Lanes.FarDistance), 0);
             return;
         }
 
-        var pick = _random.Next(EnemiesAlive);
+        var pick = _random.Next(targets);
+        var slot = ForemanSlot;
         foreach (var enemy in _enemies)
         {
-            if (!enemy.IsFighting || pick-- > 0)
+            if (enemy.IsFighting && pick-- == 0)
             {
-                continue;
+                slot = enemy.Slot;
+                break;
             }
-
-            Raise(BattleEventKind.RocketBurst, enemy.Position, 0, enemy);
-            Hit(enemy, Rocket, enemy.Position);
-            return;
         }
+
+        Raise(BattleEventKind.RocketBurst, PlaceOfSlot(slot), 0, EnemyIn(slot));
+        HitSlot(slot, Rocket, RocketOnForeman);
     }
 
-    /// <summary>One jar for each of the six nearest enemies. With fewer enemies some get more than one.</summary>
+    /// <summary>One jar for each of the six nearest enemies, the boss included. With fewer enemies some get more than one.</summary>
     private void ThrowJars()
     {
         Array.Clear(_hasJar);
         for (var number = 0; number < Tuning.PartyJars; number++)
         {
-            var target = NearestWithoutJar();
-            if (target == null)
+            var slot = NearestWithoutJar();
+            if (slot == NoSlot)
             {
                 Array.Clear(_hasJar);
-                target = NearestWithoutJar();
+                slot = NearestWithoutJar();
             }
 
-            if (target != null)
+            var place = EmptyStreet(number);
+            if (slot != NoSlot)
             {
-                _hasJar[target.Slot] = true;
+                _hasJar[slot] = true;
+                place = PlaceOfSlot(slot);
             }
 
             var free = Array.FindIndex(_jars, static jar => jar.UntilBurst <= 0);
             var seconds = FirstJarSeconds + number * SecondsBetweenJars;
-            var place = target?.Position ?? EmptyStreet(number);
-            _jars[free] = new JarInFlight(seconds, target?.Slot ?? -1, target?.Generation ?? 0, place);
-            Raise(BattleEventKind.JarThrown, place, (float)seconds, target);
+            _jars[free] = new JarInFlight(seconds, slot, EnemyIn(slot)?.Generation ?? 0, place);
+            Raise(BattleEventKind.JarThrown, place, (float)seconds, EnemyIn(slot));
         }
     }
 
-    private Enemy? NearestWithoutJar()
+    /// <summary>The slot of the nearest enemy that has no jar yet, or <see cref="NoSlot"/>.</summary>
+    private int NearestWithoutJar()
     {
-        Enemy? nearest = null;
+        var nearest = Foreman.IsFighting && !_hasJar[ForemanSlot] ? ForemanSlot : NoSlot;
+        var distance = nearest == ForemanSlot ? Foreman.Distance : float.PositiveInfinity;
         foreach (var enemy in _enemies)
         {
-            if (enemy.IsFighting && !_hasJar[enemy.Slot] && (nearest == null || enemy.Distance < nearest.Distance))
+            if (enemy.IsFighting && !_hasJar[enemy.Slot] && enemy.Distance < distance)
             {
-                nearest = enemy;
+                nearest = enemy.Slot;
+                distance = enemy.Distance;
             }
         }
 
         return nearest;
     }
+
+    private Enemy? EnemyIn(int slot) => slot is NoSlot or ForemanSlot ? null : _enemies[slot];
 
     private void StepJars(double deltaSeconds)
     {
@@ -171,17 +180,17 @@ public sealed partial class Battle
     /// <summary>A jar whose enemy fell in the meantime goes to the nearest one left.</summary>
     private void BurstOnTarget(JarInFlight jar)
     {
-        var target = jar.TargetSlot >= 0 ? _enemies[jar.TargetSlot] : null;
-        if (target is not { IsFighting: true } || target.Generation != jar.TargetGeneration)
+        var slot = jar.TargetSlot;
+        if (slot == NoSlot || !IsInFight(slot, jar.TargetGeneration))
         {
             Array.Clear(_hasJar);
-            target = NearestWithoutJar();
+            slot = NearestWithoutJar();
         }
 
-        Raise(BattleEventKind.JarBurst, target?.Position ?? jar.Place, 0, target);
-        if (target != null)
+        Raise(BattleEventKind.JarBurst, slot == NoSlot ? jar.Place : PlaceOfSlot(slot), 0, EnemyIn(slot));
+        if (slot != NoSlot)
         {
-            Hit(target, PartyJar, target.Position);
+            HitSlot(slot, PartyJar, PartyJar);
         }
     }
 
@@ -202,6 +211,8 @@ public sealed partial class Battle
             }
         }
 
+        Foreman.StripDoor();
+        HitForeman(ForemanPart.Face, BigTollOnForeman, Foreman.PlaceOf(ForemanPart.Face));
         ClearSlag();
     }
 

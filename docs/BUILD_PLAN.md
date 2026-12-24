@@ -79,7 +79,7 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 ### Step 9: Paint pipeline
 Texture painter, `painted`, `ink_outline`, `neon`, `paint_sky`, `print_finish`, `MeshKit`, `PaintMaterials`, `QualityTier`.
 - [x] A capture of a test corner shows countable strokes, stepped light, coloured shade and an ink line. With a still camera and grain frozen, two frames are identical; with a moving camera, strokes stay on surfaces.
-- [ ] Both quality tiers render; 1080p GPU time of the high tier is at most 12 ms on the RTX 2050. *(Both render; the RTX was switched off, see Known issues.)*
+- [x] Both quality tiers render; 1080p GPU time of the high tier is at most 12 ms on the RTX 2050. *(Measured in step 15, after the RTX was switched on again: 280 to 289 fps in the boss fight, so a whole frame takes about 3.5 ms, 99 % within 4.1 ms.)*
 - [x] Generator scripts produce the same files twice.
 - Junie prompt: "Do step 9 of docs/BUILD_PLAN.md: shaders, painted textures and MeshKit."
 

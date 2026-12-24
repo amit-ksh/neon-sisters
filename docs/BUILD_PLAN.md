@@ -78,9 +78,9 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 ## Phase 4: the painting
 ### Step 9: Paint pipeline
 Texture painter, `painted`, `ink_outline`, `neon`, `paint_sky`, `print_finish`, `MeshKit`, `PaintMaterials`, `QualityTier`.
-- [ ] A capture of a test corner shows countable strokes, stepped light, coloured shade and an ink line. With a still camera and grain frozen, two frames are identical; with a moving camera, strokes stay on surfaces.
-- [ ] Both quality tiers render; 1080p GPU time of the high tier is at most 12 ms on the RTX 2050.
-- [ ] Generator scripts produce the same files twice.
+- [x] A capture of a test corner shows countable strokes, stepped light, coloured shade and an ink line. With a still camera and grain frozen, two frames are identical; with a moving camera, strokes stay on surfaces.
+- [ ] Both quality tiers render; 1080p GPU time of the high tier is at most 12 ms on the RTX 2050. *(Both render; the RTX was switched off, see Known issues.)*
+- [x] Generator scripts produce the same files twice.
 - Junie prompt: "Do step 9 of docs/BUILD_PLAN.md: shaders, painted textures and MeshKit."
 
 ### Step 10: Night Road

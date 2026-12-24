@@ -43,6 +43,8 @@
     <Compile Include="..\..\scripts\gestures\PacketRate.cs" Link="gestures\PacketRate.cs" />
     <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
     <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
+    <Compile Include="..\..\scripts\fx\MeshSketch.cs" Link="fx\MeshSketch.cs" />
+    <Compile Include="..\..\scripts\fx\QualityGovernor.cs" Link="fx\QualityGovernor.cs" />
     <Compile Include="..\..\scripts\gameplay\SisterId.cs" Link="gameplay\SisterId.cs" />
     <Compile Include="..\..\scripts\gameplay\EnemyKind.cs" Link="gameplay\EnemyKind.cs" />
     <Compile Include="..\..\scripts\gameplay\EnemyState.cs" Link="gameplay\EnemyState.cs" />

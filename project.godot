@@ -88,3 +88,22 @@ debug_toggle={
 [rendering]
 
 renderer/rendering_method="forward_plus"
+
+[shader_globals]
+
+paint_clock={
+"type": "float",
+"value": 0.0
+}
+paint_drift={
+"type": "float",
+"value": 0.0
+}
+paint_rim={
+"type": "color",
+"value": Color(0.56, 0.89, 0.78, 1)
+}
+paint_shade={
+"type": "color",
+"value": Color(0.0706, 0.1255, 0.1686, 1)
+}

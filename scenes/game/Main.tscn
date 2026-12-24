@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://scripts/ui/HoldRing.cs" id="8_ring"]
 [ext_resource type="Script" path="res://scripts/gameplay/GuardView.cs" id="9_guard"]
 [ext_resource type="Script" path="res://scripts/gameplay/PowerView.cs" id="10_power"]
+[ext_resource type="Script" path="res://scripts/fx/PaintStage.cs" id="11_stage"]
+[ext_resource type="Script" path="res://scripts/fx/PrintFinish.cs" id="12_finish"]
+[ext_resource type="Script" path="res://scripts/fx/QualityTier.cs" id="13_tier"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
@@ -19,12 +22,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/Tutorial.tscn" id="s6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Initials.tscn" id="s7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Leaderboard.tscn" id="s8"]
-
-[sub_resource type="Environment" id="Environment_street"]
-background_mode = 1
-background_color = Color(0.0706, 0.1255, 0.1686, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.36, 0.42, 0.5, 1)
 
 [sub_resource type="StandardMaterial3D" id="Material_ground"]
 albedo_color = Color(0.231, 0.29, 0.322, 1)
@@ -39,14 +36,9 @@ script = ExtResource("1_root")
 
 [node name="World" type="Node3D" parent="."]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
-environment = SubResource("Environment_street")
-
-[node name="KeyLight" type="DirectionalLight3D" parent="World"]
-transform = Transform3D(0.766, -0.454, 0.454, 0, 0.707, 0.707, -0.643, -0.542, 0.542, 0, 10, 0)
-light_color = Color(1, 0.69, 0.439, 1)
-light_energy = 1.1
-shadow_enabled = true
+[node name="PaintStage" type="Node3D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("11_stage")
 
 [node name="Ground" type="MeshInstance3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
@@ -80,6 +72,15 @@ script = ExtResource("3_telemetry")
 [node name="StaffKeys" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("4_staff")
+
+[node name="QualityTier" type="Node" parent="."]
+script = ExtResource("13_tier")
+
+[node name="PrintLayer" type="CanvasLayer" parent="."]
+
+[node name="PrintFinish" type="ColorRect" parent="PrintLayer"]
+unique_name_in_owner = true
+script = ExtResource("12_finish")
 
 [node name="UiLayer" type="CanvasLayer" parent="."]
 layer = 5

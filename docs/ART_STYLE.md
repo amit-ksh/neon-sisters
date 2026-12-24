@@ -23,7 +23,7 @@
 | Screen-space outlines | Rejected | draw a line on every crease and artefact reports in Forward+ [A5]; also reads as a filter |
 | Volumetric fog, SSAO, SSR, TAA | Rejected | cost [A6], and they put noise under the paint |
 
-**Target machine:** RTX 2050 laptop, 1920×1080, 60 fps. The Intel graphics in the same laptop are far too slow for the high tier (28 ms for a bare frame). **Low tier** (chosen automatically on integrated GPUs or when the average falls under 55 fps for 3 s): no Kuwahara, 3D scale 0.67 [A8], no glow, 2 fewer lights. The painted materials and line stay, so it still looks painted.
+**Target machine:** RTX 2050 laptop, 1920×1080, 60 fps. The Intel graphics in the same laptop are far too slow for the high tier (28 ms for a bare frame). **Low tier** (chosen automatically on integrated GPUs or when the average falls under 55 fps for 3 s): no Kuwahara, 3D scale 0.6 [A8], one simple shadow map, no glow, 2 fewer lights. The painted materials and line stay, so it still looks painted.
 
 ## 3. Shaders to write (all in `assets/shaders/`)
 | File | Type | Does |

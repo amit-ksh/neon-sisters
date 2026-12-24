@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/fx/PrintFinish.cs" id="12_finish"]
 [ext_resource type="Script" path="res://scripts/fx/QualityTier.cs" id="13_tier"]
 [ext_resource type="Script" path="res://scripts/fx/StreetSet.cs" id="14_street"]
+[ext_resource type="Script" path="res://scripts/gameplay/SisterView.cs" id="15_sister"]
+[ext_resource type="Script" path="res://scripts/fx/SisterStage.cs" id="16_stage"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
@@ -41,6 +43,10 @@ script = ExtResource("14_street")
 unique_name_in_owner = true
 script = ExtResource("2_battle")
 
+[node name="SisterView" type="Node3D" parent="World/BattleView"]
+unique_name_in_owner = true
+script = ExtResource("15_sister")
+
 [node name="AttackView" type="Node3D" parent="World/BattleView"]
 script = ExtResource("7_attack")
 
@@ -58,6 +64,11 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0)
 fov = 50.0
 far = 200.0
+
+[node name="SisterStage" type="Node3D" parent="World" node_paths=PackedStringArray("StreetCamera")]
+unique_name_in_owner = true
+script = ExtResource("16_stage")
+StreetCamera = NodePath("../CameraRig/Camera")
 
 [node name="GameTelemetry" type="Node" parent="."]
 script = ExtResource("3_telemetry")

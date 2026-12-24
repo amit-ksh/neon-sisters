@@ -10,8 +10,6 @@ public partial class AttackView : Node3D
     private const double RingSeconds = 0.22;
     private const float StreakWidth = 0.035f;
 
-    /// <summary>Where the sister holds her weapon.</summary>
-    private static readonly Vector3 Muzzle = new(-1.25f, 1.45f, -3.2f);
     private static readonly StandardMaterial3D Glow = new()
     {
         AlbedoColor = new Color("ffe0a0"),
@@ -23,6 +21,7 @@ public partial class AttackView : Node3D
     private readonly double[] _streakAges = new double[StreakCount];
     private readonly MeshInstance3D _ring = new();
     private BattleView? _battle;
+    private SisterView? _sister;
     private double _ringAge = RingSeconds;
     private float _ringRadius;
     private int _nextStreak;
@@ -42,6 +41,7 @@ public partial class AttackView : Node3D
         _ring.Visible = false;
         AddChild(_ring);
         _battle = GetParent<BattleView>();
+        _sister = GetNode<SisterView>("%SisterView");
         _battle.EventRaised += OnBattleEvent;
     }
 
@@ -83,10 +83,11 @@ public partial class AttackView : Node3D
 
     private void ShowStreak(Vector3 end)
     {
-        var way = end - Muzzle;
+        var muzzle = _sister!.Muzzle;
+        var way = end - muzzle;
         _streaks[_nextStreak].Transform = new Transform3D(
             Basis.LookingAt(way) * Basis.FromScale(new Vector3(StreakWidth, StreakWidth, way.Length())),
-            Muzzle + way / 2f);
+            muzzle + way / 2f);
         _streakAges[_nextStreak] = 0;
         _nextStreak = (_nextStreak + 1) % StreakCount;
     }

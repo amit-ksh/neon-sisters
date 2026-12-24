@@ -62,6 +62,9 @@ public sealed class Foreman
 
     /// <summary>The attack that runs now, or the last one.</summary>
     public ForemanAttack Attack { get; private set; } = ForemanAttack.Volley;
+
+    /// <summary>He rests because his fist has just come down. After a broken knuckle it never did.</summary>
+    public bool HasSlammed { get; private set; }
     public float Health { get; private set; } = MaximumHealth;
     public float DoorArmour { get; private set; } = MaximumDoorArmour;
 
@@ -110,7 +113,7 @@ public sealed class Foreman
         return part switch
         {
             ForemanPart.Knuckle => new Vector3(middle + (Attack == ForemanAttack.LeftSlam ? -KnuckleSide : KnuckleSide), 2.6f, -Distance),
-            ForemanPart.Door => new Vector3(middle, 2.0f, -Distance),
+            ForemanPart.Door => new Vector3(middle, float.Lerp(2.0f, 1.35f, Lean), -Distance),
             ForemanPart.Face => new Vector3(middle, float.Lerp(5.0f, 4.2f, Lean), -Distance),
             _ => new Vector3(middle, 3.0f, -Distance)
         };
@@ -188,6 +191,7 @@ public sealed class Foreman
                 if (Attack != ForemanAttack.Volley)
                 {
                     Rest();
+                    HasSlammed = true;
                     return ForemanSignal.Slammed;
                 }
 
@@ -272,5 +276,6 @@ public sealed class Foreman
     {
         State = state;
         StateSeconds = 0;
+        HasSlammed = false;
     }
 }

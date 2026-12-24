@@ -92,11 +92,11 @@ Three beats, lights, fog, sky, backdrop, camera rail.
 
 ### Step 11: Sisters and machines
 `SisterRig`, faces, `EnemyModels`, Foreman model, stepped poses, asset slots.
-- [ ] Both silhouettes can be told apart as black shapes at 200 px height. A fresh reviewer names each of the four expressions from a 150 px crop of the head.
-- [ ] Every animation in CHARACTERS.md except run exists in code; every enemy has walk, telegraph, attack, hurt and break-apart states.
-- [ ] A test `.glb` with the contract in CHARACTERS.md replaces a sister without code changes.
-- [ ] Nothing resembles the "never" list in CHARACTERS.md.
-- [ ] The contrast check of step 10 is repeated with the painted clatterpail.
+- [x] Both silhouettes can be told apart as black shapes at 200 px height. A fresh reviewer names each of the four expressions from a 150 px crop of the head.
+- [x] Every animation in CHARACTERS.md except run exists in code; every enemy has walk, telegraph, attack, hurt and break-apart states.
+- [x] A test `.glb` with the contract in CHARACTERS.md replaces a sister without code changes.
+- [x] Nothing resembles the "never" list in CHARACTERS.md.
+- [x] The contrast check of step 10 is repeated with the painted clatterpail.
 - Junie prompt: "Do step 11 of docs/BUILD_PLAN.md: built characters, enemies and the boss."
 
 ### Step 12: Drawn FX and game feel

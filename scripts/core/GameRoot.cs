@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NeonSisters.Fx;
 using NeonSisters.Gameplay;
 using NeonSisters.Gestures;
 using NeonSisters.UI;
@@ -32,6 +33,7 @@ public partial class GameRoot : Node
     private AttractScreen? _attract;
     private TutorialScreen? _tutorial;
     private SelectScreen? _select;
+    private SisterStage? _stage;
     private IntroScreen? _intro;
     private Hud? _hud;
     private ResultsScreen? _results;
@@ -80,6 +82,7 @@ public partial class GameRoot : Node
         _tutorial = GetNode<TutorialScreen>("%Tutorial");
         _tutorial.Open(_guide);
         _select = GetNode<SelectScreen>("%Select");
+        _stage = GetNode<SisterStage>("%SisterStage");
         _intro = GetNode<IntroScreen>("%Intro");
         _hud = GetNode<Hud>("%Hud");
         _results = GetNode<ResultsScreen>("%Results");
@@ -159,6 +162,11 @@ public partial class GameRoot : Node
         // Staff can leave a fight that is not over.
         _battle!.IsPaused = _flow.IsPaused || _flow.State is not (FlowState.Attract or FlowState.Play);
         _select!.ShowChoice(_picker.Chosen);
+        if (_flow.State == FlowState.Select)
+        {
+            _stage!.Choose(_picker.Chosen);
+        }
+
         // The letter lights up instead, or the mark would hide it.
         _crosshair!.Visible = HasCrosshair && !(_flow.State == FlowState.Initials && RingPlace != null);
         _ring!.Place = RingPlace;
@@ -261,6 +269,12 @@ public partial class GameRoot : Node
         // Off first: a reset on the attract screen starts a new look too.
         _router!.LooksForPalm = false;
         _router.LooksForPalm = _flow.State == FlowState.Attract;
+        if (_flow.State is not (FlowState.Initials or FlowState.Leaderboard))
+        {
+            _stage!.Close();
+            _battle!.Visible = true;
+        }
+
         switch (_flow.State)
         {
             case FlowState.Attract:
@@ -275,6 +289,7 @@ public partial class GameRoot : Node
                 break;
             case FlowState.Select:
                 _picker.Reset();
+                _stage!.OpenForChoice();
                 break;
             case FlowState.Intro:
                 _sister = _picker.ChosenOr(_log.Plays(SisterId.Tansy, DateTime.Now), _log.Plays(SisterId.Oda, DateTime.Now));
@@ -286,6 +301,8 @@ public partial class GameRoot : Node
                 break;
             case FlowState.Results when _battle!.Battle is { } battle:
                 StoreSession(SessionResult.Of(battle));
+                _stage!.OpenFor(battle.Sister.Id, battle.Outcome);
+                _battle.Visible = false;
                 break;
             case FlowState.Initials:
                 _entry.Reset();

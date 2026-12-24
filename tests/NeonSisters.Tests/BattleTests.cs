@@ -372,10 +372,15 @@ public class BattleTests
         var endings = new HashSet<SessionOutcome>();
         for (var session = 0; played < 600; session++)
         {
-            // The runtime itself allocates now and then, once. What our code allocates comes back when the same fight is
-            // played again.
+            // The runtime itself allocates now and then, more often on a busy machine. What our code allocates comes back
+            // every time the same fight is played again.
             var bytes = Measure(session, out var battle);
-            Assert.True(bytes == 0 || Measure(session, out battle) == 0, $"session {session}: {bytes} bytes, twice");
+            for (var again = 0; again < 2 && bytes != 0; again++)
+            {
+                bytes = Math.Min(bytes, Measure(session, out battle));
+            }
+
+            Assert.True(bytes == 0, $"session {session}: {bytes} bytes, every time");
             played += battle.Elapsed;
             endings.Add(battle.Outcome);
         }

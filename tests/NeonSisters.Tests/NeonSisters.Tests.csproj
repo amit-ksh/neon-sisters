@@ -44,6 +44,22 @@
     <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
     <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
     <Compile Include="..\..\scripts\fx\MeshSketch.cs" Link="fx\MeshSketch.cs" />
+    <Compile Include="..\..\scripts\fx\DrawingClock.cs" Link="fx\DrawingClock.cs" />
+    <Compile Include="..\..\scripts\fx\ForemanPose.cs" Link="fx\ForemanPose.cs" />
+    <Compile Include="..\..\scripts\fx\Limb.cs" Link="fx\Limb.cs" />
+    <Compile Include="..\..\scripts\fx\SisterAct.cs" Link="fx\SisterAct.cs" />
+    <Compile Include="..\..\scripts\fx\SisterBuild.cs" Link="fx\SisterBuild.cs" />
+    <Compile Include="..\..\scripts\fx\SisterFace.cs" Link="fx\SisterFace.cs" />
+    <Compile Include="..\..\scripts\fx\SisterMood.cs" Link="fx\SisterMood.cs" />
+    <Compile Include="..\..\scripts\fx\SisterPose.cs" Link="fx\SisterPose.cs" />
+    <Compile Include="..\..\scripts\fx\SisterPoses.cs" Link="fx\SisterPoses.cs" />
+    <Compile Include="..\..\scripts\fx\SisterSketches.cs" Link="fx\SisterSketches.cs" />
+    <Compile Include="..\..\scripts\fx\HitFlash.cs" Link="fx\HitFlash.cs" />
+    <Compile Include="..\..\scripts\fx\MachinePose.cs" Link="fx\MachinePose.cs" />
+    <Compile Include="..\..\scripts\fx\Breakage.cs" Link="fx\Breakage.cs" />
+    <Compile Include="..\..\scripts\fx\Scrap.cs" Link="fx\Scrap.cs" />
+    <Compile Include="..\..\scripts\fx\ScrapPile.cs" Link="fx\ScrapPile.cs" />
+    <Compile Include="..\..\scripts\fx\MachineSketches.cs" Link="fx\MachineSketches.cs" />
     <Compile Include="..\..\scripts\fx\StreetPiece.cs" Link="fx\StreetPiece.cs" />
     <Compile Include="..\..\scripts\fx\StreetLamp.cs" Link="fx\StreetLamp.cs" />
     <Compile Include="..\..\scripts\fx\StreetSite.cs" Link="fx\StreetSite.cs" />

@@ -9,13 +9,16 @@ public static class PaintMaterials
     /// <summary>The darkest colour of the game (docs/ART_STYLE.md section 4).</summary>
     public static readonly Color Ink = new("14101a");
 
+    /// <summary>Share of their own colour that figures keep in the deepest shade.</summary>
+    private const float OwnLight = 0.3f;
+
     private static readonly StringName Glow = "glow";
     private static readonly StringName GlowEnergy = "glow_energy";
 
     private static readonly Dictionary<(string Kind, float Line, float Size), ShaderMaterial> Painted = [];
     private static readonly Dictionary<float, ShaderMaterial> Lines = [];
     private static readonly Dictionary<(Color, float), ShaderMaterial> Glows = [];
-    private static readonly Dictionary<(Color, Color, float, float, float), ShaderMaterial> Neons = [];
+    private static readonly Dictionary<(Color, Color, float, float, float, float), ShaderMaterial> Neons = [];
 
     /// <summary>Ground, walls and everything nobody shoots at. Broad strokes, a thin line or none.</summary>
     /// <param name="line">Width of the ink line in pixels, 0 for none.</param>
@@ -49,10 +52,30 @@ public static class PaintMaterials
             material.SetShaderParameter("stroke_size", strokeSize);
             material.SetShaderParameter("tone_range", 0.24f);
             material.SetShaderParameter("rim", 0.8f);
+            material.SetShaderParameter("fill", OwnLight);
             material.NextPass = line > 0 ? Line(line) : null;
             Painted.Add(("figure", line, strokeSize), material);
         }
 
+        return material;
+    }
+
+    /// <summary>A sculpted model: its own picture and colour, our strokes, light and line.</summary>
+    public static ShaderMaterial Sculpted(Texture2D? picture, Color colour, float line = 5)
+    {
+        var material = Make("painted_model");
+        material.SetShaderParameter("strokes", Picture("fx/strokes_fine.png"));
+        if (picture != null)
+        {
+            material.SetShaderParameter("picture", picture);
+        }
+
+        material.SetShaderParameter("base", colour);
+        material.SetShaderParameter("stroke_size", 1.5f);
+        material.SetShaderParameter("tone_range", 0.24f);
+        material.SetShaderParameter("rim", 0.8f);
+        material.SetShaderParameter("fill", OwnLight);
+        material.NextPass = Line(line);
         return material;
     }
 
@@ -71,9 +94,9 @@ public static class PaintMaterials
     }
 
     /// <summary>Tubes, lamps and hot liquid.</summary>
-    public static ShaderMaterial Neon(Color core, Color body, float energy = 1.6f, float flow = 0, float flicker = 0)
+    public static ShaderMaterial Neon(Color core, Color body, float energy = 1.6f, float flow = 0, float flicker = 0, float line = 0)
     {
-        if (!Neons.TryGetValue((core, body, energy, flow, flicker), out var material))
+        if (!Neons.TryGetValue((core, body, energy, flow, flicker, line), out var material))
         {
             material = Make("neon");
             material.SetShaderParameter("strokes", Picture("fx/strokes_fine.png"));
@@ -82,7 +105,8 @@ public static class PaintMaterials
             material.SetShaderParameter("energy", energy);
             material.SetShaderParameter("flow", flow);
             material.SetShaderParameter("flicker", flicker);
-            Neons.Add((core, body, energy, flow, flicker), material);
+            material.NextPass = line > 0 ? Line(line) : null;
+            Neons.Add((core, body, energy, flow, flicker, line), material);
         }
 
         return material;

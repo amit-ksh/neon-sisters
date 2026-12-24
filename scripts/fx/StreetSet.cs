@@ -45,6 +45,8 @@ public partial class StreetSet : Node3D
 
     public override void _Ready()
     {
+        // After the fight, or the street would lag one frame behind the machines that stand on it.
+        ProcessPriority = 1;
         _battle = GetNode<BattleView>("%BattleView");
         _stage = GetNode<PaintStage>("%PaintStage");
         for (var beat = 0; beat < BeatCount; beat++)

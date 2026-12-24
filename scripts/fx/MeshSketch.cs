@@ -21,6 +21,7 @@ public sealed class MeshSketch
     private readonly List<Vector3> _normals = [];
     private readonly List<Vector3> _colors = [];
     private readonly List<int> _indices = [];
+    private Vector3 _stretch = Vector3.One;
 
     public IReadOnlyList<Vector3> Positions => _positions;
     public IReadOnlyList<Vector3> Normals => _normals;
@@ -43,6 +44,14 @@ public sealed class MeshSketch
         const float radians = MathF.PI / 180;
         Place = Matrix4x4.CreateRotationX(turnX * radians) * Matrix4x4.CreateRotationY(turnY * radians)
             * Matrix4x4.CreateRotationZ(turnZ * radians) * Matrix4x4.CreateTranslation(x, y, z);
+        _stretch = Vector3.One;
+        return this;
+    }
+
+    /// <summary>Makes the next parts broader, higher or deeper, until the next <see cref="At"/>.</summary>
+    public MeshSketch Stretch(float x, float y, float z)
+    {
+        _stretch = new Vector3(x, y, z);
         return this;
     }
 
@@ -385,8 +394,8 @@ public sealed class MeshSketch
 
     private void Corner(Vector3 place, Vector3 outside)
     {
-        _positions.Add(Vector3.Transform(place, Place));
-        var turned = Vector3.TransformNormal(outside, Place);
+        _positions.Add(Vector3.Transform(place * _stretch, Place));
+        var turned = Vector3.TransformNormal(outside / _stretch, Place);
         _normals.Add(turned.LengthSquared() > 1e-12f ? Vector3.Normalize(turned) : Vector3.UnitY);
         _colors.Add(Paint);
     }

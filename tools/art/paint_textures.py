@@ -7,6 +7,7 @@ import sys
 import cv2
 import numpy as np
 
+import faces
 from painter import Painter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -124,7 +125,16 @@ def sky_dusk():
     save("environment/sky_dusk.png", painter.image)
 
 
-PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk)
+def face_tansy():
+    """Four expressions, 2 by 2: calm, grin, shout, hurt."""
+    save("characters/tansy/face_tansy.png", faces.sheet(faces.TANSY, 30) / 255)
+
+
+def face_oda():
+    save("characters/oda/face_oda.png", faces.sheet(faces.ODA, 40) / 255)
+
+
+PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk, face_tansy, face_oda)
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or [picture.__name__ for picture in PICTURES]

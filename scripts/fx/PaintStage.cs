@@ -5,9 +5,6 @@ namespace NeonSisters.Fx;
 /// <summary>Light, shade, fog and sky of the place, all from one <see cref="PaintScheme"/>, and the clock of drawn things.</summary>
 public partial class PaintStage : Node3D
 {
-    /// <summary>Hand-drawn things move this often a second.</summary>
-    public const double DrawingsPerSecond = 12;
-
     private const double SkyTurnSeconds = 2400;
     private const float FogDepth = 62;
 
@@ -65,14 +62,14 @@ public partial class PaintStage : Node3D
     public override void _Process(double delta)
     {
         _seconds += delta;
-        var drawing = (long)(_seconds * DrawingsPerSecond);
+        var drawing = (long)(_seconds * DrawingClock.PerSecond);
         if (drawing == _drawing)
         {
             return;
         }
 
         _drawing = drawing;
-        RenderingServer.GlobalShaderParameterSet(ClockParameter, (float)(drawing / DrawingsPerSecond % 3600));
+        RenderingServer.GlobalShaderParameterSet(ClockParameter, (float)(drawing / DrawingClock.PerSecond % 3600));
         RenderingServer.GlobalShaderParameterSet(DriftParameter, (float)(_seconds / SkyTurnSeconds % 1));
     }
 

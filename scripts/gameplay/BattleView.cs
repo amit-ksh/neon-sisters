@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NeonSisters.Fx;
 using NeonSisters.Core;
 
 namespace NeonSisters.Gameplay;
@@ -11,6 +12,7 @@ namespace NeonSisters.Gameplay;
 public partial class BattleView : Node3D
 {
     private const int MaximumStepsPerFrame = 5;
+    private const float AimedDistance = 12;
 
     private readonly FixedStepper _stepper = new(Tuning.StepSeconds, MaximumStepsPerFrame);
     private readonly StepInput _input = new();
@@ -18,6 +20,8 @@ public partial class BattleView : Node3D
     private readonly ProjectileView[] _projectiles = new ProjectileView[Tuning.MaximumProjectiles];
     private InputRouter? _router;
     private Camera3D? _camera;
+    private readonly ScrapPile _scrap = new();
+    private readonly ScrapView _scrapView = new() { Name = "Scrap" };
     private ForemanView? _foreman;
     private BotPlayer? _bot;
 
@@ -28,6 +32,9 @@ public partial class BattleView : Node3D
 
     /// <summary>How far the ride along the road is in this picture, between the last step and the next.</summary>
     public float BeatsPassed { get; private set; }
+
+    /// <summary>A place on the way of the aim, in battle coordinates. The sister turns to it.</summary>
+    public Vector3 AimedAt { get; private set; } = new(0, 1.5f, -AimedDistance);
 
     /// <summary>Holds the fight while the picture goes on.</summary>
     public bool IsPaused { get; set; }
@@ -53,6 +60,7 @@ public partial class BattleView : Node3D
 
         _foreman = new ForemanView { Name = "Foreman" };
         AddChild(_foreman);
+        AddChild(_scrapView);
     }
 
     /// <param name="sister">Who fights.</param>
@@ -63,6 +71,7 @@ public partial class BattleView : Node3D
     {
         Battle = new Battle(sister, seed, null, startsAt);
         _bot = bot == null ? null : new BotPlayer(bot, (GlobalTransform.AffineInverse() * _camera!.GlobalPosition).ToNumerics(), seed);
+        _scrap.Clear();
         IsPaused = false;
         _stepper.Reset();
         _input.Clear();
@@ -83,6 +92,8 @@ public partial class BattleView : Node3D
         }
 
         _foreman!.Hide();
+        _scrap.Clear();
+        _scrapView.Show(_scrap);
     }
 
     public override void _Process(double delta)
@@ -98,10 +109,15 @@ public partial class BattleView : Node3D
         }
 
         BeatsPassed = RoadRide.BeatsPassed(WaveScript.NightRoad, Math.Max(0, Battle.Elapsed - (1 - _stepper.Blend) * Tuning.StepSeconds));
+        if (!IsPaused)
+        {
+            _scrap.Step(delta, BeatsPassed);
+        }
+
         for (var slot = 0; slot < _enemies.Length; slot++)
         {
             var view = _enemies[slot];
-            view.Show(Battle.Enemies[slot], _stepper.Blend);
+            view.Show(Battle.Enemies[slot], _stepper.Blend, delta);
             view.Position += Vector3.Up * RoadRide.Rise(BeatsPassed, -view.Position.Z);
         }
 
@@ -110,7 +126,8 @@ public partial class BattleView : Node3D
             _projectiles[slot].Show(Battle.Projectiles[slot], _stepper.Blend);
         }
 
-        _foreman!.Show(Battle.Foreman);
+        _foreman!.Show(Battle.Foreman, delta);
+        _scrapView.Show(_scrap);
     }
 
     private void StepBattle(Battle battle, double delta)
@@ -119,9 +136,12 @@ public partial class BattleView : Node3D
         for (var steps = _stepper.Advance(delta); steps > 0; steps--)
         {
             var input = _input.Take();
-            battle.Step(Tuning.StepSeconds, _bot?.Step(Tuning.StepSeconds, battle) ?? input);
+            input = _bot?.Step(Tuning.StepSeconds, battle) ?? input;
+            AimedAt = input.Aim.At(AimedDistance).ToGodot();
+            battle.Step(Tuning.StepSeconds, input);
             foreach (var item in battle.Events)
             {
+                Breakage.Note(item, _scrap);
                 EventRaised?.Invoke(item);
             }
         }

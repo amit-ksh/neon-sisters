@@ -268,6 +268,7 @@ public sealed partial class Battle
             return;
         }
 
+        HitsTaken++;
         if (lost > 0)
         {
             Score.Punish();

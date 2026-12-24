@@ -19,7 +19,9 @@ public partial class ResultsScreen : Control
         _facts = GetNode<Label>("%ResultFacts");
     }
 
-    public void ShowResult(SessionResult result)
+    /// <param name="result">What happened.</param>
+    /// <param name="rank">Place among today's sessions, or 0 when it does not count.</param>
+    public void ShowResult(SessionResult result, int rank)
     {
         _title!.Text = result.Outcome switch
         {
@@ -28,6 +30,6 @@ public partial class ResultsScreen : Control
             _ => "SHIFT OVER"
         };
         _score!.Text = result.Score.ToString("N0", CultureInfo.InvariantCulture);
-        _facts!.Text = $"{result.Kills} machines   ·   longest combo {result.BestCombo}";
+        _facts!.Text = rank > 0 ? $"{BragLine.Of(result)}   ·   {BragLine.Rank(rank)}" : BragLine.Of(result);
     }
 }

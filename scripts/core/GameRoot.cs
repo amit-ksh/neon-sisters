@@ -12,15 +12,20 @@ public partial class GameRoot : Node
     /// <summary>--goto=boss starts here: the end of the last rail move, so the Foreman comes in two seconds.</summary>
     private const double BossSecond = 58;
 
-    // Initials and leaderboard come with build step 8.
-    private readonly GameFlow _flow = new(FlowState.Initials, FlowState.Leaderboard);
+    /// <summary>Tells the launcher that somebody closed the game on purpose.</summary>
+    private const int QuitExitCode = 10;
+
+    private readonly GameFlow _flow = new();
     private readonly PalmRaiseDetector _palm = new();
     private readonly ScreenConfirm _confirm = new();
     private readonly AttractShow _show = new();
     private readonly TutorialGuide _guide = new();
+    private readonly InitialsEntry _entry = new();
+    private readonly HoldToConfirm _letterHold = new(InitialsEntry.HoldSeconds);
+    private readonly SessionLog _log = new();
+    private readonly SessionStore _store = new(Launch.Options.DataDirectory ?? OS.GetUserDataDir());
     private readonly SisterPicker _picker = new();
     private readonly BotProfile? _bot = BotProfile.Named(Launch.Options.Bot ?? "");
-    private readonly int[] _plays = new int[Enum.GetValues<SisterId>().Length];
     private InputRouter? _router;
     private StaffKeys? _staff;
     private BattleView? _battle;
@@ -30,20 +35,37 @@ public partial class GameRoot : Node
     private IntroScreen? _intro;
     private Hud? _hud;
     private ResultsScreen? _results;
+    private InitialsScreen? _initials;
+    private LeaderboardScreen? _leaderboard;
     private LostHandScreen? _lostHand;
     private HoldRing? _ring;
     private Control? _crosshair;
     private SisterId _sister;
     private InputSource _lastSource;
+    private SessionRecord? _session;
+    private FlowState _shown;
     private bool _wantsReset;
     private bool _wantsSkip;
 
     public FlowState State => _flow.State;
 
-    /// <summary>For the state log.</summary>
+    // For the state log.
     public TutorialGuide Tutorial => _guide;
+    public InitialsEntry Initials => _entry;
+    public SessionLog Log => _log;
 
     private static bool IsBossFight => string.Equals(Launch.Options.Goto, "boss", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Where the ring of a held fist is. Null = round the crosshair.</summary>
+    private Vector2? RingPlace => _flow.State switch
+    {
+        FlowState.Leaderboard => new Vector2(0.9f, 0.5f),
+        FlowState.Initials when InitialsEntry.CellAt(_router!.AimNormalized.X, _router.AimNormalized.Y) is var cell and not HoldToConfirm.NoTarget =>
+            new Vector2((float)InitialsEntry.CentreOf(cell).X, (float)InitialsEntry.CentreOf(cell).Y),
+        _ => HasCrosshair ? null : new Vector2(0.5f, 0.87f)
+    };
+
+    private bool HasCrosshair => _flow.State is FlowState.Tutorial or FlowState.Select or FlowState.Play or FlowState.Initials && !IsBotPlaying;
 
     private bool IsFightOver => _battle!.Battle is { Outcome: not SessionOutcome.Running };
 
@@ -61,12 +83,19 @@ public partial class GameRoot : Node
         _intro = GetNode<IntroScreen>("%Intro");
         _hud = GetNode<Hud>("%Hud");
         _results = GetNode<ResultsScreen>("%Results");
+        _initials = GetNode<InitialsScreen>("%Initials");
+        _initials.Open(_entry);
+        _leaderboard = GetNode<LeaderboardScreen>("%Leaderboard");
         _lostHand = GetNode<LostHandScreen>("%LostHand");
         _ring = GetNode<HoldRing>("%HoldRing");
         _crosshair = GetNode<Control>("%Crosshair");
         _staff = GetNode<StaffKeys>("%StaffKeys");
         _staff.ResetPressed += OnResetPressed;
         _staff.SkipPressed += OnSkipPressed;
+        _staff.ClearHeld += OnClearHeld;
+        _staff.QuitHeld += OnQuitHeld;
+        _log.Load(_store.Load());
+        ReportStore();
         if (Enum.TryParse<SisterId>(Launch.Options.Sister, ignoreCase: true, out var sister) && Enum.IsDefined(sister))
         {
             _sister = sister;
@@ -90,6 +119,8 @@ public partial class GameRoot : Node
         {
             _staff.ResetPressed -= OnResetPressed;
             _staff.SkipPressed -= OnSkipPressed;
+            _staff.ClearHeld -= OnClearHeld;
+            _staff.QuitHeld -= OnQuitHeld;
         }
     }
 
@@ -108,6 +139,11 @@ public partial class GameRoot : Node
             StepTutorial(delta);
         }
 
+        if (_flow.State == FlowState.Initials)
+        {
+            StepInitials(delta);
+        }
+
         if (_flow.Step(delta, ReadInput(delta)))
         {
             OpenScreen();
@@ -123,7 +159,10 @@ public partial class GameRoot : Node
         // Staff can leave a fight that is not over.
         _battle!.IsPaused = _flow.IsPaused || _flow.State is not (FlowState.Attract or FlowState.Play);
         _select!.ShowChoice(_picker.Chosen);
-        _ring!.Progress = _confirm.Progress;
+        // The letter lights up instead, or the mark would hide it.
+        _crosshair!.Visible = HasCrosshair && !(_flow.State == FlowState.Initials && RingPlace != null);
+        _ring!.Place = RingPlace;
+        _ring.Progress = _flow.State == FlowState.Initials ? _letterHold.Progress : _confirm.Progress;
         _lostHand!.ShowPatience(_flow.IsPaused, _flow.PatienceLeft);
     }
 
@@ -133,7 +172,12 @@ public partial class GameRoot : Node
         {
             StartsVisit = _flow.State == FlowState.Attract && StartsVisit(delta),
             Confirmed = _flow.State != FlowState.Attract && Confirms(delta),
-            ScreenDone = _flow.State == FlowState.Tutorial ? _guide.IsDone : _flow.State == FlowState.Play && IsFightOver,
+            ScreenDone = _flow.State switch
+            {
+                FlowState.Tutorial => _guide.IsDone,
+                FlowState.Initials => _entry.IsDone,
+                _ => IsFightOver
+            },
             AbsentSeconds = IsBotPlaying ? 0 : _router!.SecondsSincePresence,
             TrackerDown = _router!.TrackerDown && !IsBotPlaying,
             StaffReset = _wantsReset,
@@ -168,7 +212,27 @@ public partial class GameRoot : Node
         }
     }
 
-    private void BeginClip() => _battle!.Begin(_show.Sister, System.Environment.TickCount, BotProfile.Strong, _show.StartsAt);
+    private void StepInitials(double delta)
+    {
+        var aim = _router!.AimNormalized;
+        var cell = InitialsEntry.CellAt(aim.X, aim.Y);
+        var isHand = _router.Source == InputSource.Gesture && _router.Reading.IsTracked;
+        var isClicked = _router.ConfirmPressed && _confirm.AcceptsClicks;
+        if (_letterHold.Step(delta, cell, isHand && _router.ShootHeld, isHand && !_router.ShootHeld) || isClicked)
+        {
+            _entry.Choose(cell);
+        }
+
+        _entry.Step(delta);
+        _initials!.PointAt(cell);
+    }
+
+    private void BeginClip()
+    {
+        // Every time: a new day may have begun since.
+        _attract!.ShowScores(_log, DateTime.Now);
+        _battle!.Begin(_show.Sister, System.Environment.TickCount, BotProfile.Strong, _show.StartsAt);
+    }
 
     private bool Confirms(double delta)
     {
@@ -186,6 +250,13 @@ public partial class GameRoot : Node
     /// <summary>Runs once when the state has changed.</summary>
     private void OpenScreen()
     {
+        if (_shown == FlowState.Initials && _session != null && _entry.Result is { } initials)
+        {
+            _session = _log.Sign(_session, initials);
+            SaveSessions();
+        }
+
+        _shown = _flow.State;
         _confirm.Reset();
         // Off first: a reset on the attract screen starts a new look too.
         _router!.LooksForPalm = false;
@@ -206,15 +277,23 @@ public partial class GameRoot : Node
                 _picker.Reset();
                 break;
             case FlowState.Intro:
-                _sister = _picker.ChosenOr(_plays[(int)SisterId.Tansy], _plays[(int)SisterId.Oda]);
+                _sister = _picker.ChosenOr(_log.Plays(SisterId.Tansy, DateTime.Now), _log.Plays(SisterId.Oda, DateTime.Now));
                 _intro!.ShowSister(_sister);
                 break;
             case FlowState.Play:
-                _plays[(int)_sister]++;
+                _session = null;
                 _battle!.Begin(_sister, Launch.Options.Seed ?? System.Environment.TickCount, _bot, IsBossFight ? BossSecond : 0);
                 break;
             case FlowState.Results when _battle!.Battle is { } battle:
-                _results!.ShowResult(SessionResult.Of(battle));
+                StoreSession(SessionResult.Of(battle));
+                break;
+            case FlowState.Initials:
+                _entry.Reset();
+                _letterHold.Reset();
+                break;
+            case FlowState.Leaderboard:
+                // The board of the day of the fight, also after midnight.
+                _leaderboard!.ShowBoard(_log, _session, _session?.At ?? DateTime.Now);
                 break;
         }
 
@@ -223,9 +302,59 @@ public partial class GameRoot : Node
         _intro!.Visible = _flow.State == FlowState.Intro;
         _hud!.Visible = _flow.State == FlowState.Play;
         _results!.Visible = _flow.State == FlowState.Results;
-        _crosshair!.Visible = _flow.State is FlowState.Tutorial or FlowState.Select or FlowState.Play or FlowState.Initials && !IsBotPlaying;
-        _ring!.FollowsAim = _crosshair.Visible;
+        _initials!.Visible = _flow.State == FlowState.Initials;
+        _leaderboard!.Visible = _flow.State == FlowState.Leaderboard;
     }
+
+    /// <summary>Every finished fight is kept at once, so its score is safe even when the player walks away.</summary>
+    private void StoreSession(SessionResult result)
+    {
+        if (result.Outcome == SessionOutcome.Running || _bot != null)
+        {
+            // Skipped by the staff, or played by nobody.
+            _flow.AsksForInitials = false;
+            _results!.ShowResult(result, 0);
+            return;
+        }
+
+        _session = new SessionRecord(result.Score, result.Sister, result.Outcome, DateTime.Now);
+        _log.Add(_session);
+        SaveSessions();
+        _flow.AsksForInitials = _log.IsOnBoard(_session);
+        _results!.ShowResult(result, _log.RankOf(_session));
+    }
+
+    private void SaveSessions()
+    {
+        _store.Save(_log);
+        ReportStore();
+    }
+
+    private void ReportStore()
+    {
+        if (_store.Problem != null)
+        {
+            GD.PushWarning($"Scores: {_store.Problem}");
+        }
+    }
+
+    private void OnClearHeld()
+    {
+        // A session may be only in memory, because the disk was in trouble when it ended.
+        if ((_log.Sessions.Count > 0 && !_store.Save(_log)) || !_store.SetAside(DateTime.Now))
+        {
+            ReportStore();
+            return;
+        }
+
+        _log.Clear();
+        _session = null;
+        _attract!.ShowScores(_log, DateTime.Now);
+        _leaderboard!.ShowBoard(_log, null, DateTime.Now);
+    }
+
+    /// <summary>The launcher starts the game again after every other exit code (docs/BOOTH.md section 7).</summary>
+    private void OnQuitHeld() => GetTree().Quit(QuitExitCode);
 
     private void OnResetPressed() => _wantsReset = true;
 

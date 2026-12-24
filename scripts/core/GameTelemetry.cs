@@ -47,6 +47,12 @@ public partial class GameTelemetry : Node
             json.WriteBoolean("solved", _root.Tutorial.IsSolved);
         }
 
+        if (_root.State == FlowState.Initials)
+        {
+            json.WriteString("letters", _root.Initials.Letters);
+        }
+
+        json.WriteNumber("sessions", _root.Log.Sessions.Count);
         if (_view?.Battle is not { } battle)
         {
             return;

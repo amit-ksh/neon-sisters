@@ -9,12 +9,36 @@ public partial class StaffKeys : Node
     private static readonly StringName ResetAction = "staff_reset";
     private static readonly StringName SkipAction = "staff_skip";
     private static readonly StringName FullscreenAction = "fullscreen_toggle";
+    private static readonly StringName ClearAction = "staff_clear";
+    private static readonly StringName QuitAction = "staff_quit";
+
+    private readonly KeyHold _clear = new(2.0);
+    private readonly KeyHold _quit = new(1.0);
 
     /// <summary>F9: back to attract at once.</summary>
     public event Action? ResetPressed;
 
     /// <summary>F10: on to the next screen.</summary>
     public event Action? SkipPressed;
+
+    /// <summary>F8, held for 2 s: empty the score board.</summary>
+    public event Action? ClearHeld;
+
+    /// <summary>Esc, held for 1 s: close the game.</summary>
+    public event Action? QuitHeld;
+
+    public override void _Process(double delta)
+    {
+        if (_clear.Step(delta, Input.IsActionPressed(ClearAction)))
+        {
+            ClearHeld?.Invoke();
+        }
+
+        if (_quit.Step(delta, Input.IsActionPressed(QuitAction)))
+        {
+            QuitHeld?.Invoke();
+        }
+    }
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {

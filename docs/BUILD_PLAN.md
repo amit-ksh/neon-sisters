@@ -67,12 +67,12 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 - Junie prompt: "Do step 7 of docs/BUILD_PLAN.md: attract, calibration and tutorial."
 
 ### Step 8: Initials, score list, session rules
-- [ ] Tests: today's top 10, ties, rank outside the top 10, new day, tally, best three, atomic save, damaged file, word filter, initials timer, initials saved when the hand is gone.
-- [ ] Replay enters three letters by hand; the entry is on the board after a restart.
-- [ ] F8 (2 s) empties the board and keeps the old file, F9 resets, Esc (1 s) quits with code 10.
-- [ ] Attract shows today's best three and the sister tally.
-- [ ] Results show rank and brag line.
-- [ ] **Playable:** the full booth loop, three times in a row.
+- [x] Tests: today's top 10, ties, rank outside the top 10, new day, tally, best three, atomic save, damaged file, word filter, initials timer, initials saved when the hand is gone.
+- [x] Replay enters three letters by hand; the entry is on the board after a restart.
+- [x] F8 (2 s) empties the board and keeps the old file, F9 resets, Esc (1 s) quits with code 10.
+- [x] Attract shows today's best three and the sister tally.
+- [x] Results show rank and brag line.
+- [x] **Playable:** the full booth loop, three times in a row.
 - Junie prompt: "Do step 8 of docs/BUILD_PLAN.md: initials and score list."
 
 ## Phase 4: the painting

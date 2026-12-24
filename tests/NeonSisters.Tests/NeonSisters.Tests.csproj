@@ -100,6 +100,12 @@
     <Compile Include="..\..\scripts\core\TutorialGuide.cs" Link="core\TutorialGuide.cs" />
     <Compile Include="..\..\scripts\core\TutorialInput.cs" Link="core\TutorialInput.cs" />
     <Compile Include="..\..\scripts\core\TutorialPicture.cs" Link="core\TutorialPicture.cs" />
+    <Compile Include="..\..\scripts\core\BragLine.cs" Link="core\BragLine.cs" />
+    <Compile Include="..\..\scripts\core\InitialsEntry.cs" Link="core\InitialsEntry.cs" />
+    <Compile Include="..\..\scripts\core\KeyHold.cs" Link="core\KeyHold.cs" />
+    <Compile Include="..\..\scripts\core\SessionLog.cs" Link="core\SessionLog.cs" />
+    <Compile Include="..\..\scripts\core\SessionRecord.cs" Link="core\SessionRecord.cs" />
+    <Compile Include="..\..\scripts\core\SessionStore.cs" Link="core\SessionStore.cs" />
     <Compile Include="..\..\scripts\core\SessionResult.cs" Link="core\SessionResult.cs" />
     <Compile Include="..\..\scripts\core\InputSource.cs" Link="core\InputSource.cs" />
     <Compile Include="..\..\scripts\core\InputArbiter.cs" Link="core\InputArbiter.cs" />

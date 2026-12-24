@@ -55,6 +55,12 @@ public sealed partial class Battle
     public ReadOnlySpan<BattleEvent> Events => _events.Items;
     public int EnemiesAlive { get; private set; }
 
+    /// <summary>Hits that got through the guard.</summary>
+    public int HitsTaken { get; private set; }
+
+    /// <summary>The most machines that fell in one blow, everything that burst with them included.</summary>
+    public int MostAtOnce { get; private set; }
+
     /// <summary>1 to 3.</summary>
     public int Beat => _part?.Beat ?? 1;
 
@@ -74,6 +80,7 @@ public sealed partial class Battle
 
         Elapsed += deltaSeconds;
         var multiplier = Score.Multiplier;
+        var kills = Score.Kills;
         StepPlayer(deltaSeconds, input.GuardHeld);
         StepLevel(deltaSeconds);
         StepPowers(deltaSeconds, input.SpecialPressed);
@@ -83,6 +90,7 @@ public sealed partial class Battle
         StepEnemies(enemySeconds, deltaSeconds);
         StepForeman(enemySeconds, deltaSeconds);
         StartNextAttack(enemySeconds);
+        MostAtOnce = Math.Max(MostAtOnce, Score.Kills - kills);
         if (Score.Multiplier != multiplier)
         {
             Raise(BattleEventKind.MultiplierChanged, Vector3.Zero, Score.Multiplier);

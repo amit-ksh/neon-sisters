@@ -3,13 +3,12 @@ using NeonSisters.Core;
 
 namespace NeonSisters.UI;
 
-/// <summary>The ring that fills while a fist is held in a menu: round the crosshair, or below the text of a screen without one.</summary>
+/// <summary>The ring that fills while a fist is held in a menu: round the crosshair, or at a place of its own.</summary>
 public partial class HoldRing : Control
 {
     private const float Radius = 74f;
     private const float Thickness = 16f;
     private const float InkEdge = 5f;
-    private const float RestingHeight = 0.87f;
 
     private static readonly Color Lime = new("b7f03a");
     private static readonly Color Ink = new("14101a");
@@ -17,8 +16,8 @@ public partial class HoldRing : Control
     private InputRouter? _router;
     private double _progress;
 
-    /// <summary>False on screens without a crosshair.</summary>
-    public bool FollowsAim { get; set; } = true;
+    /// <summary>Share of the screen on screens where it does not follow the crosshair.</summary>
+    public Vector2? Place { get; set; }
 
     /// <summary>0 to 1.</summary>
     public double Progress
@@ -36,7 +35,7 @@ public partial class HoldRing : Control
 
     public override void _Draw()
     {
-        var centre = FollowsAim ? _router!.AimPoint - GlobalPosition : Size * new Vector2(0.5f, RestingHeight);
+        var centre = Place is { } place ? Size * place : _router!.AimPoint - GlobalPosition;
         var top = -Mathf.Pi / 2;
         DrawArc(centre, Radius, 0, Mathf.Tau, 64, Ink, Thickness + 2 * InkEdge, true);
         DrawArc(centre, Radius, top, top + Mathf.Tau * (float)Progress, 64, Lime, Thickness, true);

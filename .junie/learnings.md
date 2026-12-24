@@ -75,3 +75,7 @@ Each rule: the rule, why, and where it was learned.
 - **Whatever stands for "nothing is wrong" must not count as "the player did it".** Why: a missing hand guards in the fight, so in the tutorial it solved the picture that asks for an open palm. (step 7, review)
 - **`DrawColoredPolygon([..])` and other calls with a new array make garbage in every `_Draw`.** Keep the array in a field. (step 7, review)
 - **A test that counts allocated bytes measures a second time before it fails.** Why: the .NET runtime itself allocates now and then, once. What our code allocates comes back when the same fight is played again. (step 7)
+- **"Could not read" is not "empty".** Remember it, and never write over the file until its content has been taken over or set aside. Why: a scanner that held the score file for a second at the start would have cost a whole day of scores. (step 8, review)
+- **Everything that shows "today" asks for the date again while it is shown, and a visit has one date.** Why: attract kept yesterday's board all night, and a visit over midnight ended on an empty board. (step 8, review)
+- **Setting a file aside must not replace the one that was set aside before.** (step 8, verify)
+- **Draw a mark beside or around what the player reads, never on it.** Why: the crosshair hid the letter that was being chosen, and the hold ring hid scores. (step 8, review)

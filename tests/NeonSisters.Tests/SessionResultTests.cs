@@ -16,6 +16,6 @@ public class SessionResultTests
         battle.Score.CountKill();
         battle.Score.CountKill();
         battle.Score.LoseCombo();
-        Assert.Equal(new SessionResult(SisterId.Oda, SessionOutcome.Running, 600, 3, 2), SessionResult.Of(battle));
+        Assert.Equal(new SessionResult(SisterId.Oda, SessionOutcome.Running, 600, 3, 2, 0, 0), SessionResult.Of(battle));
     }
 }

@@ -1,42 +1,60 @@
 using System;
+using System.Globalization;
+using System.IO;
 using Godot;
+using NeonSisters.Core;
 
 namespace NeonSisters.Gestures;
 
 /// <summary>
-/// Autoload "Gestures". Receives hand packets from gesture/hand_server.py over UDP and keeps the newest one.
-/// In the editor/dev builds it also starts the sidecar automatically (if gesture/.venv exists) and stops it on exit.
+/// Autoload "Gestures". Receives hand packets from gesture/hand_server.py over UDP and passes every good one on.
+/// Also starts that program (if gesture/.venv exists), starts it again when it stops, and ends it on exit.
 /// </summary>
 public partial class GestureClient : Node
 {
-    private const string SidecarPython = "res://gesture/.venv/Scripts/python.exe";
-    private const string SidecarScript = "res://gesture/hand_server.py";
+    private const string TrackerPython = "res://gesture/.venv/Scripts/python.exe";
+    private const string TrackerScript = "res://gesture/hand_server.py";
+    private const string ManualHint = "Start it by hand with gesture/run_gesture.ps1, or use the mouse.";
 
     private readonly PacketPeerUdp _udp = new();
-    private readonly HandFrame _frame = new();
-    private double _lastPacketAt = double.NegativeInfinity;
-    private double _rateWindowStart;
-    private int _packetsInWindow;
-    private int _sidecarPid = -1;
+    private readonly RestartPolicy _restarts = new();
+    private readonly PacketRate _rate = new();
+    private readonly SenderLock _sender = new();
+    private readonly Func<bool> _isTrackerRunning;
+    private HandFrame _spare = new();
+    private int _trackerPid = -1;
+    private bool _managesTracker;
+    private bool _hasWarned;
 
-    [Export] public int Port { get; set; } = 4242;
-    [Export] public double HandLostTimeoutSeconds { get; set; } = 0.25;
+    public GestureClient() => _isTrackerRunning = () => _trackerPid > 0 && OS.IsProcessRunning(_trackerPid);
+
+    [Export] public int Port { get; set; } = LaunchOptions.DefaultPort;
     [Export] public bool AutoStartSidecar { get; set; } = true;
-    [Export] public bool LogPacketRate { get; set; }
 
-    public event Action? HandUpdated;
-    public event Action? HandLost;
+    /// <summary>A good packet has arrived. The frame is only valid until the next one.</summary>
+    public event Action<HandFrame>? FrameReceived;
 
-    public HandFrame Frame => _frame;
-    public HandSample PrimaryHand => _frame.Hands[0];
-    public bool HasHand { get; private set; }
+    /// <summary>The newest good packet.</summary>
+    public HandFrame Frame { get; private set; } = new();
+
     public bool IsListening { get; private set; }
-    public bool SidecarStarted => _sidecarPid > 0;
-    public int PacketsPerSecond { get; private set; }
+
+    /// <summary>True while the tracker program that this game started is running.</summary>
+    public bool OwnTrackerRunning { get; private set; }
+
+    /// <summary>Infinite before the first packet.</summary>
+    public double SecondsSincePacket { get; private set; } = double.PositiveInfinity;
+
+    public int PacketsPerSecond => _rate.PerSecond;
+
+    /// <summary>The camera is so slow that aiming suffers, usually because of too little light.</summary>
+    public bool IsRateLow => _rate.IsLow;
 
     public override void _Ready()
     {
         ProcessPriority = -200;
+        ProcessMode = ProcessModeEnum.Always;
+        Port = Launch.Options.Port;
         var error = _udp.Bind(Port, "127.0.0.1");
         IsListening = error == Error.Ok;
         if (!IsListening)
@@ -44,84 +62,113 @@ public partial class GestureClient : Node
             GD.PushWarning($"GestureClient: cannot bind UDP port {Port} ({error}). Gestures disabled, mouse still works.");
         }
 
-        if (AutoStartSidecar && IsListening && DisplayServer.GetName() != "headless" && OS.HasFeature("editor"))
-        {
-            TryStartSidecar();
-        }
+        _managesTracker = AutoStartSidecar && IsListening && !Launch.Options.NoSidecar
+            && DisplayServer.GetName() != "headless" && OS.HasFeature("editor") && HasTracker();
     }
 
     public override void _Process(double delta)
     {
-        var now = Time.GetTicksMsec() / 1000.0;
-        byte[]? newest = null;
+        SecondsSincePacket += delta;
+        _sender.Update(delta);
         while (_udp.GetAvailablePacketCount() > 0)
         {
-            newest = _udp.GetPacket();
-            _packetsInWindow++;
+            // Every datagram is judged by itself: rubbish must not hide the good packet before or after it.
+            if (!PacketParser.TryParse(_udp.GetPacket(), _spare) || !_sender.Accepts(_udp.GetPacketPort()))
+            {
+                continue;
+            }
+
+            (Frame, _spare) = (_spare, Frame);
+            SecondsSincePacket = 0;
+            _rate.Add();
+            _restarts.PacketArrived();
+            FrameReceived?.Invoke(Frame);
         }
 
-        if (newest != null && PacketParser.TryParse(newest, _frame))
+        _rate.Update(delta);
+        if (_managesTracker)
         {
-            _lastPacketAt = now;
-            if (_frame.HandCount > 0)
-            {
-                HasHand = true;
-                HandUpdated?.Invoke();
-            }
-            else
-            {
-                MarkHandLost();
-            }
-        }
-        else if (HasHand && now - _lastPacketAt > HandLostTimeoutSeconds)
-        {
-            MarkHandLost();
-        }
-
-        if (now - _rateWindowStart >= 1.0)
-        {
-            PacketsPerSecond = _packetsInWindow;
-            _packetsInWindow = 0;
-            _rateWindowStart = now;
-            if (LogPacketRate)
-            {
-                GD.Print($"GestureClient: {PacketsPerSecond} packets/s, hands={_frame.HandCount}");
-            }
+            KeepTrackerAlive(delta);
         }
     }
 
     public override void _ExitTree()
     {
         _udp.Close();
-        if (_sidecarPid > 0)
+        StopTracker();
+    }
+
+    private static bool HasTracker()
+    {
+        if (File.Exists(ProjectSettings.GlobalizePath(TrackerPython)) && File.Exists(ProjectSettings.GlobalizePath(TrackerScript)))
         {
-            OS.Kill(_sidecarPid);
-            _sidecarPid = -1;
+            return true;
+        }
+
+        GD.Print($"GestureClient: hand tracker not installed (run gesture/setup_gesture.ps1). {ManualHint}");
+        return false;
+    }
+
+    private void KeepTrackerAlive(double delta)
+    {
+        switch (_restarts.Update(delta, _isTrackerRunning))
+        {
+            case RestartAction.Start:
+                StartTracker();
+                break;
+            case RestartAction.Stop:
+                StopTracker();
+                break;
+        }
+
+        if (SecondsSincePacket <= 0)
+        {
+            _hasWarned = false;
+        }
+
+        if (OwnTrackerRunning && !_isTrackerRunning())
+        {
+            OwnTrackerRunning = false;
+            WarnOnce($"hand tracker stopped (exit code {OS.GetProcessExitCode(_trackerPid)}). It is started again until it works.");
         }
     }
 
-    private void MarkHandLost()
+    private void StartTracker()
     {
-        if (!HasHand)
+        _trackerPid = OS.CreateProcess(
+            ProjectSettings.GlobalizePath(TrackerPython),
+            [
+                ProjectSettings.GlobalizePath(TrackerScript),
+                "--port", Port.ToString(CultureInfo.InvariantCulture),
+                "--parent-pid", OS.GetProcessId().ToString(CultureInfo.InvariantCulture)
+            ]);
+        OwnTrackerRunning = _trackerPid > 0;
+        if (!OwnTrackerRunning)
         {
-            return;
+            WarnOnce("the hand tracker cannot be started.");
         }
-
-        HasHand = false;
-        HandLost?.Invoke();
+        else if (!_hasWarned)
+        {
+            GD.Print($"GestureClient: started the hand tracker (pid {_trackerPid}).");
+        }
     }
 
-    private void TryStartSidecar()
+    private void StopTracker()
     {
-        var python = ProjectSettings.GlobalizePath(SidecarPython);
-        var script = ProjectSettings.GlobalizePath(SidecarScript);
-        if (!System.IO.File.Exists(python) || !System.IO.File.Exists(script))
+        if (OwnTrackerRunning)
         {
-            GD.Print("GestureClient: sidecar not found (run gesture/setup_gesture.ps1). Start it manually or use the mouse.");
-            return;
+            OS.Kill(_trackerPid);
+        }
+    }
+
+    /// <summary>One line per outage, not one per try.</summary>
+    private void WarnOnce(string message)
+    {
+        if (!_hasWarned)
+        {
+            GD.PushWarning($"GestureClient: {message} {ManualHint}");
         }
 
-        _sidecarPid = OS.CreateProcess(python, new[] { script, "--port", Port.ToString(), "--parent-pid", OS.GetProcessId().ToString() });
-        GD.Print(_sidecarPid > 0 ? $"GestureClient: started hand tracking sidecar (pid {_sidecarPid})." : "GestureClient: failed to start sidecar.");
+        _hasWarned = true;
     }
 }

@@ -56,7 +56,7 @@ public class PacketParserTests
     {
         var frame = new HandFrame();
         var hand = "{\"side\":\"Left\",\"gesture\":\"Victory\",\"score\":1}";
-        Assert.True(Parse($"{{\"t\":1,\"hands\":[{hand},{hand},{hand}]}}", frame));
+        Assert.True(Parse($"{{\"t\":1,\"hands\":[{string.Join(",", Enumerable.Repeat(hand, HandFrame.MaxHands + 1))}]}}", frame));
         Assert.Equal(HandFrame.MaxHands, frame.HandCount);
         Assert.Equal(GestureKind.Victory, frame.Hands[1].Gesture);
     }
@@ -68,10 +68,17 @@ public class PacketParserTests
     [InlineData("{\"t\":1,\"hands\":{}}")]
     [InlineData("{\"t\":1,\"hands\":[{\"lm\":[1,2]}]}")]
     [InlineData("{\"t\":1,\"hands\":[")]
+    [InlineData("{\"t\":1}")]
+    [InlineData("{\"hands\":[]}")]
+    [InlineData("{\"t\":\"1\",\"hands\":[]}")]
+    [InlineData("{\"t\":-5,\"hands\":[]}")]
+    [InlineData("{\"t\":1e300,\"hands\":[]}")]
+    [InlineData("{\"t\":1,\"hands\":[{},5]}")]
+    [InlineData("{\"t\":1,\"hands\":[{\"lm\":[[1e99,0,0]]}]}")]
     public void MalformedPacketsReturnFalseAndClearTheFrame(string json)
     {
         var frame = new HandFrame();
-        Parse($"{{\"t\":1,\"hands\":[{{\"gesture\":\"Open_Palm\",\"score\":1}}]}}", frame);
+        Parse("{\"t\":1,\"hands\":[{\"gesture\":\"Open_Palm\",\"score\":1}]}", frame);
 
         Assert.False(Parse(json, frame));
         Assert.Equal(0, frame.HandCount);

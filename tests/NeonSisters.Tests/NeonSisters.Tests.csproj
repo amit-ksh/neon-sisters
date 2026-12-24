@@ -27,5 +27,31 @@
     <Compile Include="..\..\scripts\gestures\AimSmoother.cs" Link="gestures\AimSmoother.cs" />
     <Compile Include="..\..\scripts\gestures\GestureMath.cs" Link="gestures\GestureMath.cs" />
     <Compile Include="..\..\scripts\gestures\GestureActionMapper.cs" Link="gestures\GestureActionMapper.cs" />
+    <Compile Include="..\..\scripts\gestures\PacketClock.cs" Link="gestures\PacketClock.cs" />
+    <Compile Include="..\..\scripts\gestures\HandGeometry.cs" Link="gestures\HandGeometry.cs" />
+    <Compile Include="..\..\scripts\gestures\HandTracks.cs" Link="gestures\HandTracks.cs" />
+    <Compile Include="..\..\scripts\gestures\PrimaryHandSelector.cs" Link="gestures\PrimaryHandSelector.cs" />
+    <Compile Include="..\..\scripts\gestures\GestureStabilizer.cs" Link="gestures\GestureStabilizer.cs" />
+    <Compile Include="..\..\scripts\gestures\ActiveZone.cs" Link="gestures\ActiveZone.cs" />
+    <Compile Include="..\..\scripts\gestures\CalibrationTracker.cs" Link="gestures\CalibrationTracker.cs" />
+    <Compile Include="..\..\scripts\gestures\HandReading.cs" Link="gestures\HandReading.cs" />
+    <Compile Include="..\..\scripts\gestures\AimFollower.cs" Link="gestures\AimFollower.cs" />
+    <Compile Include="..\..\scripts\gestures\RestartPolicy.cs" Link="gestures\RestartPolicy.cs" />
+    <Compile Include="..\..\scripts\gestures\RestartAction.cs" Link="gestures\RestartAction.cs" />
+    <Compile Include="..\..\scripts\gestures\SenderLock.cs" Link="gestures\SenderLock.cs" />
+    <Compile Include="..\..\scripts\gestures\PacketRate.cs" Link="gestures\PacketRate.cs" />
+    <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
+    <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
+    <Compile Include="..\..\scripts\core\InputSource.cs" Link="core\InputSource.cs" />
+    <Compile Include="..\..\scripts\core\InputArbiter.cs" Link="core\InputArbiter.cs" />
+    <Compile Include="..\..\scripts\core\MouseActivity.cs" Link="core\MouseActivity.cs" />
+    <Compile Include="..\..\scripts\core\LaunchOptions.cs" Link="core\LaunchOptions.cs" />
+  </ItemGroup>
+
+  <!-- Data shared with the Python tracker: hand shapes, recordings, and the tracker itself for its settings. -->
+  <ItemGroup>
+    <None Include="..\..\gesture\poses.json" Link="data\poses.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\gesture\hand_server.py" Link="data\hand_server.py" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\*.jsonl" LinkBase="data\fixtures" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

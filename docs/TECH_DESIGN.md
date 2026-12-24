@@ -13,30 +13,32 @@ BotPlayer (pure) ── replaces Router input in attract mode and in balance tes
 
 ## 2. Input
 ### Existing, extended
-- `Gestures` (GestureClient): unchanged protocol, up to 4 hands per packet. New: `--no-sidecar` and `--port` switches. Every datagram is checked by itself, so rubbish never hides a good packet; a packet without a `hands` list is rubbish too.
+- `Gestures` (GestureClient): unchanged protocol, up to 4 hands per packet. New: `--no-sidecar` and `--port` switches. Every datagram is checked by itself, so rubbish never hides a good packet; a packet without a `hands` list or a time `t` is rubbish too.
 - `Router` (InputRouter): keeps `AimPoint`, `ShootPressed`, `ShieldHeld`, `SpecialPressed`. New members:
 
 | Member | Meaning |
 |---|---|
 | `bool ShootHeld` | fist or left button held |
 | `Vector2 AimNormalized` | 0..1 across the visible area |
-| `bool PlayerPresent` | a hand is tracked, or the mouse/keyboard was used within 19 s |
+| `bool PlayerPresent` | a hand is tracked, or the mouse/keyboard was used within 19 s (so the pause comes after 20 s, attract after 24 s) |
 | `double SecondsSincePresence` | for the lost-hand timer; stands still while the tracker is down |
 | `bool TrackerDown` | the hand is in charge but no packet has arrived for 1 s |
 | `bool ConfirmHeld` | `ShootHeld` or the `confirm` action |
 | `HandReading Reading` | position, size and shape of the player's hand; for calibration and the attract trigger only |
-| `GestureKind CurrentGesture`, `InputSource Source` | for the overlay and hints |
+| `GestureKind CurrentGesture`, `InputSource Source`, `ActiveZone Zone`, `int SelectedHand` | for the overlay and hints |
 | `void ApplyCalibration(ActiveZone zone, float handSize)`, `void ResetCalibration()` | set the aim zone and the size filter |
+| `bool LooksForPalm` | set while attract waits for a raised palm |
 
 Gameplay and menus read **only** `Router`. Staff keys are read by `StaffKeys`, which is not gameplay.
 
 ### Pure input classes
-`scripts/gestures/`: `HandPipeline` (runs all of the following, one packet or frame at a time), `PrimaryHandSelector`, `HandGeometry` (size, finger reading), `GestureStabilizer`, `GestureActionMapper`, `ActiveZone`, `AimSmoother`, `AimFollower`, `PacketClock`, `CalibrationTracker`, `PalmRaiseDetector`, `RestartPolicy`.
+`scripts/gestures/`: `HandPipeline` (runs all of the following, one packet or frame at a time), `HandTracks`, `PrimaryHandSelector`, `HandGeometry` (size, tilt, finger reading), `GestureStabilizer`, `GestureActionMapper`, `ActiveZone`, `ZoneFollower`, `AimSmoother`, `AimFollower`, `PacketClock`, `CalibrationTracker`, `PalmRaiseDetector`, `RestartPolicy`, `PacketRate`, `SenderLock`. `gesture/poses.json` holds the synthetic hands that both the Python tools and the C# tests use.
 `scripts/core/`: `InputArbiter` (hand or mouse, and how long the player has been gone), `MouseActivity`, `LaunchOptions`. Rules and numbers: GESTURES.md.
 
 ### Keeping the tracker alive
-- `hand_server.py` ends by itself when the camera gives no picture for 2 s (exit code 3) or cannot be opened (exit code 2).
-- `GestureClient` starts it again after 1 s, then 3 s, 10 s and from then on every 30 s, without a limit. 30 s of healthy running resets the pauses. It also restarts its own tracker if that runs but sends nothing for 5 s (30 s after a start, because loading takes time).
+- `hand_server.py` ends by itself when the camera gives no picture for 2 s (10 s for the first one, because some webcams start slowly; exit code 3) or cannot be opened (exit code 2).
+- The game listens to one tracker at a time. Another one is heard after 1 s of silence, because mixing two clocks would tear every timer apart.
+- `GestureClient` starts it (unless packets already arrive from one that was started by hand) and starts it again after 1 s, then 3 s, 10 s and from then on every 30 s, without a limit. 30 s of healthy running resets the pauses. It also restarts its own tracker if that runs but sends nothing for 5 s (30 s after a start, because loading takes time).
 - One warning in the log when the tracker is lost, not one per try.
 
 ## 3. Simulation (`scripts/gameplay/`, pure, `System.Numerics`)
@@ -103,7 +105,7 @@ Main (GameRoot)                      scenes/game/Main.tscn
 | `--port N` | other UDP port |
 | `--goto=select|play|boss|results|leaderboard` | start in a state |
 | `--sister=tansy|oda` | with `--goto=play` |
-| `--bot=0.0..1.0` | the bot plays |
+| `--bot=weak|average|strong` | the bot plays (GDD section 11) |
 | `--seed=N` | fixed randomness |
 | `--state-log=PATH` | one JSON line per 0.1 s and per event, for test probes |
 | `--bench=SECONDS` | print frame-time percentiles and quit |

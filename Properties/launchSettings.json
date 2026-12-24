@@ -8,10 +8,42 @@
       "launchBrowser": false,
       "nativeDebugging": false
     },
+    "Game (mouse only, no camera)": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Godot_v4.3-stable_mono_win64\\Godot_v4.3-stable_mono_win64.exe",
+      "commandLineArgs": "--path . -- --no-sidecar",
+      "workingDirectory": ".",
+      "launchBrowser": false,
+      "nativeDebugging": false
+    },
     "Editor": {
       "commandName": "Executable",
       "executablePath": "C:\\Godot_v4.3-stable_mono_win64\\Godot_v4.3-stable_mono_win64.exe",
       "commandLineArgs": "--path . --editor",
+      "workingDirectory": ".",
+      "launchBrowser": false,
+      "nativeDebugging": false
+    },
+    "Hand: fake (start the game without camera first)": {
+      "commandName": "Executable",
+      "executablePath": "gesture\\.venv\\Scripts\\python.exe",
+      "commandLineArgs": "gesture\\hand_server.py --fake",
+      "workingDirectory": ".",
+      "launchBrowser": false,
+      "nativeDebugging": false
+    },
+    "Hand: replay aim and fist (start the game without camera first)": {
+      "commandName": "Executable",
+      "executablePath": "gesture\\.venv\\Scripts\\python.exe",
+      "commandLineArgs": "gesture\\replay.py tests\\fixtures\\aim_fist.jsonl --loop",
+      "workingDirectory": ".",
+      "launchBrowser": false,
+      "nativeDebugging": false
+    },
+    "Hand: replay two hands (start the game without camera first)": {
+      "commandName": "Executable",
+      "executablePath": "gesture\\.venv\\Scripts\\python.exe",
+      "commandLineArgs": "gesture\\replay.py tests\\fixtures\\two_hands.jsonl --loop",
       "workingDirectory": ".",
       "launchBrowser": false,
       "nativeDebugging": false

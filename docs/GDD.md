@@ -70,18 +70,32 @@ Every attack is announced for at least 1.0 s: clear tell, time to react, readabl
 | **Boilerback**: a walking boiler with a riveted door | 10 | 6 | walks in at 1.8 m/s | **heavy** slam (1.4 s) | 400 |
 | **Boss: the Foreman**: a furnace with a clock face and two crane arms | 200 | 0 (door 12) | stands at 17 m, leans in to 10 m | see below | 5000 |
 
+### Sizes for hitting (start values, metres)
+| Target | Radius | Height of its centre |
+|---|---|---|
+| Clatterpail | 0.35 | 0.45 |
+| Lamplugger | 0.40 | 2.6–4.2, where it floats |
+| Carboy | 0.45 | 0.70 |
+| Boilerback | 0.90 | 1.10 |
+| Slag in the air | 0.25 | on its arc |
+| Foreman: clock face | 1.0 | 5.0 (4.2 while leaning in) |
+| Foreman: knuckle of the slamming arm | 0.6 | 2.6, 2.4 m left or right of his middle |
+| Foreman: furnace door | 1.1 | 2.0 |
+| Foreman: body | 2.0 | 3.0 |
+
 ### Exact meanings
 - **Distance** is measured along the street from the camera. The **front line** is 6 m away; runners stop there.
 - **Five lanes**, left to right: 1–5. At the front line they are at x = −2.4, −0.9, 0.6, 2.1, 3.6 m, at 26 m at −6.4, −3.0, 0.6, 4.2, 7.6 m, straight in between. The sister stands left of lane 1.
 - **Telegraph:** from the first sign until the attack lands or the slag leaves.
-- **Attack gap:** the shortest time between the starts of two telegraphs, from any enemies.
+- **Attack gap:** the shortest time between the starts of two telegraphs, from any enemies except the Foreman.
 - At most 2 enemies telegraph at the same time (3 during the boss). Two hits never land within 0.6 s of each other.
 
 ### The Foreman
-He arrives at 60 s and can be hurt from 61 s. The clock face takes full damage, the body 50 %. One swing hits him once, on the most valuable part under the ring.
+He arrives at 60 s in the middle of the street (lane 3) and can be hurt from 61 s. All damage goes to the same 200 HP: clock face and knuckle take 100 %, the open door 150 %, the body 50 %. One swing hits him once, on the first of these under the ring: knuckle, door, face, body. Powers that reach everything (Big Toll, Midnight, fireworks) count as the face.
+Between his attacks he rests **1.6 s**, from the hit to the next telegraph. After a cancelled slam the rest starts when the stun ends.
 - **Shift 1 (100–66 %):** left and right **arm slams** in turn (heavy, 1.6 s). For a slam he **leans in to 10 m**, so he is in Oda's close range. 10 damage to the glowing knuckle cancels the slam and stuns him for 2 s, still leaning in.
-- **Shift 2 (66–33 %):** the furnace door opens and stays open. It has 12 armour, then takes 150 %. Volleys of 3 slag lobs, plus 2 clatterpails every 6 s.
-- **Shift 3 (33–0 %):** overtime. Slams and volleys in turn with 20 % shorter pauses. A carboy every 5 s; its burst hurts him too.
+- **Shift 2 (66–33 %):** the furnace door opens and stays open. It has 12 armour, then takes 150 %. **Volleys**: one telegraph of 1.0 s, then 3 slag lobs 0.6 s apart. Plus 2 clatterpails every 6 s, from 24 m in lanes 1 and 5.
+- **Shift 3 (33–0 %):** overtime. Slams and volleys in turn, rests of 1.3 s. A carboy every 5 s, from 22 m in lanes 2 and 4 in turn; its burst hurts him too.
 - On death: the clock face shatters, the last bell rings, slow motion for 1.2 s.
 
 ## 8. The level: Night Road, three beats
@@ -143,9 +157,9 @@ A spawn waits while the limit in section 11 is reached, and is dropped when the 
 | Average | 55 % | 420 ms | 60 % | win 35–75 % |
 | Strong | 80 % | 280 ms | 90 % | win at least 90 % |
 
-The same targets hold for both sisters, and their average scores for the same bot are within 25 % of each other. "Shots that hit" is measured for Tansy on a clatterpail at 12 m; Oda's bot uses the same aim error.
+The same targets hold for both sisters, and their average scores for the same bot are within 25 % of each other. "Shots that hit" is measured for Tansy on a clatterpail at 12 m; the aim error is normally distributed, and Oda's bot uses the same one. Attract mode uses the strong bot.
 
-**Build step 6 may tune:** Foreman HP and pauses, damage of powers against him, attack gaps, spawn times and limits, points and target scores. **It may not touch:** telegraph times, health, guard and safety-net rules, session length, gestures.
+**Build step 6 may tune:** Foreman HP and rests, the sizes for hitting by up to 30 %, damage of powers against him, attack gaps, spawn times and limits, points and target scores. **It may not touch:** telegraph times, health, guard and safety-net rules, session length, gestures.
 
 ## 12. Out of scope
 Two-player split screen, movement, upgrades, saves other than the score list, languages. Two people share the booth by taking turns; the **sister tally** (total score per sister today) gives the crowd a team to cheer for. This costs one number per sister, unlike true two-player, which halves the tracking quality and the screen.

@@ -7,22 +7,23 @@ One step per task, in order. Each step must also pass the **standing checks**:
 4. A 300-frame headless run without real errors.
 5. Mouse and keyboard still work, and nothing breaks without a camera.
 
-**If time runs out, cut in this order:** sculpted-model slots, the Kuwahara pass, props of the third street, idle barks. Never cut: hand input, the booth loop, the score list.
+**If time runs out, cut in this order:** sculpted-model slots, the Kuwahara pass, props of the third street. Never cut: hand input, the booth loop, the score list.
 
 ## Phase 1: pick a sister, shoot with your hand, see a score
 ### Step 1: Solid hand input
 `HandPipeline` and everything in it, tracker settings and restarts, new Router members, `LaunchOptions`, `StateLogger`, realistic poses in `--fake`, `gesture/replay.py`, `--record`, fixtures.
-- [ ] Unit tests cover every number in GESTURES.md sections 2 and 3. Changing one of them makes a test fail.
-- [ ] All fixtures run through `HandPipeline` in unit tests at 15 and 30 fps, with a hand as big as at 1.5 m (0.08).
-- [ ] Two hands: swapped order in every packet, one packet without the player's hand, and one hand sweeping past the other never move the aim to the wrong hand (test and replay).
-- [ ] `replay.py` plays the fixtures over UDP and the state log shows the expected actions for each.
-- [ ] Garbage between good packets changes nothing. No packets for 1 s sets `TrackerDown`; the tracker ends when the camera stops.
-- [ ] `--no-sidecar` starts no Python process.
+- [x] Unit tests cover every number in GESTURES.md sections 2 and 3, including the tracker settings in `hand_server.py`. Changing one of them makes a test fail. (Menu hold belongs to step 3, aim assist to step 2.)
+- [x] All fixtures run through `HandPipeline` in unit tests at 15 and 30 fps, with a hand as big as at 1.4 m (0.08).
+- [x] Two hands: swapped order in every packet, one packet without the player's hand, and one hand sweeping past the other never move the aim to the wrong hand (test and replay).
+- [x] The player changes hands (60 cm apart): the aim is back within 1 s (test).
+- [x] `replay.py` plays the fixtures over UDP and the state log shows the expected actions for each.
+- [x] Garbage between good packets changes nothing. No packets for 1 s sets `TrackerDown`; the tracker ends when the camera stops.
+- [x] `--no-sidecar` starts no Python process.
 - Junie prompt: "Do step 1 of docs/BUILD_PLAN.md following docs/GESTURES.md and TECH_DESIGN.md section 2."
 
 ### Step 2: Battle core
 Pure `Battle` with both sisters' basic attacks, clatterpails, score, combo, vitals, session clock; `BattleView` with simple shapes; crosshair in cream and ink instead of pink and cyan.
-- [ ] Tests: 8 shots/s, 0.80 s swing, Oda's close and far damage, ring hits several enemies, combo tiers and reset, damage and invulnerability, safety net before 60 s, end at 0 pips after it.
+- [ ] Tests: 8 shots/s, 0.80 s swing, Oda's close and far damage, ring hits several enemies, combo tiers and reset, damage and invulnerability, safety net before 60 s, end at 0 pips after it, aim assist.
 - [ ] 20 presses give exactly 20 presses in the simulation at 30, 60 and 144 fps (`StepInput`).
 - [ ] 10 simulated minutes allocate nothing per step after warm-up (test).
 - [ ] With the mouse and with a replayed hand, clatterpails die and the score on screen rises.
@@ -68,7 +69,8 @@ Lamplugger with lobbed slag, carboy, boilerback, `AttackDirector`, `WaveScript`,
 ### Step 8: Initials, score list, session rules
 - [ ] Tests: today's top 10, ties, rank outside the top 10, new day, tally, best three, atomic save, damaged file, word filter, initials timer, initials saved when the hand is gone.
 - [ ] Replay enters three letters by hand; the entry is on the board after a restart.
-- [ ] F8 (2 s) empties the board and keeps the old file, F9 resets, Esc (1 s) quits with code 10, M mutes.
+- [ ] F8 (2 s) empties the board and keeps the old file, F9 resets, Esc (1 s) quits with code 10.
+- [ ] Attract shows today's best three and the sister tally.
 - [ ] Results show rank and brag line.
 - [ ] **Playable:** the full booth loop, three times in a row.
 - Junie prompt: "Do step 8 of docs/BUILD_PLAN.md: initials and score list."
@@ -94,17 +96,18 @@ Three beats, lights, fog, sky, backdrop, camera rail.
 - [ ] Every animation in CHARACTERS.md except run exists in code; every enemy has walk, telegraph, attack, hurt and break-apart states.
 - [ ] A test `.glb` with the contract in CHARACTERS.md replaces a sister without code changes.
 - [ ] Nothing resembles the "never" list in CHARACTERS.md.
+- [ ] The contrast check of step 10 is repeated with the painted clatterpail.
 - Junie prompt: "Do step 11 of docs/BUILD_PLAN.md: built characters, enemies and the boss."
 
 ### Step 12: Drawn FX and game feel
 Flipbook pool, all rows of ART_STYLE.md section 6, hit-stop, shake, slow motion, `--calm`.
 - [ ] Each event in the table has its drawing, on the frame of the event.
-- [ ] No effect covers more than a quarter of the picture for over 0.15 s; full-frame drawings are at least 6 s apart and absent with `--calm`. The flash limit holds on recordings of both ultimates.
+- [ ] No effect covers more than a quarter of the picture for over 0.15 s; full-frame drawings are at least 6 s apart and absent with `--calm`. The flash limit of ART_STYLE.md section 6 holds on recordings of both ultimates and of the boss fight (measured by a script).
 - [ ] **Playable:** a full session that looks painted from start to end.
 - Junie prompt: "Do step 12 of docs/BUILD_PLAN.md: drawn FX and game feel."
 
 ### Step 13: Painted UI
-HUD, select, results, initials, board, crosshair, lost-hand screen, low-light warning, fonts, `ui_paint`.
+HUD, attract with the painted logo and hand, tutorial pictures, select, results, initials, board, crosshair, lost-hand screen, low-light warning, fonts, `ui_paint`.
 - [ ] No text under 32 px at 1080p; logo, score, multiplier and top three at least 84 px; no text cut off at 1280×720, 1920×1080 and 1920×1200.
 - [ ] ✌ picture the first time the Clapper reaches 50 and in the finale.
 - Junie prompt: "Do step 13 of docs/BUILD_PLAN.md: painted UI."
@@ -114,6 +117,7 @@ HUD, select, results, initials, board, crosshair, lost-hand screen, low-light wa
 Synth script, `AudioDirector`, `BarkTable`, `BarkPicker`, music changes, ducking, subtitles, `ASSET_TODO.md`.
 - [ ] Every file in AUDIO.md exists as a placeholder and is played by its event; a test checks that the bark table has 30 lines per sister and matches the files.
 - [ ] No sound peaks above −1 dBFS; music loops close without a jump; dropping in an `.ogg` or `.mp3` with the same name replaces the placeholder after an import (tested).
+- [ ] M mutes. The other sister's answer follows on the results screen.
 - [ ] ASSET_TODO.md lists every human asset with prompt, settings and path.
 - Junie prompt: "Do step 14 of docs/BUILD_PLAN.md: audio and ASSET_TODO."
 

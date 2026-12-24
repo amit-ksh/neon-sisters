@@ -10,5 +10,5 @@ public enum GestureKind
     ThumbUp,
     ThumbDown,
     Victory,
-    ILoveYou
+    LoveYou
 }

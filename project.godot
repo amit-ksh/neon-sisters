@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Gestures="*res://scripts/gestures/GestureClient.cs"
 Router="*res://scripts/core/InputRouter.cs"
+Telemetry="*res://scripts/core/StateLogger.cs"
 
 [display]
 

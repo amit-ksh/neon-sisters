@@ -4,7 +4,8 @@ Runs the MediaPipe Tasks GestureRecognizer and sends one JSON packet per camera 
 {"t":ms,"hands":[{"side":"Left|Right","gesture":"Open_Palm|...|None","score":0.0-1.0,"lm":[[x,y,z] x21]}]}
 Coordinates are normalised and in selfie (mirrored) space: x=0 is the left of the screen the player sees.
 
-Usage: run_gesture.ps1 [--camera N] [--preview] [--seconds N] [--fake] [--port 4242]
+Usage: run_gesture.ps1 [--camera N] [--preview] [--seconds N] [--fake] [--port 4242] [--record FILE]
+Exit codes: 2 = the camera cannot be opened, 3 = the camera stopped sending pictures. The game starts it again.
 """
 from __future__ import annotations
 
@@ -14,14 +15,26 @@ import math
 import os
 import socket
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
+
+from poses import make_hand
 
 HERE = Path(__file__).resolve().parent
 MODEL_PATH = HERE / "models" / "gesture_recognizer.task"
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/gesture_recognizer/"
              "gesture_recognizer/float16/latest/gesture_recognizer.task")
+# As many as HandFrame.MaxHands: with 2, two spectators' hands would lock the player out, because MediaPipe stops
+# searching once it has its number.
+MAX_HANDS = 4
+# Default is 0.5. With 0.3 far fewer hands are lost when they close to a fist (docs/RESEARCH.md, M1).
+CONFIDENCE = 0.3
+CAMERA_TIMEOUT_SECONDS = 2.0
+CAMERA_START_SECONDS = 10.0  # some webcams take a while to send their first picture
+EXIT_NO_CAMERA = 2
+EXIT_CAMERA_STOPPED = 3
 HAND_CONNECTIONS = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8), (5, 9), (9, 10),
                     (10, 11), (11, 12), (9, 13), (13, 14), (14, 15), (15, 16), (13, 17), (17, 18),
                     (18, 19), (19, 20), (0, 17)]
@@ -35,6 +48,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--preview", action="store_true", help="show the camera with the hand skeleton")
     p.add_argument("--seconds", type=float, default=0, help="exit after N seconds (0 = run forever)")
     p.add_argument("--fake", action="store_true", help="no camera: send a synthetic hand moving in a circle")
+    p.add_argument("--record", type=Path, help="also write every packet to this file (hand points only, no pictures)")
     p.add_argument("--parent-pid", type=int, default=0, help="exit when this process exits (set by Godot)")
     return p.parse_args()
 
@@ -67,10 +81,35 @@ def ensure_model() -> None:
 
 
 def fake_hands(t: float) -> list[dict]:
-    cx, cy = 0.5 + 0.25 * math.cos(t), 0.5 + 0.2 * math.sin(t)
-    lm = [[round(cx + 0.03 * math.cos(i), 4), round(cy + 0.03 * math.sin(i), 4), 0.0] for i in range(21)]
-    gesture = "Closed_Fist" if int(t) % 3 == 0 else "Open_Palm"
-    return [{"side": "Right", "gesture": gesture, "score": 0.95, "lm": lm}]
+    """An open hand that circles over most of the screen and closes to a fist every third second."""
+    shape = "Closed_Fist" if int(t) % 3 == 0 else "Open_Palm"
+    return [make_hand(shape, 0.5 + 0.12 * math.cos(t), 0.5 + 0.10 * math.sin(t), gesture=shape, score=0.95)]
+
+
+class CameraWatchdog:
+    """Ends the program when a read from the camera hangs or keeps failing: an unplugged camera never comes back
+    in the same process, a new process finds it."""
+
+    def __init__(self) -> None:
+        self._waiting_since: float | None = None
+        self._limit = CAMERA_START_SECONDS
+        threading.Thread(target=self._watch, daemon=True).start()
+
+    def waiting(self) -> None:
+        if self._waiting_since is None:
+            self._waiting_since = time.monotonic()
+
+    def got_picture(self) -> None:
+        self._waiting_since = None
+        self._limit = CAMERA_TIMEOUT_SECONDS
+
+    def _watch(self) -> None:
+        while True:
+            time.sleep(0.25)
+            since = self._waiting_since
+            if since is not None and time.monotonic() - since > self._limit:
+                print(f"ERROR: no picture from the camera for {self._limit:g} s.", file=sys.stderr, flush=True)
+                os._exit(EXIT_CAMERA_STOPPED)
 
 
 def main() -> int:
@@ -79,7 +118,7 @@ def main() -> int:
     target = (args.host, args.port)
     frames = 0
 
-    cap = recognizer = None
+    cap = recognizer = watchdog = None
     cv2 = mp = None
     if not args.fake:
         import cv2  # noqa: F811
@@ -94,18 +133,21 @@ def main() -> int:
             cap = cv2.VideoCapture(args.camera)
         if not cap.isOpened():
             print(f"ERROR: cannot open camera {args.camera}. Try --camera 1 or --fake.", file=sys.stderr, flush=True)
-            return 2
+            return EXIT_NO_CAMERA
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
         options = vision.GestureRecognizerOptions(
             base_options=mp_python.BaseOptions(model_asset_path=str(MODEL_PATH)),
             running_mode=vision.RunningMode.VIDEO,
-            num_hands=2,
-            min_hand_detection_confidence=0.5,
-            min_hand_presence_confidence=0.5,
-            min_tracking_confidence=0.5)
+            num_hands=MAX_HANDS,
+            min_hand_detection_confidence=CONFIDENCE,
+            min_hand_presence_confidence=CONFIDENCE,
+            min_tracking_confidence=CONFIDENCE)
         recognizer = vision.GestureRecognizer.create_from_options(options)
+        watchdog = CameraWatchdog()
 
+    # Written line by line, so a recording is complete even when the tracker is stopped from outside.
+    record = args.record.open("w", encoding="utf-8", newline="\n", buffering=1) if args.record else None
     # Start the clock after camera/model setup (loading takes a few seconds).
     start = time.monotonic()
     last_parent_check = last_status = start
@@ -126,10 +168,12 @@ def main() -> int:
                 hands = fake_hands(now - start)
                 time.sleep(1 / 30)
             else:
+                watchdog.waiting()
                 ok, frame = cap.read()
                 if not ok:
                     time.sleep(0.01)
                     continue
+                watchdog.got_picture()
                 frame = cv2.flip(frame, 1)  # selfie view: handedness and x match what the player sees
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 result = recognizer.recognize_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), t_ms)
@@ -157,7 +201,10 @@ def main() -> int:
                     if cv2.waitKey(1) == 27:
                         break
 
-            sock.sendto(json.dumps({"t": t_ms, "hands": hands}, separators=(",", ":")).encode(), target)
+            packet = json.dumps({"t": t_ms, "hands": hands}, separators=(",", ":"))
+            sock.sendto(packet.encode(), target)
+            if record is not None:
+                record.write(packet + "\n")
             frames += 1
             if now - last_status >= 2.0:
                 summary = ", ".join(f'{h["side"]}:{h["gesture"]}' for h in hands) or "no hands"
@@ -172,6 +219,8 @@ def main() -> int:
             cap.release()
         if args.preview and cv2 is not None:
             cv2.destroyAllWindows()
+        if record is not None:
+            record.close()
         sock.close()
     return 0
 

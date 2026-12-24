@@ -40,7 +40,7 @@ Collected 2026-12-24. **Read** = the page itself was opened. **Search** = only a
 | A9 | [Painterly look in The Signal From Tölva](https://www.gamedeveloper.com/art/achieving-a-painterly-look-in-the-signal-from-t-lva) | Read | Painterly feel can come from textures and a lean palette, without a filter |
 
 | A10 | [Godot 4.3 skeleton shader](https://raw.githubusercontent.com/godotengine/godot/4.3-stable/servers/rendering/renderer_rd/shaders/skeleton.glsl) | Read (design review) | Bones bend position, normal and tangent only; custom vertex data stays in the rest pose |
-| A11 | [WCAG 2.3.1, three flashes](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) | Search | At most 3 flashes a second; a flash is a change of 10 % of full brightness and back, over a quarter of the central view |
+| A11 | [WCAG 2.3.1, three flashes](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) | Search | At most 3 flashes a second. A flash is a change of 10 % of full brightness and back, on areas that add up to a quarter of any 10° of the view, or a change to and from saturated red |
 
 ## Booth
 | Ref | Source | How | What we took from it |
@@ -75,16 +75,17 @@ Consumed Endurance PDF at lri.fr (certificate error), Devpost "Killing Time", Mo
 | New files without an import (design review) | `.png`, `.wav`, `.glb`, `.ttf`: "No loader found for resource"; all load after `--headless --import` |
 
 ### M1: real hands at booth size
-**Data:** Google's [rock-paper-scissors sample](https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/rps_data_sample.zip) (125 photos each of rock, paper, scissors and other shapes; hands from all sides). No webcam was used. Each hand was shrunk to a chosen size, put on a plain 640×480 picture with sensor noise, and shown for 8 frames after 5 frames of an open palm, with the tracker in video mode.
+**Data:** Google's [rock-paper-scissors sample](https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/rps_data_sample.zip) (125 photos each of rock, paper, scissors and other shapes; hands from all sides). No webcam was used. Left out are 7 fists that the tracker does not find even in the full-size photo, so 368 remain. Each hand was shrunk to size 0.08, put on a plain 640×480 picture with sensor noise, and shown for 8 pictures after 5 pictures of an open palm, with the tracker in video mode. The last 5 of the 8 count: 1840 pictures.
 
 | Question | Result at hand size 0.08 (1.4 m) |
 |---|---|
-| Does the model name the shape? (score ≥ 0.55) | fist 6 %, palm 13 %, ✌ 19 % |
-| Does our finger rule? | fist 99.8 %, palm 100 %, ✌ 96 %; 2 of 1808 packets show one of the three as another |
-| Same at 0.065 (1.8 m), stricter fist rule | fist 97 %, palm 100 %, ✌ 97 % |
+| Is the hand tracked? (all confidences 0.3) | fist 95 %, palm 100 %, ✌ 99.5 % of the pictures |
+| Does the model name the shape? (score ≥ 0.55, tracked hands) | fist 6 %, palm 13 %, ✌ 19 % |
+| Does our finger rule? (tracked hands) | fist 99.8 %, palm 100 %, ✌ 96 %; 2 of 1808 pictures show one of the three as another |
+| Finger rule at size 0.065 (1.8 m), confidences 0.5, tracked hands | fist 99.5 %, palm 100 %, ✌ 96.5 % |
 | Tip distance ÷ middle joint distance from the wrist, 3D | curled 0.63–0.88, stretched 1.29–1.41 (5th–95th percentile) |
 | Other shapes (three fingers, pointing, thumbs) read as ✌ | 5 % |
-| Fist still tracked after the palm closes | confidences 0.5: 77 %. Detection 0.5, rest 0.3: 81 %. All 0.3: **96 %** |
+| Fist still tracked after the palm closes | confidences 0.5: 76 %. Detection 0.5, rest 0.3: 81 %. All 0.3: **95 %** |
 | Fist found without an open hand before it (0.5) | 38 % of photos |
 | Still hand, noise of landmark 9 | 0.1–0.3 camera pixels |
 | Time per picture on this CPU | 29 ms median, 50 ms at the 95th percentile |

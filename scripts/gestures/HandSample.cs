@@ -36,6 +36,14 @@ public sealed class HandSample
         Array.Clear(_landmarks);
     }
 
+    internal void MirrorX()
+    {
+        for (var index = 0; index < ValidLandmarks; index++)
+        {
+            _landmarks[index * FloatsPerLandmark] = 1f - _landmarks[index * FloatsPerLandmark];
+        }
+    }
+
     private static int CheckedOffset(int index)
     {
         if ((uint)index >= LandmarkCount)

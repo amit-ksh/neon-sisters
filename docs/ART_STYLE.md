@@ -79,7 +79,7 @@ One shadowed directional light. At most 6 small omni lights without shadows per 
 
 No effect may cover more than a quarter of the picture for longer than 0.15 s.
 
-**Flash limit:** in any second, at most 3 flashes that change a quarter of the picture or more by 10 % of full brightness or more (WCAG 2.3.1 [A11]). Many small sparks are fine; Tansy's fireworks light the sky softly, not frame by frame. Step 12 measures this on a recording.
+**Flash limit** (WCAG 2.3.1 [A11]): at most 3 flashes in any second. A flash is a change of 10 % of full brightness or more and back, or a change to and from alarm red, on areas that add up to **1.5 % of the picture** or more (a disc of 200 px at 1080p). That is a quarter of 10° of the view for someone 1.5 m from a 55-inch screen. So muzzle flashes and sparks stay smaller than that, Tansy's fireworks light the sky softly instead of frame by frame, and danger marks grow or close but never blink. Step 12 measures this on recordings.
 
 Game feel rules: many small answers instead of one big one [R15, R16]; every hit is confirmed on the frame it happens; hit-stop 30–60 ms and at most once per 0.6 s; shake falls off by itself and never moves the aim.
 
@@ -88,7 +88,7 @@ Torn paper strips and brush lettering on the painted world. **Fonts:** Caveat Br
 
 ## 8. Textures we make ourselves
 `tools/art/paint_textures.py` (numpy + OpenCV, fixed seeds) paints with thousands of simulated bristle strokes and writes:
-`strokes_world.png` (tileable; R tone per stroke, G hue shift per stroke, B bristle height, A edge), `strokes_fine.png`, `canvas_grain.png`, `sky_dusk.png`, `backdrop_city.png`, `fx_atlas.png` (4×4 cells per effect row set), `ink_noise.png`, `face_tansy.png` and `face_oda.png` (4 expressions each), plus poster and sign decals.
+`strokes_world.png` (tileable; R tone per stroke, G hue shift per stroke, B bristle height, A edge), `strokes_fine.png`, `canvas_grain.png`, `sky_dusk.png`, `backdrop_city.png`, `fx_atlas.png` (4×4 cells per effect row set), `ink_noise.png`, `face_tansy.png` and `face_oda.png` (4 expressions each), `logo.png`, `hands.png` (open hand, fist, ✌ and mouse as ink drawings on paper), `tutorial.png` (tin can, tomato, splat), plus poster and sign decals.
 
 ## 9. Image prompts (for later concept or key art)
 - **Key art:** "Original key art, two sisters back to back on a wet cobbled canal street at night in an industrial port city, one short and round in a mustard raincoat aiming a brass kettle, one tall in a long green coat with a bronze bell on a pole, tin machines closing in, canal of glowing molten bronze, orange street lamps, thick oil paint strokes, dark ink lines, cream fog, no text"

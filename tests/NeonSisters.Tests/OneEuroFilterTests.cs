@@ -61,6 +61,16 @@ public class OneEuroFilterTests
     }
 
     [Fact]
+    public void TheSecondSampleFollowsThePublishedFormula()
+    {
+        // From 0 to 1 in 0.1 s: speed 10, smoothed at 1 Hz to 10 * 0.38587 = 3.8587, so the cutoff is 1 + 2 * 3.8587
+        // = 8.7174 Hz and the share of the new value 1 / (1 + 1 / (2 pi * 8.7174 * 0.1)) = 0.84562.
+        var filter = new OneEuroFilter(1.0, 2.0);
+        filter.Filter(0, 0);
+        Assert.Equal(0.84562, filter.Filter(1, 0.1), 4);
+    }
+
+    [Fact]
     public void NonIncreasingTimestampReturnsPreviousOutput()
     {
         var filter = new OneEuroFilter();

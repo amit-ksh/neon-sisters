@@ -51,6 +51,8 @@ Created with ElevenLabs **Voice Design**, following its recommended prompt order
 
 **Rules:** at most one voice at a time; at least 4 s between barks (special, ultimate, win and lose interrupt); never the same line twice in a row; shoot quips at 25 % chance after a ×2 or higher tier-up.
 
+**End of a run:** victory plays a win line; time up and knocked out play a lose line (after time up with the `cheer` pose, she is proud all the same). 0.3 s after it, the other sister answers with a line of the same kind, spoken from off-screen. Skipping the screen cuts both.
+
 ### Tansy: Voice Design text
 "Native English, Northern English coastal intonation. Female, early 30s. Studio quality. Persona: gleeful tinkerer at a fair. Emotion: delighted, breathless, mischievous. A bright, slightly raspy mid-high voice with a crackle when she laughs; quick, bouncing rhythm, words tumbling over each other, sudden loud bursts, always warm and never cruel."
 Settings: stability 0.35, similarity 0.75, style 0.55, speaker boost on.

@@ -93,4 +93,4 @@ Every decision made without asking is in [PROGRESS.md](PROGRESS.md) under "Assum
 ## How it was built
 Developed for JetBrains Rider: the run menu starts the game, the game without a camera, the editor and the robot tracker, and Rider's own inspections (`tools/inspect.ps1`) had to report 0 findings before every commit. Rider's MCP server was off, so the inspections ran from the command line. Each step went through a fresh reviewer who had to prove every finding, fixes with tests, and a check against the acceptance criteria.
 
-Drafts, films and probes are in `D:\personal\apps\neon-sisters-drafts`, outside the repo; the folder is no longer needed. Two older files of yours are unused and were left in place: `scenes/boot/Boot.tscn` and `assets/shaders/painterly_bg.gdshader`.
+Drafts, films and probes were kept outside the repo and have been deleted. Two unused files from the project setup (`scenes/boot/Boot.tscn` and `assets/shaders/painterly_bg.gdshader`) were deleted too; git history still has them.

@@ -4,10 +4,14 @@ namespace NeonSisters.Fx;
 /// Says when something that was hit turns white for a moment. Tansy hits eight times a second, and that must not become
 /// a flicker: at most three flashes a second (docs/ART_STYLE.md section 6).
 /// </summary>
-public sealed class HitFlash
+/// <param name="spacing">Seconds from one flash to the next. Something big needs more.</param>
+public sealed class HitFlash(double spacing = HitFlash.Spacing)
 {
     public const double Seconds = 0.08;
     public const double Spacing = 0.35;
+
+    /// <summary>For the boss, who is hit all the time and fills a good part of the picture. Sparks show every single hit.</summary>
+    public const double LargeSpacing = 1.1;
 
     private double _sinceStart = double.PositiveInfinity;
 
@@ -17,7 +21,7 @@ public sealed class HitFlash
     public bool Step(double deltaSeconds, double secondsSinceHit)
     {
         _sinceStart += deltaSeconds;
-        if (secondsSinceHit < Seconds && _sinceStart >= Spacing)
+        if (secondsSinceHit < Seconds && _sinceStart >= spacing)
         {
             _sinceStart = 0;
         }

@@ -1,48 +1,29 @@
 using Godot;
+using NeonSisters.Fx;
 
 namespace NeonSisters.Gameplay;
 
-/// <summary>Simple pictures of both attacks until build step 12: a streak for each rivet, a growing ring for each swing.</summary>
+/// <summary>Rivets on their way: a brush streak from the kettle to the target, whose tail follows its head.</summary>
 public partial class AttackView : Node3D
 {
     private const int StreakCount = 4;
-    private const double StreakSeconds = 0.06;
-    private const double RingSeconds = 0.22;
-    private const float StreakWidth = 0.035f;
+    private const double StreakSeconds = 0.09;
 
-    private static readonly StandardMaterial3D Glow = new()
-    {
-        AlbedoColor = new Color("ffe0a0"),
-        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-        NoDepthTest = true
-    };
+    /// <summary>Half of the width, as a share of the distance to its middle.</summary>
+    private const float WidthShare = 0.013f;
 
-    private readonly MeshInstance3D[] _streaks = new MeshInstance3D[StreakCount];
-    private readonly double[] _streakAges = new double[StreakCount];
-    private readonly MeshInstance3D _ring = new();
+    private readonly Streak[] _streaks = new Streak[StreakCount];
     private BattleView? _battle;
     private SisterView? _sister;
-    private double _ringAge = RingSeconds;
-    private float _ringRadius;
     private int _nextStreak;
 
     public override void _Ready()
     {
-        for (var index = 0; index < StreakCount; index++)
-        {
-            _streakAges[index] = StreakSeconds;
-            _streaks[index] = new MeshInstance3D { Mesh = new BoxMesh(), MaterialOverride = Glow, Visible = false };
-            AddChild(_streaks[index]);
-        }
-
-        _ring.Mesh = new TorusMesh { InnerRadius = 0.93f, OuterRadius = 1f };
-        _ring.MaterialOverride = Glow;
-        _ring.RotationDegrees = new Vector3(90, 0, 0);
-        _ring.Visible = false;
-        AddChild(_ring);
+        OnEmptied();
         _battle = GetParent<BattleView>();
         _sister = GetNode<SisterView>("%SisterView");
         _battle.EventRaised += OnBattleEvent;
+        _battle.Emptied += OnEmptied;
     }
 
     public override void _ExitTree()
@@ -50,45 +31,50 @@ public partial class AttackView : Node3D
         if (_battle != null)
         {
             _battle.EventRaised -= OnBattleEvent;
+            _battle.Emptied -= OnEmptied;
         }
     }
 
     public override void _Process(double delta)
     {
-        for (var index = 0; index < StreakCount; index++)
+        if (_battle!.Battle == null)
         {
-            _streakAges[index] += delta;
-            _streaks[index].Visible = _streakAges[index] < StreakSeconds;
+            return;
         }
 
-        _ringAge += delta;
-        _ring.Visible = _ringAge < RingSeconds;
-        _ring.Scale = Vector3.One * (_ringRadius * Mathf.Lerp(0.4f, 1f, (float)(_ringAge / RingSeconds)));
+        for (var index = 0; index < StreakCount; index++)
+        {
+            var streak = _streaks[index];
+            if (streak.Age >= StreakSeconds)
+            {
+                continue;
+            }
+
+            var tail = streak.From.Lerp(streak.To, (float)(streak.Age / StreakSeconds));
+            var middle = ((tail + streak.To) / 2).ToNumerics();
+            _battle.Effects.Hold(new Effect
+            {
+                Drawing = Drawing.Streak,
+                Paint = EffectPaint.Rivet,
+                Place = middle,
+                Along = ((streak.To - tail) / 2).ToNumerics(),
+                Size = WidthShare * System.Numerics.Vector3.Distance(middle, _battle.Effects.Eye),
+                Age = streak.Age
+            });
+            _streaks[index] = streak with { Age = streak.Age + _battle.PictureSeconds };
+        }
     }
+
+    private void OnEmptied() => System.Array.Fill(_streaks, new Streak(default, default, StreakSeconds));
 
     private void OnBattleEvent(BattleEvent item)
     {
-        switch (item.Kind)
+        if (item.Kind is BattleEventKind.ShotFired or BattleEventKind.JarFired)
         {
-            case BattleEventKind.ShotFired or BattleEventKind.JarFired:
-                ShowStreak(item.Position.ToGodot());
-                break;
-            case BattleEventKind.SwingLanded or BattleEventKind.GreatTollLanded:
-                _ring.Position = item.Position.ToGodot();
-                _ringRadius = item.Value;
-                _ringAge = 0;
-                break;
+            _streaks[_nextStreak] = new Streak(_sister!.Muzzle, item.Position.ToGodot(), 0);
+            _nextStreak = (_nextStreak + 1) % StreakCount;
         }
     }
 
-    private void ShowStreak(Vector3 end)
-    {
-        var muzzle = _sister!.Muzzle;
-        var way = end - muzzle;
-        _streaks[_nextStreak].Transform = new Transform3D(
-            Basis.LookingAt(way) * Basis.FromScale(new Vector3(StreakWidth, StreakWidth, way.Length())),
-            muzzle + way / 2f);
-        _streakAges[_nextStreak] = 0;
-        _nextStreak = (_nextStreak + 1) % StreakCount;
-    }
+    private readonly record struct Streak(Vector3 From, Vector3 To, double Age);
 }

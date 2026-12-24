@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/GameRoot.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/gameplay/BattleView.cs" id="2_battle"]
@@ -16,6 +16,9 @@
 [ext_resource type="Script" path="res://scripts/fx/StreetSet.cs" id="14_street"]
 [ext_resource type="Script" path="res://scripts/gameplay/SisterView.cs" id="15_sister"]
 [ext_resource type="Script" path="res://scripts/fx/SisterStage.cs" id="16_stage"]
+[ext_resource type="Script" path="res://scripts/fx/ShakyCamera.cs" id="17_camera"]
+[ext_resource type="Script" path="res://scripts/gameplay/FeelView.cs" id="18_feel"]
+[ext_resource type="Script" path="res://scripts/ui/ScorePops.cs" id="19_pops"]
 [ext_resource type="PackedScene" path="res://scenes/menu/Attract.tscn" id="s0"]
 [ext_resource type="PackedScene" path="res://scenes/select/Select.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Intro.tscn" id="s2"]
@@ -50,11 +53,14 @@ script = ExtResource("15_sister")
 [node name="AttackView" type="Node3D" parent="World/BattleView"]
 script = ExtResource("7_attack")
 
-[node name="GuardView" type="MeshInstance3D" parent="World/BattleView"]
+[node name="GuardView" type="Node3D" parent="World/BattleView"]
 script = ExtResource("9_guard")
 
 [node name="PowerView" type="Node3D" parent="World/BattleView"]
 script = ExtResource("10_power")
+
+[node name="FeelView" type="Node3D" parent="World/BattleView"]
+script = ExtResource("18_feel")
 
 [node name="CameraRig" type="Node3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
@@ -64,6 +70,7 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0)
 fov = 50.0
 far = 200.0
+script = ExtResource("17_camera")
 
 [node name="SisterStage" type="Node3D" parent="World" node_paths=PackedStringArray("StreetCamera")]
 unique_name_in_owner = true
@@ -107,6 +114,16 @@ visible = false
 [node name="Hud" parent="UiLayer" instance=ExtResource("s3")]
 unique_name_in_owner = true
 visible = false
+
+[node name="ScorePops" type="Control" parent="UiLayer/Hud" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("19_pops")
 
 [node name="Results" parent="UiLayer" instance=ExtResource("s4")]
 unique_name_in_owner = true

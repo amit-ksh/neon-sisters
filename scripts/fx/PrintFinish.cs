@@ -9,9 +9,12 @@ public partial class PrintFinish : ColorRect
     private static readonly StringName EdgeParameter = "edge_amount";
     private static readonly StringName TintParameter = "tint_amount";
 
+    private static readonly StringName BeatParameter = "beat";
+
     private readonly ShaderMaterial _finish = PaintMaterials.Make("print_finish");
     private float _hurt;
     private float _slow;
+    private int _beat;
 
     /// <summary>The Kuwahara filter, for the high tier.</summary>
     public bool Melts
@@ -31,6 +34,19 @@ public partial class PrintFinish : ColorRect
     {
         get => _slow;
         set => Set(ref _slow, value, TintParameter);
+    }
+
+    /// <summary>The two flat drawings of <see cref="BigBeat"/>.</summary>
+    public int Beat
+    {
+        set
+        {
+            if (_beat != value)
+            {
+                _beat = value;
+                _finish.SetShaderParameter(BeatParameter, value);
+            }
+        }
     }
 
     public override void _Ready()

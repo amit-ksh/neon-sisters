@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NeonSisters.Core;
 using NeonSisters.Fx;
 
 namespace NeonSisters.Gameplay;
@@ -22,7 +23,6 @@ public partial class ForemanView : Node3D
     /// <summary>He is big, so his strokes are big.</summary>
     private const float StrokeMetres = 3.4f;
 
-    private static readonly Color Alarm = new("ff4f3e");
     private static readonly Color Amber = new("ffb45e");
     private static readonly Color Hot = new("ffe0a0");
 
@@ -32,11 +32,14 @@ public partial class ForemanView : Node3D
     private readonly Node3D[] _doors = new Node3D[2];
     private readonly Arm[] _arms = new Arm[2];
     private readonly List<PaintedPart> _flashing = [];
-    private readonly HitFlash _flash = new();
-    private readonly MeshInstance3D _ring = new();
+    private readonly HitFlash _flash = new(HitFlash.LargeSpacing);
     private PaintedPart? _eyes;
     private PaintedPart? _hour;
     private PaintedPart? _minute;
+
+    /// <summary>He fills a third of the picture: his face takes a tint, the sparks and shards show the hit.</summary>
+    private const float FlashStrength = 0.28f;
+
     private double _downFor;
 
     public override void _Ready()
@@ -46,7 +49,7 @@ public partial class ForemanView : Node3D
         _root.AddChild(_head);
         var paint = PaintMaterials.Figure(9, StrokeMetres);
         Part(nameof(MachineSketches.ForemanBody), MachineSketches.ForemanBody, paint, _torso);
-        Part(nameof(MachineSketches.ForemanFire), MachineSketches.ForemanFire, PaintMaterials.Neon(Hot, new Color("f08a30"), 1.35f, 0.5f), _torso, 0, ForemanPose.FireHeight, ForemanPose.FireForward);
+        Part(nameof(MachineSketches.ForemanFire), MachineSketches.ForemanFire, PaintMaterials.Neon(Hot, new Color("f0a038"), 1.15f, 0.1f), _torso, 0, ForemanPose.FireHeight, ForemanPose.FireForward);
         for (var side = 0; side < _doors.Length; side++)
         {
             _doors[side] = new Node3D { Name = $"Door{side}", Position = new Vector3(side == 0 ? -1f : 1f, 2, 2.36f) };
@@ -66,22 +69,15 @@ public partial class ForemanView : Node3D
                 Part(nameof(MachineSketches.CraneBeam), MachineSketches.CraneBeam, paint, _root),
                 Part(nameof(MachineSketches.CraneBeam), MachineSketches.CraneBeam, paint, _root),
                 Part(nameof(MachineSketches.ForemanFist), MachineSketches.ForemanFist, paint, _root));
-            _flashing.Add(_arms[side].Fist);
         }
 
-        _ring.Mesh = new TorusMesh { InnerRadius = 0.92f, OuterRadius = 1f };
-        _ring.MaterialOverride = new StandardMaterial3D
-        {
-            AlbedoColor = Alarm, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, NoDepthTest = true
-        };
-        _ring.RotationDegrees = new Vector3(90, 0, 0);
-        AddChild(_ring);
         Hide();
     }
 
     /// <param name="foreman">What he does.</param>
     /// <param name="deltaSeconds">Length of the frame.</param>
-    public void Show(Foreman foreman, double deltaSeconds)
+    /// <param name="effects">Shows the ring.</param>
+    public void Show(Foreman foreman, double deltaSeconds, EffectPool effects)
     {
         _downFor = foreman.State == ForemanState.Down ? _downFor + deltaSeconds : 0;
         Visible = foreman.State != ForemanState.Away;
@@ -108,10 +104,12 @@ public partial class ForemanView : Node3D
         var alert = foreman.State is ForemanState.Announcing or ForemanState.Throwing;
         _eyes!.MaterialOverride = alert ? MachineModel.AlarmEyes : PaintMaterials.Figure(0);
         ShowClock(foreman);
+        // The clock is what breaks when he falls.
+        _hour!.Visible = _minute!.Visible = foreman.State != ForemanState.Down;
         ShowArm(_arms[0], new Vector3(-2.15f, 3.35f, -BodyBack), pose.LeftFist.ToGodot(), IsKnuckle(foreman, ForemanAttack.LeftSlam));
         ShowArm(_arms[1], new Vector3(2.15f, 3.35f, -BodyBack), pose.RightFist.ToGodot(), IsKnuckle(foreman, ForemanAttack.RightSlam));
-        ShowRing(foreman);
-        var isFlashing = _flash.Step(deltaSeconds, foreman.SecondsSinceHit);
+        ShowRing(foreman, effects);
+        var isFlashing = _flash.Step(deltaSeconds, foreman.SecondsSinceHit) && !Launch.Options.Calm;
         foreach (var part in _flashing)
         {
             part.IsFlashing = isFlashing;
@@ -147,21 +145,20 @@ public partial class ForemanView : Node3D
         beam.Transform = new Transform3D(new Basis(x, y * length, x.Cross(y)), from);
     }
 
-    private void ShowRing(Foreman foreman)
+    private static void ShowRing(Foreman foreman, EffectPool effects)
     {
-        _ring.Visible = foreman.State == ForemanState.Announcing;
-        if (!_ring.Visible)
+        if (foreman.State != ForemanState.Announcing)
         {
             return;
         }
 
         var part = foreman.IsAnnouncingSlam ? ForemanPart.Knuckle : ForemanPart.Door;
-        _ring.Position = foreman.PlaceOf(part).ToGodot() + new Vector3(0, 0, 0.9f);
-        _ring.Scale = Vector3.One * (Foreman.RadiusOf(part) * Mathf.Lerp(RingStart, RingEnd, (float)foreman.AnnounceProgress));
+        var size = Foreman.RadiusOf(part) * Mathf.Lerp(RingStart, RingEnd, (float)foreman.AnnounceProgress);
+        effects.Hold(DangerRing.At(foreman.PlaceOf(part) + new System.Numerics.Vector3(0, 0, 0.9f), size, foreman.StateSeconds));
     }
 
     private static PaintedPart Part(string shape, Func<MeshSketch> sketch, Material material, Node3D joint, float x = 0, float y = 0, float z = 0) =>
-        PaintedPart.Of(shape, sketch, material).On(joint, x, y, z);
+        PaintedPart.Of(shape, sketch, material, 0, FlashStrength).On(joint, x, y, z);
 
     private readonly record struct Arm(PaintedPart Upper, PaintedPart Lower, PaintedPart Fist);
 }

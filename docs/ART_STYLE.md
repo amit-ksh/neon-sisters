@@ -49,7 +49,7 @@
 | Sodium | `#FF9A3C` | street lamps, windows, key light |
 | **Molten bronze** | core `#FFE0A0`, body `#F0A038` | the canal, the vats, furnace mouths: the big glow of the city |
 | **Glow lime** | `#B7F03A` | "act on this": UI prompts, the Clapper, and the chemical in carboys, which rewards a shot. Small neon signs |
-| **Alarm red** | `#FF4F3E` | only for danger: telegraphs, enemy shots, lost health |
+| **Alarm red** | `#FF4F3E` | only for danger: telegraphs, lost health. Slag in flight is orange `#FF9A2E`, because lumps of red would flash (section 6) |
 | Mint | `#8FE3C7` | guard, neon signs, a little chemical in sight glasses and puddles |
 | Enemy body | `#8D8478` and `#4B4550` | pale tin and dark iron, so they stand off the brown street |
 

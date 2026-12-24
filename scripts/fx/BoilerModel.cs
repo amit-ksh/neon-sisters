@@ -17,7 +17,7 @@ public sealed partial class BoilerModel : MachineModel
     {
         var paint = PaintMaterials.Figure(8);
         Add(nameof(MachineSketches.BoilerBody), MachineSketches.BoilerBody, paint);
-        Add(nameof(MachineSketches.BoilerFire), MachineSketches.BoilerFire, PaintMaterials.Neon(new Color("ffe0a0"), new Color("f0a038"), 1.2f, 0.4f));
+        Add(nameof(MachineSketches.BoilerFire), MachineSketches.BoilerFire, PaintMaterials.Neon(new Color("ffe0a0"), new Color("f0a038"), 1.2f, 0.1f));
         _eyes = Add(nameof(MachineSketches.BoilerEyes), MachineSketches.BoilerEyes, CalmEyes);
         _door = Add(nameof(MachineSketches.BoilerDoor), MachineSketches.BoilerDoor, paint, null, -0.55f, -0.12f, 0.95f);
         for (var side = 0; side < 2; side++)

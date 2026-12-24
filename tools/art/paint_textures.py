@@ -7,6 +7,7 @@ import sys
 import cv2
 import numpy as np
 
+import effects
 import faces
 from painter import Painter
 
@@ -125,6 +126,11 @@ def sky_dusk():
     save("environment/sky_dusk.png", painter.image)
 
 
+def fx_atlas():
+    """The drawn effects, 8 by 8 (effects.py)."""
+    save("fx/fx_atlas.png", effects.sheet(500))
+
+
 def face_tansy():
     """Four expressions, 2 by 2: calm, grin, shout, hurt."""
     save("characters/tansy/face_tansy.png", faces.sheet(faces.TANSY, 30) / 255)
@@ -134,7 +140,7 @@ def face_oda():
     save("characters/oda/face_oda.png", faces.sheet(faces.ODA, 40) / 255)
 
 
-PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk, face_tansy, face_oda)
+PICTURES = (strokes_world, strokes_fine, canvas_grain, ink_noise, sky_dusk, face_tansy, face_oda, fx_atlas)
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or [picture.__name__ for picture in PICTURES]

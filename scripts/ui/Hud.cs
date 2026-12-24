@@ -19,7 +19,6 @@ public partial class Hud : Control
     private Label? _power;
     private ProgressBar? _clapper;
     private ProgressBar? _foreman;
-    private Control? _midnight;
     private double _wobbleLeft;
     private float _clapperLeft;
     private int _shownScore = -1;
@@ -41,7 +40,6 @@ public partial class Hud : Control
         _clapper = GetNode<ProgressBar>("%ClapperBar");
         _foreman = GetNode<ProgressBar>("%ForemanBar");
         _foreman.MaxValue = Foreman.MaximumHealth;
-        _midnight = GetNode<Control>("%MidnightTint");
         _clapperLeft = _clapper.Position.X;
         _view.EventRaised += OnBattleEvent;
     }
@@ -99,7 +97,6 @@ public partial class Hud : Control
         _clapper!.Value = battle.Clapper.Charge;
         _foreman!.Visible = battle.Foreman.State is not (ForemanState.Away or ForemanState.Down);
         _foreman.Value = battle.Foreman.Health;
-        _midnight!.Visible = battle.IsMidnight;
         ShowClapperMoves(delta, battle);
     }
 

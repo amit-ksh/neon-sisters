@@ -48,12 +48,13 @@ public partial class SisterView : Node3D
             return;
         }
 
-        _act!.Step(delta, _fight.Guard.IsUp, _fight.IsOnRail, _fight.Outcome);
+        var seconds = _battle.PictureSeconds;
+        _act!.Step(seconds, _fight.Guard.IsUp, _fight.IsOnRail, _fight.Outcome);
         _model!.Show(_act.Mood, _act.Seconds);
         var way = _battle.AimedAt - Position;
         // She looks along +z and the street runs along −z.
         var turn = Mathf.Clamp(Mathf.RadToDeg(Mathf.Atan2(-way.X, -way.Z)), -MostTurn, MostTurn);
-        _model.RotationDegrees = new Vector3(0, Mathf.Lerp(_model.RotationDegrees.Y, 180 + turn, 1 - Mathf.Exp(-TurnRate * (float)delta)), 0);
+        _model.RotationDegrees = new Vector3(0, Mathf.Lerp(_model.RotationDegrees.Y, 180 + turn, 1 - Mathf.Exp(-TurnRate * (float)seconds)), 0);
     }
 
     private void Enter(Battle? fight)

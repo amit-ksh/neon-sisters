@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NeonSisters.Core;
 using NeonSisters.Fx;
 
 namespace NeonSisters.Gameplay;
@@ -12,11 +13,8 @@ public partial class EnemyView : Node3D
     /// <summary>It closes to just outside the body, where it can still be seen.</summary>
     private const float RingEnd = 1.25f;
 
-    private static readonly Color Alarm = new("ff4f3e");
-
     private readonly MachineModel[] _models = new MachineModel[Enum.GetValues<EnemyKind>().Length];
     private readonly HitFlash _flash = new();
-    private readonly MeshInstance3D _ring = new();
     private int _generation;
 
     public override void _Ready()
@@ -28,13 +26,6 @@ public partial class EnemyView : Node3D
             AddChild(_models[kind]);
         }
 
-        _ring.Mesh = new TorusMesh { InnerRadius = 0.92f, OuterRadius = 1f };
-        _ring.MaterialOverride = new StandardMaterial3D
-        {
-            AlbedoColor = Alarm, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, NoDepthTest = true
-        };
-        _ring.RotationDegrees = new Vector3(90, 0, 0);
-        AddChild(_ring);
         Hide();
     }
 
@@ -42,7 +33,8 @@ public partial class EnemyView : Node3D
     /// <param name="enemy">The slot.</param>
     /// <param name="blend">The way from the last step to the next.</param>
     /// <param name="deltaSeconds">Length of the frame.</param>
-    public void Show(Enemy enemy, float blend, double deltaSeconds)
+    /// <param name="effects">Shows the ring.</param>
+    public void Show(Enemy enemy, float blend, double deltaSeconds, EffectPool effects)
     {
         Visible = enemy.IsActive;
         if (!enemy.IsActive)
@@ -64,8 +56,11 @@ public partial class EnemyView : Node3D
 
         var model = _models[(int)enemy.Kind];
         model.Show(enemy);
-        model.IsFlashing = _flash.Step(deltaSeconds, enemy.SecondsSinceHit);
-        _ring.Visible = enemy.State == EnemyState.Telegraph;
-        _ring.Scale = Vector3.One * (enemy.Stats.Radius * Mathf.Lerp(RingStart, RingEnd, (float)enemy.TelegraphProgress));
+        model.IsFlashing = _flash.Step(deltaSeconds, enemy.SecondsSinceHit) && !Launch.Options.Calm;
+        if (enemy.State == EnemyState.Telegraph)
+        {
+            var size = enemy.Stats.Radius * Mathf.Lerp(RingStart, RingEnd, (float)enemy.TelegraphProgress);
+            effects.Hold(DangerRing.At(Position.ToNumerics(), size, enemy.StateSeconds));
+        }
     }
 }

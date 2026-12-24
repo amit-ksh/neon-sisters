@@ -27,6 +27,7 @@ public static class SisterSketches
     private const string Oxblood = "7a2230";
     private const string Brass = "c2913f";
     private const string DarkBrass = "8d6428";
+    private const string OldBronze = "76552a";
     private const string Iron = "2c2f36";
     private const string OdaSkin = "8a5232";
     private const string Leather = "6b4a34";
@@ -268,10 +269,11 @@ public static class SisterSketches
         }
 
         // Crown behind the pole, waist, and the wide lip in front.
-        sketch.In(Brass).At(0, 0.95f, 0, 90).Lathe(
+        // Dull bronze with bright bands: a bright bell this near to the viewer would be a flash with every swing.
+        sketch.In(OldBronze).At(0, 0.95f, 0, 90).Lathe(
             14, new(0, -0.24f), new(0.07f, -0.235f), new(0.125f, -0.19f), new(0.145f, -0.1f), new(0.165f, 0.04f), new(0.215f, 0.14f), new(0.26f, 0.19f), new(0.255f, 0.215f), new(0.225f, 0.21f), new(0.15f, 0.08f), new(0.12f, -0.12f), new(0, -0.15f));
-        sketch.In(DarkBrass).At(0, 0.95f, 0, 90).Lathe(14, new(0.14f, -0.085f), new(0.162f, -0.08f), new(0.165f, -0.06f), new(0.145f, -0.05f));
-        sketch.In(DarkBrass).At(0, 0.95f, 0, 90).Lathe(14, new(0.17f, 0.085f), new(0.2f, 0.09f), new(0.207f, 0.108f), new(0.18f, 0.115f));
+        sketch.In(Brass).At(0, 0.95f, 0, 90).Lathe(14, new(0.14f, -0.085f), new(0.162f, -0.08f), new(0.165f, -0.06f), new(0.145f, -0.05f));
+        sketch.In(Brass).At(0, 0.95f, 0, 90).Lathe(14, new(0.17f, 0.085f), new(0.2f, 0.09f), new(0.207f, 0.108f), new(0.18f, 0.115f));
         sketch.In(Iron).At(0, 1.15f, 0).Lathe(7, new(0.04f, -0.05f), new(0.05f, -0.04f), new(0.05f, 0.02f), new(0.02f, 0.04f));
         // The clapper hangs in its mouth, and the crack runs down from the lip.
         sketch.In(Iron).At(0, 0.95f, 0.16f).Ball(0.052f, 0.1f, 8, 6);

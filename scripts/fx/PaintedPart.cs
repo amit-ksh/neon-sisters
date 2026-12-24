@@ -15,7 +15,10 @@ public partial class PaintedPart : MeshInstance3D
 
     private bool _isFlashing;
 
-    /// <summary>Paints the whole part in paper white: hit confirmation.</summary>
+    /// <summary>How much of the paint a hit turns to paper white. Large parts take less, or they would be a flicker.</summary>
+    public float FlashStrength { private get; init; } = 1f;
+
+    /// <summary>Turns the whole part to paper white: hit confirmation.</summary>
     public bool IsFlashing
     {
         set
@@ -23,7 +26,7 @@ public partial class PaintedPart : MeshInstance3D
             if (_isFlashing != value)
             {
                 _isFlashing = value;
-                SetInstanceShaderParameter(FlashParameter, value ? 1f : 0f);
+                SetInstanceShaderParameter(FlashParameter, value ? FlashStrength : 0f);
             }
         }
     }
@@ -32,7 +35,8 @@ public partial class PaintedPart : MeshInstance3D
     /// <param name="sketch">Draws the shape.</param>
     /// <param name="material">What it is painted with.</param>
     /// <param name="seed">Parts with different seeds have their strokes at different places.</param>
-    public static PaintedPart Of(string shape, Func<MeshSketch> sketch, Material material, float seed = 0)
+    /// <param name="flashStrength">See <see cref="FlashStrength"/>.</param>
+    public static PaintedPart Of(string shape, Func<MeshSketch> sketch, Material material, float seed = 0, float flashStrength = 1f)
     {
         if (!Shapes.TryGetValue(shape, out var mesh))
         {
@@ -40,7 +44,7 @@ public partial class PaintedPart : MeshInstance3D
             Shapes.Add(shape, mesh);
         }
 
-        var part = new PaintedPart { Name = shape, Mesh = mesh, MaterialOverride = material };
+        var part = new PaintedPart { Name = shape, Mesh = mesh, MaterialOverride = material, FlashStrength = flashStrength };
         part.SetInstanceShaderParameter(SeedParameter, seed);
         return part;
     }

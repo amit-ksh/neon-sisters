@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using Godot;
+using NeonSisters.Fx;
 using NeonSisters.Gameplay;
 
 namespace NeonSisters.Core;
@@ -11,7 +12,7 @@ public partial class GameTelemetry : Node
     private StateLogger? _log;
     private GameRoot? _root;
     private BattleView? _view;
-    private Camera3D? _camera;
+    private ShakyCamera? _camera;
 
     public override void _Ready()
     {
@@ -24,7 +25,7 @@ public partial class GameTelemetry : Node
         _log = log;
         _root = GetParent<GameRoot>();
         _view = GetNode<BattleView>("%BattleView");
-        _camera = GetNode<Camera3D>("%Camera");
+        _camera = GetNode<ShakyCamera>("%Camera");
         _log.Sampling += WriteState;
         _view.EventRaised += WriteEvent;
     }
@@ -103,7 +104,7 @@ public partial class GameTelemetry : Node
     }
 
     private Vector2 OnScreen(System.Numerics.Vector3 place) =>
-        _camera!.UnprojectPosition(_view!.GlobalTransform * place.ToGodot()) / GetViewport().GetVisibleRect().Size;
+        _camera!.PointOf(_view!.GlobalTransform * place.ToGodot()) / GetViewport().GetVisibleRect().Size;
 
     private void WriteForeman(Utf8JsonWriter json, Foreman foreman)
     {

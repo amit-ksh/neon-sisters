@@ -44,6 +44,19 @@
     <Compile Include="..\..\scripts\gestures\ZoneFollower.cs" Link="gestures\ZoneFollower.cs" />
     <Compile Include="..\..\scripts\gestures\HandPipeline.cs" Link="gestures\HandPipeline.cs" />
     <Compile Include="..\..\scripts\fx\MeshSketch.cs" Link="fx\MeshSketch.cs" />
+    <Compile Include="..\..\scripts\fx\Drawing.cs" Link="fx\Drawing.cs" />
+    <Compile Include="..\..\scripts\fx\EffectPaint.cs" Link="fx\EffectPaint.cs" />
+    <Compile Include="..\..\scripts\fx\Effect.cs" Link="fx\Effect.cs" />
+    <Compile Include="..\..\scripts\fx\EffectPool.cs" Link="fx\EffectPool.cs" />
+    <Compile Include="..\..\scripts\fx\FlashBudget.cs" Link="fx\EffectPool.cs" />
+    <Compile Include="..\..\scripts\fx\Scrap.cs" Link="fx\Scrap.cs" />
+    <Compile Include="..\..\scripts\fx\ScrapPile.cs" Link="fx\ScrapPile.cs" />
+    <Compile Include="..\..\scripts\fx\BattleEffects.cs" Link="fx\BattleEffects.cs" />
+    <Compile Include="..\..\scripts\fx\DangerRing.cs" Link="fx\DangerRing.cs" />
+    <Compile Include="..\..\scripts\fx\Shake.cs" Link="fx\Shake.cs" />
+    <Compile Include="..\..\scripts\fx\BigBeat.cs" Link="fx\BigBeat.cs" />
+    <Compile Include="..\..\scripts\gameplay\TimeFeel.cs" Link="gameplay\TimeFeel.cs" />
+    <Compile Include="..\..\scripts\gameplay\Impact.cs" Link="gameplay\Impact.cs" />
     <Compile Include="..\..\scripts\fx\DrawingClock.cs" Link="fx\DrawingClock.cs" />
     <Compile Include="..\..\scripts\fx\ForemanPose.cs" Link="fx\ForemanPose.cs" />
     <Compile Include="..\..\scripts\fx\Limb.cs" Link="fx\Limb.cs" />
@@ -57,8 +70,6 @@
     <Compile Include="..\..\scripts\fx\HitFlash.cs" Link="fx\HitFlash.cs" />
     <Compile Include="..\..\scripts\fx\MachinePose.cs" Link="fx\MachinePose.cs" />
     <Compile Include="..\..\scripts\fx\Breakage.cs" Link="fx\Breakage.cs" />
-    <Compile Include="..\..\scripts\fx\Scrap.cs" Link="fx\Scrap.cs" />
-    <Compile Include="..\..\scripts\fx\ScrapPile.cs" Link="fx\ScrapPile.cs" />
     <Compile Include="..\..\scripts\fx\MachineSketches.cs" Link="fx\MachineSketches.cs" />
     <Compile Include="..\..\scripts\fx\StreetPiece.cs" Link="fx\StreetPiece.cs" />
     <Compile Include="..\..\scripts\fx\StreetLamp.cs" Link="fx\StreetLamp.cs" />

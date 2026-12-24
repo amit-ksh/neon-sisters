@@ -1,30 +1,31 @@
 using Godot;
+using NeonSisters.Fx;
 
 namespace NeonSisters.Gameplay;
 
-/// <summary>Simple picture of one lump of slag until build step 12: a glowing ball, cream once it was sent back.</summary>
-public partial class ProjectileView : MeshInstance3D
+/// <summary>The picture of one lump of slag: a hot lump with a tail of flames, mint once it was sent back.</summary>
+public partial class ProjectileView : Node3D
 {
-    private static readonly Color Slag = new("ff9a2e");
-    private static readonly Color Returned = new("fff1cf");
-
-    private readonly StandardMaterial3D _glow = new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-
-    public override void _Ready()
-    {
-        Mesh = new SphereMesh { Radius = Tuning.SlagRadius, Height = 2f * Tuning.SlagRadius, RadialSegments = 16, Rings = 8 };
-        MaterialOverride = _glow;
-        Hide();
-    }
+    private const float SizeShare = 2.1f;
 
     /// <summary>Copies the slot into the picture. <paramref name="blend"/> is the way from the last step to the next.</summary>
-    public void Show(Projectile projectile, float blend)
+    public void Show(Projectile projectile, float blend, EffectPool effects)
     {
-        Visible = projectile.IsActive;
-        if (projectile.IsActive)
+        if (!projectile.IsActive)
         {
-            Position = projectile.PreviousPosition.ToGodot().Lerp(projectile.Position.ToGodot(), blend);
-            _glow.AlbedoColor = projectile.IsIncoming ? Slag : Returned;
+            return;
         }
+
+        var way = projectile.Position - projectile.PreviousPosition;
+        effects.Hold(new Effect
+        {
+            Drawing = Drawing.Slag,
+            Paint = projectile.IsIncoming ? EffectPaint.Slag : EffectPaint.Mint,
+            Place = System.Numerics.Vector3.Lerp(projectile.PreviousPosition, projectile.Position, blend),
+            Size = Tuning.SlagRadius * SizeShare,
+            // The flames point back to where it came from. On the sheet they point up.
+            Roll = way.LengthSquared() > 0 ? Mathf.Atan2(way.X, -way.Y) : 0,
+            Age = projectile.Progress
+        });
     }
 }

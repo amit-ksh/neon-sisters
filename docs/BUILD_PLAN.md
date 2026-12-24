@@ -101,9 +101,9 @@ Three beats, lights, fog, sky, backdrop, camera rail.
 
 ### Step 12: Drawn FX and game feel
 Flipbook pool, all rows of ART_STYLE.md section 6, hit-stop, shake, slow motion, `--calm`.
-- [ ] Each event in the table has its drawing, on the frame of the event.
-- [ ] No effect covers more than a quarter of the picture for over 0.15 s; full-frame drawings are at least 6 s apart and absent with `--calm`. The flash limit of ART_STYLE.md section 6 holds on recordings of both ultimates and of the boss fight (measured by a script).
-- [ ] **Playable:** a full session that looks painted from start to end.
+- [x] Each event in the table has its drawing, on the frame of the event.
+- [x] No effect covers more than a quarter of the picture for over 0.15 s; full-frame drawings are at least 6 s apart and absent with `--calm`. The flash limit of ART_STYLE.md section 6 holds on recordings of both ultimates and of the boss fight (measured by a script).
+- [x] **Playable:** a full session that looks painted from start to end.
 - Junie prompt: "Do step 12 of docs/BUILD_PLAN.md: drawn FX and game feel."
 
 ### Step 13: Painted UI

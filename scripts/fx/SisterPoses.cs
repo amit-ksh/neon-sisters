@@ -51,13 +51,14 @@ public static class SisterPoses
         switch (mood)
         {
             case SisterMood.Attack:
-                // She shakes more than the kettle does.
+                // The kettle kicks. She shakes slowly: a body that jumps with every drawing is a flicker.
                 var kick = drawing % 2 == 0 ? 1f : 0f;
+                var sway = Beat(drawing, 4);
                 return idle with
                 {
-                    Lean = 9 - 5 * kick, Crouch = 0.05f, Roll = 2.5f * Beat(drawing, 2), Weapon = new Vector3(-0.03f, 0.13f + 0.01f * kick, 0.35f - 0.06f * kick),
-                    WeaponTurn = new Vector3(-4 - 5 * kick, 0, 4), HeadRoll = 5 * Beat(drawing, 2), LeftFoot = new Vector3(0.17f, 0, 0.1f),
-                    RightFoot = new Vector3(0.17f, 0, -0.1f), Sway = -6 * kick, Face = SisterFace.Grin
+                    Lean = 7 + sway, Crouch = 0.05f, Roll = 1.5f * sway, Weapon = new Vector3(-0.03f, 0.13f + 0.01f * kick, 0.35f - 0.06f * kick),
+                    WeaponTurn = new Vector3(-4 - 5 * kick, 0, 4), HeadRoll = 3 * sway, LeftFoot = new Vector3(0.17f, 0, 0.1f),
+                    RightFoot = new Vector3(0.17f, 0, -0.1f), Sway = -3 + 2 * sway, Face = SisterFace.Grin
                 };
             case SisterMood.Guard:
                 return idle with
@@ -81,13 +82,13 @@ public static class SisterPoses
                     LeftFoot = new Vector3(0.18f, 0, 0.2f), RightFoot = new Vector3(0.18f, 0, -0.16f), Face = isThrown ? SisterFace.Grin : SisterFace.Shout
                 };
             case SisterMood.Cheer:
-                // She cannot stand still.
-                var hop = drawing % 6 is 1 or 2 ? 0.12f : drawing % 6 is 0 or 3 ? 0.04f : -0.05f;
+                // She cannot stand still. But her bright coat before the dark street must not hop so fast that it flashes.
+                var hop = drawing % 8 is 2 or 3 ? 0.08f : drawing % 8 is 1 or 4 ? 0.03f : -0.04f;
                 var lift = MathF.Max(0, hop);
                 return idle with
                 {
-                    Crouch = -hop, Lean = -6, Roll = 6 * Beat(drawing, 6), HeadRoll = 9 * Beat(drawing, 6), Weapon = new Vector3(-0.22f, 0.5f, 0.12f), WeaponTurn = new Vector3(-75, 0, 14), Hold = 0,
-                    FreeHand = new Vector3(0.3f, 0.7f, 0.06f + 0.05f * Beat(drawing, 2)), LeftFoot = new Vector3(0.18f, lift, 0.04f), RightFoot = new Vector3(0.18f, lift, 0), Sway = -10 * hop / 0.12f, Face = SisterFace.Grin
+                    Crouch = -hop, Lean = -6, Roll = 6 * Beat(drawing, 8), HeadRoll = 9 * Beat(drawing, 8), Weapon = new Vector3(-0.22f, 0.5f, 0.12f), WeaponTurn = new Vector3(-75, 0, 14), Hold = 0,
+                    FreeHand = new Vector3(0.3f, 0.7f, 0.06f + 0.05f * Beat(drawing, 2)), LeftFoot = new Vector3(0.18f, lift, 0.04f), RightFoot = new Vector3(0.18f, lift, 0), Sway = -10 * hop / 0.08f, Face = SisterFace.Grin
                 };
             case SisterMood.Defeat:
                 // She sits down, all at once, and the coat stays round her like a tent.

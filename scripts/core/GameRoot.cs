@@ -45,6 +45,7 @@ public partial class GameRoot : Node
     private SisterId _sister;
     private InputSource _lastSource;
     private SessionRecord? _session;
+    private bool _isStored;
     private FlowState _shown;
     private bool _wantsReset;
     private bool _wantsSkip;
@@ -147,12 +148,18 @@ public partial class GameRoot : Node
             StepInitials(delta);
         }
 
+        if (_flow.State == FlowState.Play && IsFightOver && !_isStored)
+        {
+            // Before the last picture of the fight, which staff or a lost tracker may cut short.
+            StoreSession(SessionResult.Of(_battle!.Battle!));
+        }
+
         if (_flow.Step(delta, ReadInput(delta)))
         {
             OpenScreen();
         }
 
-        if (_flow.State == FlowState.Attract && _show.Step(delta, IsFightOver))
+        if (_flow.State == FlowState.Attract && _show.Step(delta, _battle!.IsCurtainDown))
         {
             BeginClip();
         }
@@ -184,7 +191,7 @@ public partial class GameRoot : Node
             {
                 FlowState.Tutorial => _guide.IsDone,
                 FlowState.Initials => _entry.IsDone,
-                _ => IsFightOver
+                _ => _battle!.IsCurtainDown
             },
             AbsentSeconds = IsBotPlaying ? 0 : _router!.SecondsSincePresence,
             TrackerDown = _router!.TrackerDown && !IsBotPlaying,
@@ -297,10 +304,15 @@ public partial class GameRoot : Node
                 break;
             case FlowState.Play:
                 _session = null;
+                _isStored = false;
                 _battle!.Begin(_sister, Launch.Options.Seed ?? System.Environment.TickCount, _bot, IsBossFight ? BossSecond : 0);
                 break;
             case FlowState.Results when _battle!.Battle is { } battle:
-                StoreSession(SessionResult.Of(battle));
+                if (!_isStored)
+                {
+                    StoreSession(SessionResult.Of(battle));
+                }
+
                 _stage!.OpenFor(battle.Sister.Id, battle.Outcome);
                 _battle.Visible = false;
                 break;
@@ -326,6 +338,7 @@ public partial class GameRoot : Node
     /// <summary>Every finished fight is kept at once, so its score is safe even when the player walks away.</summary>
     private void StoreSession(SessionResult result)
     {
+        _isStored = true;
         if (result.Outcome == SessionOutcome.Running || _bot != null)
         {
             // Skipped by the staff, or played by nobody.

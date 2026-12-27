@@ -9,3 +9,10 @@ gesture/.venv/
 __pycache__/
 *.pyc
 data/
+
+# Big submission files: upload them, do not commit them.
+submission/video/*.mp4
+submission/*.zip
+# Private notes for the entry.
+submission/SUBMISSION.md
+build/

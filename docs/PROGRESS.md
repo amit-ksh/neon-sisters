@@ -21,6 +21,11 @@
 | 15. Booth hardening | ✅ Done | (see git log) | `run_booth.ps1` with a double-click starter (builds, imports, restarts after a crash, stops after Esc, writes `data\booth.log`), `--bench`, `FrameTimes`. 1381 tests. Fresh review: 2 minor points and 2 nits, all fixed; a second fresh review of all fixes of steps 12 to 15 found nothing above a nit. Measured at 1080p in the boss fight on the RTX 2050, high tier: 280 to 289 fps on average, 99 % of the frames within 4.1 ms. Half an hour of simulated sessions: 13 fights, no errors, memory steady at 233 MB, no growing node count |
 | Final gate | ✅ Passed | (see git log) | A fresh tester played the whole loop three times by robot hand and three times with the mouse from a fresh clone, broke the tracker, used two hands, measured the speed and ran it for 20 minutes. 2 minor points and 2 nits; three fixed, one accepted (the Foreman's bar covers his hat when he leans in). See [FINAL_REPORT.md](FINAL_REPORT.md) |
 
+## Submission
+Hackathon assets are in [submission/](../submission/): screenshots, thumbnail, demo video, Devpost text and a Windows
+build (`export_presets.cfg`; mouse play, the hand tracker runs beside it). Video and zip are not committed. MIT licence in `LICENSE`. Open:
+official rules, a film of a real player, publishing the repository.
+
 ## Assumptions
 (simplest option that fits the GDD, chosen without asking)
 - "60–120 s sessions" means time in the fight. A whole visit with tutorial and results is about 2.5 minutes.

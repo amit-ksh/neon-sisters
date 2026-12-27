@@ -1,6 +1,6 @@
 # Final report: Neon Sisters
 
-A 95-second shooter for a public booth. A stranger raises an open hand, chooses one of two sisters and fights tin machines through a foundry port, up to its Foreman. No controller, hardly a word to read, no camera picture on the screen. All 15 steps of [BUILD_PLAN.md](BUILD_PLAN.md) are built, reviewed, verified and committed. Nothing has been pushed.
+A 95-second shooter for a public booth. A stranger raises an open hand, chooses one of two sisters and fights tin machines through a foundry port, up to its Foreman. No controller, hardly a word to read, no camera picture on the screen. All 15 steps of [BUILD_PLAN.md](BUILD_PLAN.md) are built, reviewed, verified and committed.
 
 ![Attract screen](media/attract.png)
 

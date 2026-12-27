@@ -3,6 +3,8 @@
 A 95-second booth shooter that you play with your bare hand. Raise a palm to the webcam, pick a sister and fight the
 tin machines of a foundry port up to their Foreman. No controller, hardly a word to read, no camera picture on screen.
 
+**[Download for Windows](https://github.com/amit-ksh/neon-sisters/releases/latest/download/NeonSisters-Windows.zip)** · [Web page and video](https://amit-ksh.github.io/neon-sisters/)
+
 ![Neon Sisters](submission/screenshots/01-title.png)
 
 | | |

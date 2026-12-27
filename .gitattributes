@@ -14,3 +14,8 @@
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.task filter=lfs diff=lfs merge=lfs -text
 *.cmd text eol=crlf
+
+# The web page is served as it is, so its files are stored in git itself, not in LFS.
+site/img/** -filter -diff -merge -text
+site/media/** -filter -diff -merge -text
+site/fonts/*.ttf -filter -diff -merge -text
